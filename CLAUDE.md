@@ -1,0 +1,67 @@
+# CLAUDE.md
+
+Re:NOVA (`re-nova`): a static-recompilation PC port of Phantasy Star Nova
+(PS Vita, PCSG00351, update 1.05), played in English through Arks-Layer's
+fan translation. Start with `README.md` and `docs/03-plan.md` to find the
+current phase. Siblings: ss-delta (Soul Sacrifice Delta) and utakata
+(Shinobido 2), whose recompiler, Vita3K fork and tools this project shares
+(D1); their `CLAUDE.md` and docs hold most of the know-how.
+`CLAUDE.local.md` (not committed) imports the owner's machine-specific
+notes, kept in a private repo.
+
+## Hard rules
+
+- Never commit anything derived from the dump or the firmware: extracted or
+  decrypted files, ELFs, licences (`work.bin`, `.rif`, zRIFs), generated
+  C++, screenshots, logs, PUPs. Check `git status` before every commit.
+  Hashes, addresses and notes are fine.
+- Never commit or redistribute anything from Arks-Layer (D2): the English
+  patch, their translation text, glossaries, tools (Nova-Tools), or files
+  from their Discord. Arks-Layer is credited first in the README and
+  release notes. Never write or edit translated game text, and never open
+  pull requests, issues or comments on their repositories: problems with
+  the translation go to the owner, who reports them.
+- Never commit anything local either: no absolute paths, host names, user
+  or machine names, tokens. Those go in the private notes. Use
+  repo-relative paths, or `<ss-delta>` / `<utakata>` for the siblings.
+- Treat `rom/` as read-only. Write to `extracted/`, `generated/` or `build/`.
+- Never change anything in the ss-delta or utakata checkouts. Changes to
+  the shared fork or kit follow Phase 1's rules in `docs/03-plan.md`: they
+  are additive, and both siblings are rebuilt and played before a shared
+  push.
+- Mark unverified claims in docs as **hypothesis**. Promote them only after
+  checking against the binary or Vita3K. Community reports are hypotheses
+  until checked.
+- Vita3K is the reference. When behaviour differs, compare against it
+  before guessing.
+- Downloaded files (forums, Discord) are read before anything in them is
+  run. Run Python that reads game data with `python -I` and pass paths as
+  arguments.
+
+## Environment
+
+- Windows 11. PowerShell for Windows-native commands; Bash (Git Bash) is
+  also available. In Bash heredocs, backslashes get mangled: use the
+  Write tool for scripts.
+- Submodules: `third_party/vita3k` (the fork, branch `games`) and
+  `third_party/recomp` (vita-recomp-kit, `main`), relative URLs in
+  `.gitmodules`. Commit and push inside a submodule first, then commit the
+  new pointer here.
+- Upstream Vita3K for comparison: a portable copy in `extracted/vita3k/`
+  (`pref-path` = its own `fs/`, firmware 3.74 installed). Drive it with
+  `python -I third_party/recomp/tools/v3kdrive.py extracted/vita3k launch
+  PCSG00351 Vulkan|OpenGL`.
+- The game in Vita3K: the app with update 1.05 merged into
+  `ux0/app/PCSG00351`. Vita3K has no rePatch, so the English patch's
+  `NOVA_FileList_Vita_patch.cpk` (and the English cutscene
+  `NOVA_FileList_Vita_movie.cpk`) replace the installed ones there; the
+  originals are in `extracted/dump/`.
+- The English patch reference build is v1.0.1 (`rom/`, SHA-1 of the CPK
+  `1327d734…`). The dump's own (2024) is older; don't test with it.
+
+## Keep docs current
+
+- When a phase task completes, tick it in `docs/03-plan.md`.
+- Record irreversible choices in `docs/decisions.md`.
+- Put new binary facts in `docs/01-research.md`, baseline results in
+  `docs/02-baseline.md`, hashes in `docs/hashes.md`.

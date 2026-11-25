@@ -1,0 +1,554 @@
+# 03 — Plan
+
+**Re:NOVA**: a static-recompilation PC port of Phantasy Star Nova (PS
+Vita, PCSG00351). Project id and repo name `re-nova`; executable
+`re-nova.exe` (D4).
+
+Same rules as ss-delta and utakata (Shinobido 2). A phase is done when its
+**exit criterion** is met, not when its tasks are ticked.
+
+Sizes are relative effort: S = a session or two, M = several sessions,
+L = many sessions. For scale, utakata reached native code in its first day by
+reusing ss-delta's work, and this port reuses both.
+
+Status key: ☐ not started · ◐ in progress · ☑ done
+
+The approach is the family's (ss-delta D1, D17; utakata D4):
+
+* recompile the game's Thumb-2 code to C++ ahead of time with the shared
+  recompiler (`third_party/recomp`, vita-recomp-kit);
+* run it in the shared Vita3K fork (`third_party/vita3k`, branch `games`),
+  which supplies the HLE, GXM, the renderer and the shader translator;
+* end on NativeCPU, with no JIT, in a single-game executable built from
+  `vita3k/game-frontend/` plus a small `vita3k/games/<id>/` profile.
+
+Compared with the siblings, three things are new: **the game is Japanese-only
+and is played through a third-party English patch**, **two bundled modules
+neither sibling has** (`libsmart`, `libface`), and **a known Vita3K
+regression and a graphics bug on this title** (below).
+
+---
+
+## What we know before starting (2026-11-24)
+
+### The dump
+
+`rom/Phantasy Star Nova (v1.05)(English 08-25-2024)[NoNpDrm].zip` holds three
+layers, the way a Vita would see them:
+
+| Layer | Contents | Version |
+|---|---|---|
+| `app/PCSG00351/` | eboot 11,435,760 B (CRC32 `e86fce8f`), `NOVA_FileList_Vita.cpk` (2.83 GB), `NOVA_FileList_Vita_movie.cpk` (395,112,448 B), `sce_module/` libc, libfios2, libult, **libsmart, libface** | 1.00 (SFO `APP_VER`) |
+| `patch/PCSG00351/` | eboot 11,793,520 B (CRC32 `07cb5e67`), `NOVA_FileList_Vita_patch.cpk` (154,735,600 B), same five modules | **1.05** |
+| `rePatch/PCSG00351/` | English patch: `NOVA_FileList_Vita_patch.cpk` 232,657,896 B (CRC32 `1ced3b10`, dated 2024-08-26) and the English cutscene `NOVA_FileList_Vita_movie.cpk` 395,276,064 B (2025-04-01) | EN patch of Aug 2024 |
+
+Title ID PCSG00351 (the Japanese release). SHA-256 hashes come in Phase 0.
+
+### The English patch: the dump's copy is out of date
+
+* Arks-Layer's page (arks-layer.com/nova.html) offers
+  **`Nova EN Patch v1.0.1.zip`**. The page gives no version history or date.
+  The server's `Last-Modified` is 2026-11-14. The zip holds one file,
+  `rePatch/PCSG00351/NOVA_FileList_Vita_patch.cpk`: **233,072,176 B,
+  CRC32 `cbb89bb1`, dated 2026-11-13**. That differs from the dump's
+  (2024-08-26, `1ced3b10`), so **the dump's patch is about two years old**.
+  The owner's copy of v1.0.1 is in `rom/`.
+* The cutscene CPK on the site (`Last-Modified` 2026-11-14) is
+  395,276,064 B, the same size as the one in the dump. **Hypothesis:** they
+  are the same file. Only a CRC comparison of a 395 MB download would settle
+  it.
+* Arks-Layer posts beta builds in the PSO2 Discord (#jp-nova). Those can be
+  newer than v1.0.1.
+* The patch is rePatch-only: one CPK that **replaces the official 1.05
+  update's `NOVA_FileList_Vita_patch.cpk`** (154.7 MB → 233 MB). So it
+  contains 1.05's patch data plus the translation, and works only on 1.05.
+  **Hypothesis:** it holds data only (text RMDs, fonts/glyphs, textures) and
+  no code. If so, the recompiled 1.05 eboot is the same whichever patch
+  version a player uses, and a new patch never needs a rebuild. Phase 2
+  checks this by listing the CPK.
+
+### The translation repo (github.com/Arks-Layer/PSNovaTranslations)
+
+* It holds the **translation source**, not the patch: JSON per RMD message
+  file (`OriginalText` / `Text` / `Enabled`) plus helper scripts. It has no
+  releases. The patch is built from it with Arks-Layer's own tools in
+  `Arks-Layer/Nova-Tools` (NovaParse, an RMD text editor and inserter,
+  AIF↔GXT texture converters, `glyphs.json`). The repo is active (latest
+  commit 2026-11-14, 1,927 commits). It has **no licence**.
+* **How useful it is for the port:** not needed to build or run anything.
+  We take the patch CPK the player supplies. It helps with **diagnosis**:
+  RMD ID ranges map strings to screens, the README lists text control codes
+  and box-size limits, coverage shows what is still Japanese, and Nova-Tools
+  documents the text and texture formats. Use it as a reference only.
+* **Its `AGENTS.md` sets terms that bind this project** (and any AI working
+  in it):
+  * never copy, vendor or redistribute their text, tools or patch
+    (including in `dist/`, setups or releases);
+  * never open PRs or write contributions for that repo. Translation bugs
+    the owner finds go to Arks-Layer as the owner's own reports;
+  * never write or edit translated text;
+  * any project that uses their work or tools must **credit Arks-Layer
+    first and foremost**, naming them and linking the repo. The port does
+    this in its README and release notes from the first commit, even though
+    it only consumes the player's own copy of the patch;
+  * their work has no licence. The port's own LICENSE must say it does not
+    cover the patch or anything from Arks-Layer.
+
+### Vita3K on this title (Vita3K/compatibility #224, PCSH00143 #1218)
+
+* Rated **Playable, with a graphics bug**.
+* **Character models invisible** (character creator and gameplay) unless
+  surface sync is on (we already keep `disable-surface-sync: false`) **and**
+  memory mapping is `external-host`. ss-delta needs `double-buffer`
+  (`external-host` hides objects there). The two games want opposite
+  settings, so this becomes a per-game profile setting, or a real fix in
+  the fork.
+* **Regression:** recent upstream builds hang on a **black screen after the
+  splash** (reported on build 4100, still on 4190 in Oct 2026, Windows and
+  Android, OpenGL and Vulkan). Build 4040 works. Our fork's upstream base is
+  `b75d5e62` (2026-10-09), after 4100, so **it is probably affected**
+  (**hypothesis**).
+* macOS arm64 hits an unhandled write-protect access violation at boot
+  (relevant to the macOS phase only).
+
+### Saves
+
+* **The forum saves** come from a Japanese save-editing board's thread for
+  requesting checksum-fix tools (emu.web-g-p.com, PS Vita board, thread
+  No.12164). One uploader posted both on 2016-10-09:
+  * `12736.zip` (No.12736): **Phantasy Star Nova 1.05**, two slots. Slot 1
+    is far in: Gran energy 1,110,735; Hunter Lv 100 (exp 4,394,495),
+    Ranger Lv 100 (4,392,562), Force Lv 87 (2,611,556), Buster Lv 87
+    (2,581,850); 10 Monomates; Rising Edge Lv 8. Slot 2 is near the
+    start: Gran energy 245, Hunter Lv 3 (exp 370), other classes Lv 1,
+    5 Monomates, Rising Edge Lv 1.
+  * `12737.zip` (No.12737) is **another game** (Valkyrie Drive: Bhikkhuni,
+    PCSG00632): not ours, ignore it.
+* Both are Content Manager (CMA) backups: `savedata.psvimg` / `.psvinf` /
+  `.psvmd`, all encrypted with a key derived from the **PSN account ID
+  (AID) of the uploader**. A CMA backup normally sits under
+  `PSAVEDATA/<AID>/<title id>/`. The zips lost that folder, and nothing in
+  the thread gives the AID. (The thread's rules asked for *decrypted* saves,
+  and its own guide says CMA saves are encrypted; the uploader posted CMA
+  backups anyway, and no one answered the Nova request.) The two `.psvinf`
+  are identical, which fits "same account". **`12736.zip` can't be
+  decrypted** without that ID, and a 64-bit ID can't be guessed. If it ever
+  were: the key from the AID (psvimg-tools' key service), then
+  `psvimg-extract`; the files inside may still need a PFS step
+  (**hypothesis**). Its slot 1 stats would then check SuperNova's offsets.
+* A later post in the same thread (No.12982, 2017) recalls that Nova's
+  save has **no checksum**. That matches SuperNova.
+* **SuperNova 1.26** (posted in #jp-nova 2026-11-14, file in
+  `extracted/discord/`; a 2026 Avalonia rewrite continuing cearp's v0.8;
+  the release has the two exes, README and CHANGELOG, not the source or
+  its `docs/SAVE_FORMAT.md`). Its README says:
+  * the save is **`savedata0.bin`**, PFS-encrypted on the Vita; export it
+    with VitaShell ("Open decrypted"), Apollo or vita-savemgr. (The README
+    gives the title ID as PCSG00141; our game is PCSG00351, so that looks
+    like a slip in the README.)
+  * the word at 0x04 is not a checksum, and the game doesn't validate it;
+  * it edits **story progress, quest availability and ranks, and story
+    event flags by name**, and learned skills (list at 0x3B6DC, log at
+    0x88FE4), plus levels, items, storage, attachments and the 18 DLC
+    items. `supernova-cli` scripts all of it (`set … progress`,
+    `quest … unlock`, `flag … on`, `diff`);
+  * **the game hard-codes Circle as confirm and ignores the system's
+    enter-button setting.** Their `tools/button_swap.py` (not in the
+    release) patches the decrypted 1.05 eboot where pad input is
+    converted, so it applies everywhere; button icons stay Japanese.
+  * Credits the translation project, so Arks-Layer's terms apply.
+* **Inspected before use (2026-11-24, static, nothing run):**
+  `supernova-cli.exe` (SHA-256 `37e5a8f2…591e`) is a .NET 8 single-file
+  bundle. Unpacked without running it, it holds 168 runtime files, all
+  validly signed by Microsoft (.NET), plus `supernova-cli.dll` and
+  `SuperNova.Core.dll` (unsigned; the same Core as the GUI's). Those two
+  reference no networking, processes, registry, native code (no P/Invoke,
+  no module refs), dynamic loading or reflection beyond reading their own
+  embedded resources. File access is reading and writing the save, with
+  `File.Copy`/`File.Move` for its `.bak` backups, and a settings folder
+  under the user profile. No URLs, shell commands, encoded blobs or
+  startup hooks. Embedded data: game tables (items, skills, quests,
+  `event_flags.csv`, …) and the translation project's text. **Verdict:
+  no malicious signs; use the CLI.** The GUI (`SuperNova.exe`, `7fdf0120…`)
+  adds 26 unsigned Avalonia/Skia libraries that weren't checked; we don't
+  need it.
+* **What this means for testing:** late-game saves can be made from our
+  own early save with `supernova-cli` (story progress + flags), so R8
+  shrinks. The owner OKed running it (2026-11-24). Run it only on copies
+  of saves, from its own folder. A community report (2026-01) says copying only
+  `savedata0.bin` from a Vita into Vita3K didn't load: the slot record
+  matters (see Phase 5's `sdslot.dat` item).
+* **Save format**, from llakssz's SuperNova editor (C#, 2016, **no
+  licence**: read it for format facts, never copy its code, credit it).
+  It reads a decrypted save `.bin` as plain data and writes edits back
+  without fixing any checksum, which suggests the game checks none
+  (**hypothesis**). Offsets (little-endian):
+  * `0x08`: character name, UTF-16, 0x14 bytes;
+  * `0x20`: play time, int32 seconds;
+  * `0x30`: inventory, 199 entries of 0x2C bytes (uid i32, type i16,
+    category i32, id i16, "new" flag i16, quantity u16, affix u16, then
+    6×i32 + i16 unknown);
+  * `0x3B448`: class levels and experience, i32 pairs: Hunter, Ranger,
+    Force, Buster;
+  * `0x4442C`: Gran energy, int32.
+  It covers no story progress flags.
+* **What this means for testing:** we don't depend on foreign saves. We
+  make our own in the port, and a small tool of our own
+  (`tools/novasave.py`, written from the offsets above) raises levels,
+  items and Gran energy for combat and late-game tests. A save far into
+  the story still needs either the play time, a decrypted shared save
+  (a `.bin` from VitaShell or Apollo, not a CMA backup), or flags found
+  in Phase 2.
+* The GBATemp release thread for SuperNova refuses automated fetches.
+  Anything useful there (save file name, sizes, shared saves) has to be
+  pasted in by the owner.
+
+### GBATemp: the translation thread (No.441705; pages 1, 15, 16 saved)
+
+* **Known patch builds** (for the exe's "which patch" note, Phase 1):
+
+  | Build | Date | SHA-1 of `NOVA_FileList_Vita_patch.cpk` |
+  |---|---|---|
+  | "formal 1.0 release" (thread post, MD5 `69ffafa9…3b3d`) | 2026-11-12 | `af1f1669bc8471ce80669baa6cc2f7c67d637d08` (published, not seen) |
+  | v1.0.1 (website zip) | 2026-11-13 | `1327d7343a1918c742b5bf223832616e44825598` |
+  | the dump's | 2024-08-26 | `8e8625076e556ad53a86dc882cc380bc635aa358` |
+
+  The two October 2026 betas from Discord are `0b745c96…` and `72cc6383…`.
+* **The patch itself had crash bugs until 1.0:** overflowing text corrupted
+  the game's memory and hard-crashed it; tutorial dialog has a hard
+  192-character limit, and longer text makes the UI chop it. So with an
+  older patch, crashes and cut text may be the patch's. The triage rule
+  above applies, and we test only with v1.0.1 or newer.
+* **Emulator installs** replace the update's own file
+  (`patch/PCSG00351/NOVA_FileList_Vita_patch.cpk`) instead of using
+  rePatch. → the installer accepts both: a rePatch layout, or a patch
+  folder where that file is already an English build (recognised by
+  hash).
+* **Cutscenes:** the translated cutscene CPK is still the 2022 one (hard
+  subtitles). They were re-encoded as **MP4: H.264 baseline, level 4.0,
+  960×544, 29.97 fps, AAC 48 kHz** (the posted ffmpeg command), so the
+  game's movies are MP4 played through the system's video player (Vita3K's
+  AvPlayer / `libscemp4`), not CRI Sofdec. (**hypothesis** until Phase 2.)
+* **The game supports the PS TV**, with L2/R2 and L3/R3 used (R3 aims
+  freely) (2016 post). → Phase 5: run it as a PS TV, so a controller's
+  extra buttons work as the game intends and touch matters less.
+* 2016 history: the game's textures are AIF (a RIFF-like container,
+  little endian, "AIF "/"VITA" magic); the first patch needed a CPK
+  repacker that can't be redistributed.
+
+### Community knowledge: #jp-nova (Phantasy Star Fleet Discord)
+
+Arks-Layer's own channel: the translator posts there, and the patch's
+pinned post lives there. Its knowledge and files are Arks-Layer's work, so
+their terms (above) apply. Raw saves of the channel stay in
+`extracted/discord/` (never committed). From the pinned messages and
+recent chat (saved 2026-11-24), all **community reports** until we check
+them:
+
+* **Current patch:** the pinned post (edited 2026-11-14) links the same
+  v1.0.1 as the website, "requires the 1.05 game update", with translated
+  cutscenes as a separate download.
+* **DLC:** 28 add-on files exist (8 story, the rest quests and items).
+  v1.0.1 has their translations built in (an older separate DLC
+  translation CPK is no longer needed); the add-ons themselves are
+  installed separately. → the installer takes add-on (addcont) inputs as
+  utakata's does, and Phase 5's add-on item is real.
+* **Vita3K advice (2024):** Vulkan, scale no higher than 2×, "Disable
+  Surface Sync" off, asynchronous pipeline compilation on. → Phase 4
+  checks scales 3–4 for what goes wrong there.
+* **Glitches only seen on Vita3K** (2026-11-17; the translator confirmed
+  a real Vita doesn't show them): a dialog box flashing at startup, and
+  a startup message with a green background, cut off. → Phase 4.
+* **Kyle873's notes** (gist `7a874d64…`, written against 1.05):
+  * the game's data is CSV tables inside the CPKs
+    (`game_global_parameter.csv`, `MovieList.csv`,
+    `ClassExperiensmanager.csv`, `PlayerLevel.csv`, drop tables, AI
+    tables, …); text in RMD, textures in AIF, audio in CRI ACB/AWB
+    (CRI ADX2, so audio decoding runs in the game's own code), animation
+    in AAI/AXS, plus unknown AET files;
+  * quest and game logic uses **Lua** (a decompiled set was posted in 2016
+    as a Discord attachment) → Phase 2 finds the Lua VM in the eboot;
+  * memory (1.05): the player block moves in steps of 0x100000
+    (`0x87#…`): Gran energy `0x87#644AC`; level, HP, GP, EXP from
+    `0x87#B0790`; inventory `0x87#200B0` (200 × 44 bytes, the same
+    entry as SuperNova's save), storage `0x87#22340` (2000 entries).
+    Useful for `memdump` checks.
+* **From the `has:file` search** (pages 1–10 of 61, saved 2026-11-24):
+  * **Player character textures corrupt on Vita3K**: many reports,
+    2024–2026. Partner NPCs are fine, and so are the premade characters
+    before detailed editing in the character creator. Casts (androids)
+    break with Vulkan + `external-host` but look right on OpenGL, where
+    other textures break instead. **Hypothesis:** the player's textures
+    are composited at runtime (render to texture, then sampled), which is
+    surface-sync and memory-mapping territory. → Phase 4's first target.
+  * Vita3K froze after the cutscene where the ship's captain dies
+    (2025-10). → a Phase 7 checkpoint.
+  * The patch version text on the title screen is cut off (2026-11-14,
+    Vita3K). Likely the same as the "startup message cut off" report.
+  * Ad hoc play works on Vita3K, at a poor frame rate (2026-09).
+  * DLC: the separate DLC translation was `DQST000000000028.cpk`, so the
+    add-ons appear to be CPKs named `DQST…NN.cpk` (**hypothesis**).
+  * Files posted there (now in `extracted/discord/`): SuperNova 1.26 (see
+    Saves), `PSNovaLuaDecompiled.zip`, two October 2026 beta patch CPKs
+    and the DLC translation CPK (both obsolete since v1.0.1). Also
+    posted, not downloaded: `Repacker_CPK.7z` + `cpk.bms` (the patch's
+    CPK packer), `criware.zip` (contents unknown), `glyphs.json`/`.zip`
+    (font glyphs).
+* **The Lua scripts** (5,756 files, decompiled in 2016): character, enemy
+  and weapon behaviour (`*_Doll`, `*_Animation`, `*_Action`, `*_Effect`),
+  story and quest event scripts (`MP_*`, `SP_*`, `PQ_*`), and 61
+  `debug_event_script_*`, which are test cutscenes, not a debug menu.
+  Event scripts are lists of engine commands (`SC(" Command : args ")`,
+  e.g. `ShowMessage`, `CreateCharacter`, `WaitFrame`) and calls into
+  `Nova.Script.*` bindings. → Phase 2 finds the Lua VM and the command
+  dispatcher in the eboot.
+* **Update 1.05's own changes:** class level cap 150 → 200, an Extra Hard
+  difficulty (enemies from Lv 151), Gran Arts cap 20 → 25.
+* **References for progression and test routes:** the Japanese wiki
+  (seesaawiki.jp/psnova), an archive of psnova.net, the arks-visiphone
+  Nova portal, a PSNProfiles trophy guide.
+
+### Living with a Japanese-only game
+
+* Test with the English patch installed from day one. The UI in English
+  makes screen recognition and navigation scripts (as in utakata's
+  `to-mission.py`) possible.
+* Japanese strings in the eboot, logs and untranslated screens are
+  machine-translated **for our own notes only**. That text never goes to
+  Arks-Layer, and no translated game text is committed.
+* Triage rule for anything wrong with text (overflow, missing glyphs,
+  Japanese left over): first reproduce it in **upstream Vita3K with the same
+  patch**. If it shows there too, it is the patch's (owner reports it to
+  Arks-Layer), not the port's.
+* Japanese convention: **Circle confirms, Cross cancels**. System dialogs
+  (save data, IME) follow the system's enter-button setting. The game's own
+  menus probably hard-code it (**hypothesis**, Phase 2).
+
+---
+
+## Phase 0 — Workspace, dump, baseline (S) ◐
+
+* ◐ Repository skeleton like utakata: `CLAUDE.md`, `README.md` (Arks-Layer
+  credit at the top of the credits), `docs/` (01-research, 02-baseline,
+  this plan, decisions, hashes), `.gitignore`, the owner's git identity
+  (no-reply address), leak-scan hook, and the submodules
+  `third_party/vita3k` (`games`, `d483f896`) and `third_party/recomp`
+  (`main`, `38cb384`) with relative URLs. Done 2026-11-25, not yet
+  committed. `game.json` waits for the decrypted ELF hashes (Phase 1).
+* ☑ Decisions D1–D4 written (`decisions.md`).
+* ☑ Dump extracted into `extracted/dump/`, v1.0.1 into
+  `extracted/enpatch-1.0.1/` (zip moved to `rom/`). Hashes of both eboots,
+  the five modules (1.00 and 1.05) and the patch CPKs in `hashes.md`.
+* ◐ Upstream Vita3K, portable (`extracted/vita3k`, build 4152, firmware
+  3.74): game installed (app + 1.05). It crashes at boot because the PC
+  has no default audio output and upstream has no silent fallback
+  ([02-baseline](02-baseline.md#first-boots-2026-11-25-japanese-105-data)).
+  Needs a run with an audio output; then the #224 checks (black screen,
+  invisible characters with `double-buffer` vs `external-host`, system
+  language English).
+* ◐ Our fork (generic `Vita3K.exe` 4348, copied to `build/fork-p0/`):
+  **hangs on a black screen** ~1.5 s in, idle, with or without NGS
+  (02-baseline). Next: **bisect** (upstream 4040 works per the community;
+  our base is later) or diagnose with `re-nova.exe`'s flushed log. It
+  blocks every later phase.
+* ☐ Decrypted, relocated ELFs via the fork's `--dump-elfs`: eboot 1.05,
+  libc, libfios2, libult, libsmart, libface and whatever firmware modules
+  it loads (sysmodule, Ft2, pvf, mp4, avplayer, …).
+* ☐ Baseline (02-baseline): logos → title → character creation (naming
+  with the IME) → first quest, fps measured, with the v1.0.1 patch; one
+  run without the patch, so we have a Japanese reference.
+
+**Exit:** 1.05 + EN v1.0.1 boots to a quest in our fork with characters
+visible (whatever settings it takes). ELFs dumped, hashes recorded, the
+known issues reproduced or ruled out.
+
+## Phase 1 — The game's executable in the shared front end (S) ☐
+
+Touches the shared fork and recompiler kit. **The owner OKed this
+(2026-11-24) on one condition: ss-delta and utakata must not break.** So:
+
+* every shared change is additive: new code lives in `vita3k/games/re-nova/`
+  and in `Profile` hooks whose defaults keep today's behaviour; changes to
+  shared code paths are kept small and named in the commit;
+* before any shared commit is pushed: `ss-delta.exe` and `shinobido2.exe`
+  are rebuilt from it, ss-delta goes title → Stage Select → a quest and
+  utakata boot → hub → a mission, on native code, on a junction file system
+  (never the owner's saves or `dist/` folders), and ss-delta's
+  `ss-delta.ini` default text stays byte-identical;
+* the recompiler kit's changes keep both siblings' code hashes unchanged
+  (regenerate and compare) and their dynarmic suites at 0 failing;
+* the sibling repos themselves aren't edited; only their submodule pointer
+  moves, by the owner's choice.
+
+* ☐ `vita3k/games/re-nova/` profile and `re-nova.exe`. Shared settings
+  only at first.
+* ☐ Per-game memory-mapping (and any other renderer default) in the
+  `Profile`, so this game can run `external-host` while ss-delta keeps
+  `double-buffer`. A proper fork fix that makes one mode right for both
+  is Phase 4's job.
+* ☐ `game.json`: title PCSG00351, eboot hashes (1.05 supported, 1.00
+  other), modules, overrides path.
+* ☐ `install-game.py` from this dump: app + `patch/` + `rePatch/`. A
+  separate `--install` for an Arks-Layer patch zip (`rePatch/PCSG00351/...`
+  layout) overrides the dump's rePatch. The "Mods" (rePatch) setting from
+  ss-delta is reused.
+* ☐ The exe says at start which English patch it found (known hash →
+  "v1.0.1", unknown → "unknown version", none → "Japanese only"),
+  in the log and once on screen. It is informative, not a hard block,
+  since betas exist.
+* ☐ `v3kdrive.py` picks up the new exe.
+
+**Exit:** a fresh `--recurse-submodules` clone builds the exe, installs the
+game from the dump plus the v1.0.1 zip, and reaches a quest on the JIT,
+driven by `v3kdrive.py`. ss-delta and utakata still play.
+
+## Phase 2 — Inventory and game knowledge (S) ☐
+
+* ☐ `velf`/`imix`/inventory/recompile probe on 1.05's eboot and all five
+  bundled modules; list untranslatable forms (fix them in the recompiler
+  before Phase 3).
+* ☐ `tools/lscpk.py`, our own CRI CPK lister written from the public CPK
+  `@UTF` table format, not Arks-Layer's tools. List 1.05's patch CPK and
+  both EN patch CPKs, and diff them: **confirm the patch is data only**
+  (promotes or kills the D3 hypothesis), and see what it replaces (RMDs,
+  fonts, textures, movies).
+* ☐ Locate (addresses into 01-research): main loop and frame pacing (30
+  fps?), render target sizes (is 3D drawn below 960×544, like Soul
+  Sacrifice?), input and the confirm button, save layout, ad hoc / Near /
+  online calls, what calls **libsmart and libface** (camera features?),
+  audio path (CRI in game code → SceAudio, or NGS?), movie path (CRI
+  Sofdec in game code, or libscemp4/avplayer?), the add-on (DLC) check.
+* ☐ `tools/xref.py` from utakata, with Shift-JIS/UTF-8 string decoding.
+* ☐ `tools/to-quest.py`: boot → Continue → save slot → hub → a quest,
+  recognising each screen (references under `build/screens/`, from the
+  English UI).
+
+**Exit:** every module inventoried, the patch's nature settled, the
+locations above recorded, and a script that reaches gameplay unattended.
+
+## Phase 3 — Native code (M) ☐
+
+* ☐ Recompile eboot, libc, libfios2, libult, libsmart, libface at their
+  load addresses; build `ssd_aot_*.dll` with `build-recomp.py`.
+* ☐ Comparison suites against dynarmic per module: 0 failing.
+* ☐ JIT as fallback: boot → hub → quest → combat → return. Escapes 0,
+  JIT instructions inside the game's modules 0. Differential run
+  (`SSD_AOT_DIFF`): 0 mismatches.
+* ☐ Firmware modules recompiled (`generated/fw_*`). NativeCPU, no JIT, in
+  the game's exe.
+
+**Exit:** a quest played end to end on NativeCPU with no JIT, at the
+baseline's speed and look.
+
+## Phase 4 — Rendering correctness (M) ☐
+
+* ☐ Find why `double-buffer` hides character models here, and fix it in
+  the fork so the per-game override can go, or record why it must stay
+  (decision).
+* ☐ Player character textures (and casts) corrupt: the bug most
+  reported in #jp-nova. Find where the game builds the player's textures
+  and why the renderer gets them wrong.
+* ☐ Startup: the dialog that flashes, and the cut-off message and patch
+  version text on a green background.
+* ☐ Every graphics bug from #224 and from our own sweep (character
+  creator, hub, each area type, cutscenes, UI at scale 2–4).
+* ☐ AMD (Radeon 760M) and NVIDIA (RTX 4090), Vulkan.
+
+**Exit:** a sweep of all areas and the character creator matches upstream
+Vita3K's correct output (or hardware footage) at scale 1 and 2.
+
+## Phase 5 — PC features (M) ☐
+
+* ☐ Resolution scale; full-resolution 3D if the game draws below native
+  (ss-delta D13's approach).
+* ☐ 60 fps option if the frame pacing allows it (ss-delta D16's approach,
+  overrides per D30 for code that assumes 30).
+* ☐ **Confirm button**: Circle (as in Japan) or Cross. The game
+  hard-codes Circle and ignores the system setting (SuperNova 1.26's
+  README), so the swap goes where the game converts pad input, as a
+  recompiler override (D30), written by us. System dialogs follow the
+  system parameter, which the same setting sets. Button icons stay
+  Japanese unless we also swap their textures (later).
+* ☐ Controls: controller and keyboard. Run as a PS TV (the game supports
+  it: L2/R2, L3/R3, R3 free aim), so the extra buttons work natively;
+  front/rear touch mapping only for what the PS TV mode still needs.
+* ☐ Saves: import/export (a decrypted Vita save, made with or without the
+  EN patch), with backups; `tools/novasave.py` for test saves (see "Saves"
+  above). Check whether a save made without the patch loads with it
+  (expected, since the patch is data).
+  * Slot records: a real Vita keeps every save slot's record (the title,
+    subtitle, details, icon and time the Load dialog shows) in one file,
+    `sce_sys/sdslot.dat`; Vita3K keeps one `SlotParam_<N>.bin` per slot.
+    nishinji's Vita3K-Savedata-Utility (MIT) documents the conversion:
+    header `SDSL\0\0\0\0\0\x01` padded to 0x200; byte 0x200+N = 1 if slot N
+    is used; slot N's 1 KiB block at 0x400 + N×0x400, holding the 844-byte
+    `SceAppUtilSaveDataSlotParam` (Vita3K's struct, size checked) then 180
+    zero bytes. The siblings' importers make up an "Imported" record and
+    drop the Vita's. Re:NOVA's import reads `sdslot.dat` when the save has
+    one (the real records), and export writes one, so a save goes back to
+    a Vita. Written in our front end, credited. Only if Phase 2 shows the
+    game uses SceAppUtil save slots. Offering it to the siblings is the
+    owner's call.
+* ☐ Add-ons, if the game had any and their data is in 1.05 (as ss-delta
+  D14).
+* ☐ `<id>.ini` layout, `recomplauncher.json` (inputs: the dump; **the
+  English patch zip from arks-layer.com, strongly recommended**; the
+  cutscene CPK, optional). Labels point to Arks-Layer's page; nothing of
+  theirs ships with the port.
+
+**Exit:** the settings work from the ini and the launcher, a hardware save
+loads, and the game plays at the chosen scale and frame rate.
+
+## Phase 6 — Ad hoc multiplayer (M) ☐
+
+* ☐ Reuse ss-delta's Phase 10 (ad hoc via Vita3K, 127.0.0.N, `--player N`,
+  LAN). Online (PSN) modes are out of scope: their servers are gone.
+
+**Exit:** a 4-player quest across copies on one PC and across two PCs.
+
+## Phase 7 — Compatibility pass and playthrough (L) ☐
+
+* ☐ Story playthrough on native code with the EN patch, in saves at each
+  chapter, long sessions (audio dropout check as in utakata).
+* ☐ Each finding sorted by the triage rule: port bug, Vita3K bug, or patch
+  bug (patch bugs go to the owner to report to Arks-Layer).
+
+**Exit:** the story completes on NativeCPU with no port-side blocker.
+
+## Phase 8 — Release and platforms (M, then L per platform) ☐
+
+* ☐ `make-dist.py` / setup from the dump + patch zip, offline install,
+  README with the Arks-Layer credit first, `dist-readme.txt`.
+* ☐ Linux (Steam Deck), macOS (note the write-protect fault in #224),
+  Android, iOS, each following ss-delta's phases 11–15.
+
+---
+
+## Decisions to record in Phase 0
+
+* **D1 — Approach and toolchain:** the family's (ss-delta D1/D17, utakata
+  D4): AOT-recompiled code in the shared fork, shared submodules.
+* **D2 — Nothing derived from the dump, firmware, the English patch or
+  Arks-Layer's repos is committed or redistributed.** Arks-Layer is
+  credited first and foremost in the README and releases; the port's
+  licence states it does not cover their work.
+* **D3 — Target:** PCSG00351 update 1.05 with the player's own Arks-Layer
+  English patch (rePatch) as the supported way to play; v1.0.1
+  (`cbb89bb1`) is the reference build for testing. Plain Japanese works
+  as a by-product. **Hypothesis to confirm in Phase 2:** the patch is data
+  only, so patch updates need no rebuild.
+* **D4 — Names:** title **Re:NOVA**, project id and repo `re-nova`,
+  executable `re-nova.exe` (owner, 2026-11-24).
+
+## Risk register
+
+| # | Risk | Mitigation |
+|---|---|---|
+| R1 | Upstream black-screen regression is in our fork's base | First task of Phase 0; bisect 4040–4100 |
+| R2 | Memory mapping: this game wants `external-host`, ss-delta `double-buffer` | Per-game profile setting now, real fix in Phase 4 |
+| R3 | Nobody on the project reads Japanese | Test with the EN patch; screen-recognition navigation; machine translation for internal notes only |
+| R4 | The patch keeps changing (v1.0.1, Discord betas) | Port never depends on patch content; known-hash list is informative only; triage rule |
+| R5 | `libsmart` / `libface` (unknown, likely camera) | Phase 2 finds the callers; stub or recompile |
+| R6 | Arks-Layer's terms (no redistribution, credit, no contributions by AI) | D2; player supplies the patch; owner handles reports |
+| R7 | Shared fork changes break ss-delta or utakata | Additive changes only; both siblings rebuilt and played before every shared push; recompiler code hashes compared (Phase 1 rules) |
+| R8 | No late-game saves (forum CMA backups need the uploader's AID) | Own early save, then SuperNova 1.26's CLI for story progress and flags (owner's OK to run it), or `tools/novasave.py` for levels and items |
