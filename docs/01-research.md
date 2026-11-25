@@ -414,3 +414,29 @@ function had native code; the JIT had hidden it. Kit `471b706`: the
 eboot's 14 ARM tables (all this form, all cases inside their function)
 are switches. The eboot's other unresolved indirect jumps (21 `bx ip`)
 sit in dead padding after function returns.
+
+### The owner's playthrough to the hub (2026-11-25)
+
+Native only, after `471b706`: the rest of Steel Wastelands 1, the final
+cutscene and the hub, saved there (`build/saves/hub-lv3/`, Lv. 3, 0:14).
+10.3 billion native instructions, 0 escapes, 0 critical lines.
+
+* **The update notices at the hub are the patch's text.** Entering the
+  hub shows one notice per update. In upstream Vita3K 4432 (OpenGL) as in
+  ours: 1.01's is English, 1.02's to 1.05's have English titles and
+  Japanese bodies. Confirmed in Vita3K: for the owner to report to
+  Arks-Layer.
+* **Upstream 4432 on Vulkan crashes entering the hub** on this PC: a
+  null write in `amdvlk64.dll` (AMD's driver) while compiling a new
+  pipeline (log kept as `build/upstream-4432-vulkan-hub-crash.log`).
+  Ours passes the same point; upstream comparisons past the hub use
+  OpenGL here.
+* **First sight of a pipeline.** In the final cutscene a character was
+  missing (hair only) until the camera cut, then drawn. The front end
+  compiles new pipelines in the background and skips their draws
+  meanwhile (ss-delta's decision). Reproduced on the opening: with the
+  cache emptied, the cold-sleep pods rising up the shaft are missing for
+  about 2 s, drawn from the start with the cache warm (same inputs, same
+  timing, `build/shots/cold-sheet.png` against `warm-sheet.png`). The
+  cutscene itself wasn't replayed (no save before it): the same cause is
+  a **hypothesis** for it, a strong one.
