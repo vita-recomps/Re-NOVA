@@ -25,6 +25,33 @@ Hashes: `hashes.md`.
 All three CPKs are CRI CPKs with an unencrypted `@UTF` table of contents
 (header `CPK `, then `@UTF` at 0x10), seen in the patch and DLC files.
 
+## Modules loaded (`re-nova.exe --dump-elfs 45`, 2026-11-25)
+
+In the first 45 s (logos, opening movie, intro), with ELFs dumped
+(decrypted, relocated) to `extracted/elf/`:
+
+* the game's: `eboot` (module name `NovaMRom`, at `0x81000000`), `libc`,
+  `libfios2`. **`libult`, `libsmart` and `libface` didn't load**: later, or
+  only for some feature (camera?), or never (Phase 2);
+* firmware, LLE: `bootimage`, `sysmodule`, `libSceFt2`, `libpvf`,
+  `libsystemgesture`, `libscemp4` and `libsceavplayer` (the movies);
+* firmware, HLE in Vita3K: `libngs` (sound, as in utakata), `libfiber`,
+  `libnet`, `libnetctl`, `np_common`, `np_manager`, `np_trophy`,
+  `libSceScreenShot`.
+* **`libscemp4` loads at a different address each time a movie starts**
+  (`0x80876000` and `0x80877000` in the same run; the two dumps differ).
+  Modules are recompiled for their load address (ss-delta D8), so it needs
+  a fixed load base or a relocatable build (Phase 3).
+
+Hashes: `hashes.md`.
+
+## Add-ons
+
+The game checks for its add-ons by file name in `addcont0:`: `DQST` 1–65
+(quests; the English patch's old DLC file was `DQST000000000028.cpk`),
+`DITM` 1–181 (items), `DCSS` 20–52, `DBCO` 1–33 (`stat_file` probes at
+boot, 2026-11-25).
+
 ## Inventory (Phase 2)
 
 Not started.

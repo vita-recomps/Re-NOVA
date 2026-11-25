@@ -1,0 +1,27 @@
+{
+  "_comment": "Read by third_party/recomp/tools (install-game.py, make-dist.py; see gameproject.py). Preliminary (Phase 0): 'modules' lists what a 45 s --dump-elfs run loaded; libult, libsmart and libface (bundled) are added once a longer dump shows when they load. libscemp4 loads at a different address per movie (01-research), which Phase 3 settles.",
+  "id": "re-nova",
+  "name": "Phantasy Star Nova",
+  "title_id": "PCSG00351",
+  "eboot_sha256": {
+    "61310362411add2e32089218a4f5b72147d3a99752307de45cea623b9bcb09da": "1.05",
+    "3bfc7a17c01c0cd3fa0a0c5971725615f12118f451a820bb758b569a6b046a2a": "1.05 (decrypted by Vita3K)"
+  },
+  "eboot_sha256_other": {
+    "245c3ec00d1baf318129b65b40c4bc39c5ac8b5a4b9de4ecc2992e793aa016f2": "1.00"
+  },
+  "modules": {
+    "eboot": "eboot",
+    "libc": "libc",
+    "libfios2": "libfios2",
+    "sysmodule": "fw_sysmodule",
+    "libSceFt2": "fw_libSceFt2",
+    "libpvf": "fw_libpvf",
+    "libsystemgesture": "fw_libsystemgesture",
+    "libscemp4": "fw_libscemp4",
+    "libsceavplayer": "fw_libsceavplayer"
+  },
+  "load_bases": {},
+  "recomp_overrides": {},
+  "dump_seconds": 45
+}

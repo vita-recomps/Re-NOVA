@@ -209,8 +209,12 @@ Title ID PCSG00351 (the Japanese release). SHA-256 hashes come in Phase 0.
 
   | Build | Date | SHA-1 of `NOVA_FileList_Vita_patch.cpk` |
   |---|---|---|
-  | "formal 1.0 release" (thread post, MD5 `69ffafa9…3b3d`) | 2026-11-12 | `af1f1669bc8471ce80669baa6cc2f7c67d637d08` (published, not seen) |
-  | v1.0.1 (website zip) | 2026-11-13 | `1327d7343a1918c742b5bf223832616e44825598` |
+  | "formal 1.0 release" (thread post, MD5 `69ffafa9…3b3d`) = the website's "v1.0.1" zip | 2026-11-12 | `af1f1669bc8471ce80669baa6cc2f7c67d637d08` |
+
+  (Corrected 2026-11-25: a first measurement of the website zip gave
+  `1327d734…`; it was wrong, made through a shell pipeline that fed two
+  hash programs at once. Measured again directly, the zip's CPK matches
+  both hashes the thread publishes for 1.0.)
   | the dump's | 2024-08-26 | `8e8625076e556ad53a86dc882cc380bc635aa358` |
 
   The two October 2026 betas from Discord are `0b745c96…` and `72cc6383…`.
@@ -339,24 +343,28 @@ them:
 * ☑ Dump extracted into `extracted/dump/`, v1.0.1 into
   `extracted/enpatch-1.0.1/` (zip moved to `rom/`). Hashes of both eboots,
   the five modules (1.00 and 1.05) and the patch CPKs in `hashes.md`.
-* ◐ Upstream Vita3K, portable (`extracted/vita3k`, build 4152, firmware
-  3.74): game installed (app + 1.05). It crashes at boot because the PC
-  has no default audio output and upstream has no silent fallback
+* ☑ Upstream Vita3K, portable (`extracted/vita3k`, build 4152, firmware
+  3.74): game installed (app + 1.05). Without an audio device it crashes
+  (no silent fallback); with one it **hangs on a black screen**, like our
+  fork. Bisected on upstream's builds: 4263 hangs, 4269 works
   ([02-baseline](02-baseline.md#first-boots-2026-11-25-japanese-105-data)).
-  Needs a run with an audio output; then the #224 checks (black screen,
-  invisible characters with `double-buffer` vs `external-host`, system
-  language English).
-* ◐ Our fork (generic `Vita3K.exe` 4348, copied to `build/fork-p0/`):
-  **hangs on a black screen** ~1.5 s in, idle, with or without NGS
-  (02-baseline). Next: **bisect** (upstream 4040 works per the community;
-  our base is later) or diagnose with `re-nova.exe`'s flushed log. It
-  blocks every later phase.
-* ☐ Decrypted, relocated ELFs via the fork's `--dump-elfs`: eboot 1.05,
-  libc, libfios2, libult, libsmart, libface and whatever firmware modules
-  it loads (sysmodule, Ft2, pvf, mp4, avplayer, …).
-* ☐ Baseline (02-baseline): logos → title → character creation (naming
-  with the IME) → first quest, fps measured, with the v1.0.1 patch; one
-  run without the patch, so we have a Japanese reference.
+* ☑ The hang's fix: upstream `fc9fadfc` (GXM display queue limits) with
+  `bb2e1fb1` and `8b2f8520`, cherry-picked onto the fork's local `re-nova`
+  branch. `re-nova.exe` boots to the opening at 30 FPS. **It changes shared
+  code**: it goes to `games` only through Phase 1's rules (both siblings
+  rebuilt and played first).
+* ☑ `re-nova.exe` built early (Phase 1's profile, settings only), with the
+  flushed log the generic `Vita3K.exe` lacks.
+* ◐ Decrypted, relocated ELFs (`re-nova.exe --dump-elfs 45`): eboot 1.05,
+  libc, libfios2 and the firmware modules loaded in 45 s, hashed
+  ([01-research](01-research.md#modules-loaded-re-novaexe---dump-elfs-45-2026-11-25)).
+  `libult`, `libsmart`, `libface` didn't load in that window: a longer
+  dump through gameplay.
+* ◐ Baseline with the English patch: logos, movies, title, New Game, the
+  character creator ([02-baseline](02-baseline.md#re-novaexe-with-the-display-queue-fix-2026-11-25)).
+  The player character turns black after a base character is chosen with
+  `double-buffer` and is right with `external-host` (#224 confirmed).
+  Left: naming (IME), the first quest, a run without the patch.
 
 **Exit:** 1.05 + EN v1.0.1 boots to a quest in our fork with characters
 visible (whatever settings it takes). ELFs dumped, hashes recorded, the

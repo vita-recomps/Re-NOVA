@@ -56,8 +56,26 @@ notes, kept in a private repo.
   `NOVA_FileList_Vita_patch.cpk` (and the English cutscene
   `NOVA_FileList_Vita_movie.cpk`) replace the installed ones there; the
   originals are in `extracted/dump/`.
-- The English patch reference build is v1.0.1 (`rom/`, SHA-1 of the CPK
-  `1327d734…`). The dump's own (2024) is older; don't test with it.
+- `re-nova.exe`: `python -I third_party/recomp/tools/build-vita3k.py
+  --project . --target re-nova` → `build/vita3k/bin/RelWithDebInfo/`
+  (a fresh build takes ~8 min, the exe alone seconds). It reads
+  `re-nova.ini` next to it (`vita_fs` = the shared `extracted/vita3k/fs`)
+  and logs to `re-nova/vita3k.log`, flushed on close. Drive it with
+  `python -X utf8 -I third_party/recomp/tools/v3kdrive.py <bin dir> --exe
+  re-nova.exe start|run|title|close` (`-X utf8`: the game's window titles
+  are Japanese and v3kdrive's print fails on cp1252 without it).
+  `--dump-elfs <seconds>` writes the modules to `re-nova/elfdumps/`.
+- Debug switch: `RENOVA_MEMORY_MAPPING=external-host` (environment) picks
+  another memory mapping than the front end's `double-buffer`; with it the
+  player character isn't drawn black (02-baseline).
+- In the game: Start skips the opening movie, Select the New Game story
+  movie. Circle confirms, Cross cancels or closes. At the title the game
+  shows a PSO2 bonus dialog (Cross closes it) and at New Game asks to
+  import a demo save (No is the default; Circle).
+- The English patch reference build is the 1.0 release, the website's
+  "v1.0.1" zip (`rom/`, SHA-1 of the CPK `af1f1669…`). The dump's own
+  (2024) is older; don't test with it. Hash files directly, never through
+  `tee >(…)`: a split pipeline once gave a wrong hash.
 
 ## Keep docs current
 

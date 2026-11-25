@@ -20,12 +20,26 @@ CRC32 from the zip: 1.00 eboot `e86fce8f`, 1.05 eboot `07cb5e67`;
 `NOVA_FileList_Vita.cpk` `5e43015b`, original `NOVA_FileList_Vita_movie.cpk`
 `9a342797`, 1.05 `NOVA_FileList_Vita_patch.cpk` `7453a8b0`.
 
+## Decrypted modules (1.05, `re-nova.exe --dump-elfs`, relocated as loaded)
+
+| Module | Load address | SHA-256 |
+|---|---|---|
+| `eboot.bin` as installed by Vita3K (decrypted SELF) | | `3bfc7a17c01c0cd3fa0a0c5971725615f12118f451a820bb758b569a6b046a2a` |
+| `eboot.elf` | `0x81000000` | `abb45e179726d3021de144a900f912534fa6879061e068228cc0cd55286edcf3` |
+| `libc.elf` | `0x80321000` | `ceae2efc53f53ca6ffd89af608d336c46904252d3f91c151a9420b389dadcdc6` |
+| `libfios2.elf` | `0x80374000` | `7e098c052dda1daf63e42636c19986967e545f4c546d8f3b043fed4abcf16b89` |
+| firmware `sysmodule` | `0x8031C000` | `9303509d5aa8c6cebd1bf942e9191475227d609bd8ea6243728800ade3829f0c` |
+| firmware `libSceFt2` | `0x8039F000` | `e7f49c3daafc1af75e9023f2b9f6530156d1da5e45630786a63c2a207682b8dc` |
+| firmware `libpvf` | `0x803F0000` | `a444f772730b4564a6206c6506896624a57cd0de06f3179f25c6609b13a0c690` |
+| firmware `libsystemgesture` | `0x804F9000` | `ec445beafe377cd0bb81465e7797df4597a79a57e40efa2aa8ad74c62c31e905` |
+| firmware `libscemp4` (first load) | `0x80876000` | `814d620c5a83e252ac777a2914d40db333e1a1edee3118aacb09c17cf01f4dd4` |
+| firmware `libsceavplayer` | `0x80887000` | `884f1e86c7f345f6939a53d65ec0bece93902feadd7ce82c5b46266206a4def7` |
+
 ## English patch builds (`NOVA_FileList_Vita_patch.cpk`, SHA-1)
 
 | Build | Date | Size | SHA-1 |
 |---|---|---|---|
-| v1.0.1 (arks-layer.com zip; the reference, D3) | 2026-11-13 | 233,072,176 | `1327d7343a1918c742b5bf223832616e44825598` |
-| "formal 1.0 release" (published in the GBATemp thread, MD5 `69ffafa966fd6932775c60c5d84f3b3d`) | 2026-11-12 | | `af1f1669bc8471ce80669baa6cc2f7c67d637d08` |
+| "formal 1.0 release" = arks-layer.com's `Nova EN Patch v1.0.1.zip` (the reference, D3; MD5 `69ffafa966fd6932775c60c5d84f3b3d`, both hashes as published in the GBATemp thread) | 2026-11-12 (zip dated 11-13) | 233,072,176 | `af1f1669bc8471ce80669baa6cc2f7c67d637d08` |
 | the dump's | 2024-08-26 | 232,657,896 | `8e8625076e556ad53a86dc882cc380bc635aa358` |
 | beta (Discord) | 2026-10-24 | 231,492,320 | `72cc638392dd72ee190b81face67b5e5888d74f6` |
 | beta (Discord) | 2026-10-24 | 170,634,536 | `0b745c96e5643356fad4861dab72d78da8441944` |
