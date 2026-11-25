@@ -328,3 +328,28 @@ vita-headers `e66ebe90`; outputs in `generated/inventory/`):
 | fw sysmodule, libSceFt2, libpvf, libsystemgesture, libscemp4, libsceavplayer | 19, 772, 101, 29, 274, 305 | 0 (libpvf's `stc`/`svc` are data, as in utakata) |
 
 eboot code hash `3a14d6ab72184506`.
+
+**Kit changes this game needed** (both checked against the siblings:
+ss-delta's and utakata's eboot and libc generate byte-identical code with
+and without them):
+
+* ARM-mode `movw`/`movt` relocations (types 43/44): decoded at run time
+  like the Thumb forms (kit `62563f0`).
+* **Linker veneers.** The eboot reaches libc's `memcmp`, `memcpy`,
+  `strlen`, `memmove`, `strcmp` and libstdc++'s `_Atomic_fetch_add/sub_4`
+  through islands of 10-byte Thumb veneers (`movw ip; movt ip; bx ip` →
+  the ARM import stub; one island at `0x81b1db3e`–`0x81b1dd98`, inside an
+  exception-table range). They aren't functions, so every call went
+  through the fallback CPU and escaped at the stub: 541,073 native→JIT
+  calls in 30 s to the title (`SSD_AOT_TRACE`), still 100.0% of
+  instructions native. A call to such a veneer now calls the import
+  directly (kit `0284678`).
+
+### Native code in the game (2026-11-25)
+
+`re-nova.exe`, the 9 modules from `build/recomp/`, JIT kept as the
+fallback: every module placed where its native code expects (`libscemp4`
+too, though it loads at a new address each movie: the fork places it at
+its recompiled base), each verified against guest memory; the title at 30
+FPS; 8.1 billion native instructions against 1.68 million on the JIT
+(100.0%) before the veneer fix.

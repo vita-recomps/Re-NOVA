@@ -451,22 +451,25 @@ code reached the first quest on the JIT, driven by `v3kdrive.py` with
 `text:` for the name; ss-delta and utakata played on native code at their
 usual frame rates.
 
-## Phase 2 — Inventory and game knowledge (S) ☐
+## Phase 2 — Inventory and game knowledge (S) ◐
 
-* ☐ `velf`/`imix`/inventory/recompile probe on 1.05's eboot and all five
-  bundled modules; list untranslatable forms (fix them in the recompiler
-  before Phase 3).
-* ☐ `tools/lscpk.py`, our own CRI CPK lister written from the public CPK
-  `@UTF` table format, not Arks-Layer's tools. List 1.05's patch CPK and
-  both EN patch CPKs, and diff them: **confirm the patch is data only**
-  (promotes or kills the D3 hypothesis), and see what it replaces (RMDs,
-  fonts, textures, movies).
-* ☐ Locate (addresses into 01-research): main loop and frame pacing (30
-  fps?), render target sizes (is 3D drawn below 960×544, like Soul
-  Sacrifice?), input and the confirm button, save layout, ad hoc / Near /
-  online calls, what calls **libsmart and libface** (camera features?),
-  audio path (CRI in game code → SceAudio, or NGS?), movie path (CRI
-  Sofdec in game code, or libscemp4/avplayer?), the add-on (DLC) check.
+* ☑ `velf`/`imix`/inventory/recompile probe on 1.05's eboot, libc, libfios2
+  (`libult`, `libsmart`, `libface` never load: not needed); untranslatable
+  forms listed: 4 eboot functions (2 NEON with `vuzp`, 2 ARM with data in
+  them), 2 trap stubs never reached (01-research, "Inventory"). The
+  recompiler needed ARM-mode relocations (types 43/44) and linker veneers.
+* ☑ `tools/lscpk.py` (masked tables, CRILAYLA): the base archive, 1.05's
+  and the English patch's listed. **The patch is data only**: its rePatch
+  folder holds only the two CPKs (no eboot or module), 26,586 files against
+  1.05's 8,133 (text, the add-ons' text, textures). D3's hypothesis holds:
+  a new patch build never needs a rebuild of the native code.
+* ◐ Located (01-research, "Where things are"): GXM init and the display
+  queue (2 pending), the display callback, the vblank thread, pad read and
+  **the pad conversion** (Cross/Circle tests), touch and gestures, NGS
+  sound and its port, movies (AvPlayer + libscemp4), saves (SceAppUtil),
+  the add-on probes, the save format. libsmart/libface: never loaded, no
+  camera import. Left: the exact frame cap (the vblank count the main
+  loop waits on), the 3D render target size, ad hoc calls.
 * ☐ `tools/xref.py` from utakata, with Shift-JIS/UTF-8 string decoding.
 * ☐ **Debug menu?** At run time, find whether and when the "DebugLobby"
   scene is created (its constructor `0x8132e5e6`, one caller), what the
@@ -482,16 +485,24 @@ usual frame rates.
 **Exit:** every module inventoried, the patch's nature settled, the
 locations above recorded, and a script that reaches gameplay unattended.
 
-## Phase 3 — Native code (M) ☐
+## Phase 3 — Native code (M) ◐
 
-* ☐ Recompile eboot, libc, libfios2, libult, libsmart, libface at their
-  load addresses; build `ssd_aot_*.dll` with `build-recomp.py`.
+* ☑ Recompiled at their load addresses (the dumps are relocated): eboot
+  39,700 functions (4 left to the fallback CPU), libc 1,552, libfios2 576,
+  and the firmware modules sysmodule, libSceFt2, libpvf, libsystemgesture,
+  libscemp4, libsceavplayer, all complete; 9 DLLs built (`build-recomp.py
+  --jobs 4`, 27.7 min; the eboot's 220 MB).
 * ☐ Comparison suites against dynarmic per module: 0 failing.
 * ☐ JIT as fallback: boot → hub → quest → combat → return. Escapes 0,
   JIT instructions inside the game's modules 0. Differential run
   (`SSD_AOT_DIFF`): 0 mismatches.
-* ☐ Firmware modules recompiled (`generated/fw_*`). NativeCPU, no JIT, in
-  the game's exe.
+* ◐ JIT as fallback, to the title: all 9 modules placed where their native
+  code expects and verified against guest memory; after the veneer fix
+  (kit `0284678`) **0 escapes, 0 native→JIT calls, 0 JIT instructions
+  inside the modules** (before it: 541,073 native→JIT calls in 30 s, all
+  through veneers). Left: a quest with combat, the differential run.
+* ☐ Firmware modules recompiled (`generated/fw_*`, done). NativeCPU, no
+  JIT, in the game's exe.
 
 **Exit:** a quest played end to end on NativeCPU with no JIT, at the
 baseline's speed and look.
