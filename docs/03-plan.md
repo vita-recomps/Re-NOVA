@@ -486,7 +486,7 @@ usual frame rates.
 **Exit:** every module inventoried, the patch's nature settled, the
 locations above recorded, and a script that reaches gameplay unattended.
 
-## Phase 3 — Native code (M) ◐
+## Phase 3 — Native code (M) ☑
 
 * ☑ Recompiled at their load addresses (the dumps are relocated): eboot
   39,700 functions (4 left to the fallback CPU), libc 1,552, libfios2 576,
@@ -509,8 +509,10 @@ locations above recorded, and a script that reaches gameplay unattended.
   movement cleared and a fight won, 30 FPS, 0 escapes (01-research).
   Needed kit `73e78fd` (NEON fixed point, `vuzp`, data words in ARM code)
   and `471b706` (ARM jump tables; a stop at an area change).
-* ☐ A field quest from the hub, start to clear and back, on NativeCPU
-  (the training room is a tutorial; with `to-quest.py`).
+* ☑ A field quest start to clear and back, on NativeCPU: the owner played
+  the first story quest through its areas and the final cutscene to the
+  hub (2026-11-25), after the jump-table fix: 10.3 billion native
+  instructions in that session, 0 escapes, 0 critical lines, 31 FPS.
 
 **Exit:** a quest played end to end on NativeCPU with no JIT, at the
 baseline's speed and look.
@@ -528,6 +530,15 @@ baseline's speed and look.
 * ☐ Every graphics bug from #224 and from our own sweep (character
   creator, hub, each area type, cutscenes, UI at scale 2–4).
 * ☐ AMD (Radeon 760M) and NVIDIA (RTX 4090), Vulkan.
+* ☐ **Pop-in on first sight** (01-research, "First sight of a pipeline"):
+  objects whose pipeline is new are skipped until it compiles in the
+  background, so a cutscene seen once can show a character missing. Nova
+  is story-heavy: choose between background compilation (ss-delta's
+  choice), waiting for the pipeline (a hitch instead), or a short wait
+  with background compilation after it (decision).
+* ☐ Rock walls near Steel Wastelands 1's start drawn as loose blocks,
+  with "Unhandled load using texture buffer" in the log: compare in
+  upstream (on OpenGL here: upstream's Vulkan crashes in the driver).
 
 **Exit:** a sweep of all areas and the character creator matches upstream
 Vita3K's correct output (or hardware footage) at scale 1 and 2.
