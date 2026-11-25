@@ -376,7 +376,7 @@ Basics" under control at 30 FPS with `external-host`; the boot hang
 bisected and fixed (in a local fork branch); the black player and the
 startup issues reproduced.
 
-## Phase 1 — The game's executable in the shared front end (S) ☐
+## Phase 1 — The game's executable in the shared front end (S) ◐
 
 Touches the shared fork and recompiler kit. **The owner OKed this
 (2026-11-24) on one condition: ss-delta and utakata must not break.** So:
@@ -394,31 +394,47 @@ Touches the shared fork and recompiler kit. **The owner OKed this
 * the sibling repos themselves aren't edited; only their submodule pointer
   moves, by the owner's choice.
 
-* ☐ `vita3k/games/re-nova/` profile and `re-nova.exe`. Shared settings
-  only at first.
-* ☐ Per-game memory-mapping (and any other renderer default) in the
-  `Profile`, so this game can run `external-host` while ss-delta keeps
-  `double-buffer`. A proper fork fix that makes one mode right for both
-  is Phase 4's job.
-* ☐ `game.json`: title PCSG00351, eboot hashes (1.05 supported, 1.00
-  other), modules, overrides path.
-* ☐ `install-game.py` from this dump: app + `patch/` + `rePatch/`. A
-  separate `--install` for an Arks-Layer patch zip (`rePatch/PCSG00351/...`
-  layout) overrides the dump's rePatch. The "Mods" (rePatch) setting from
-  ss-delta is reused.
-* ☐ The exe says at start which English patch it found (known hash →
-  "v1.0.1", unknown → "unknown version", none → "Japanese only"),
-  in the log and once on screen. It is informative, not a hard block,
-  since betas exist.
-* ☐ `v3kdrive.py` picks up the new exe.
+* ☑ `vita3k/games/re-nova/` profile and `re-nova.exe`: `[game] repatch`
+  (the shared setting: the English patch is a rePatch mod), `[display]
+  memory_mapping`, `[controls] pstv_mode`, the patch build named in the
+  log (by the archive's size). Fork branch `re-nova`, local.
+* ☑ Per-game memory mapping: re-nova's own `[display] memory_mapping`,
+  `external-host` by default (D6); the front end's `double-buffer` stays
+  every other game's. The fix that makes `double-buffer` right is Phase 4's.
+* ☑ `game.json`: title PCSG00351, eboot hashes (1.05 supported, 1.00
+  other), the modules a 45 s dump loads (preliminary until Phase 3).
+* ☑ `install-game.py` from this dump, then the English patch zip, then the
+  plain add-on folder: `dist/renova-test`, 2026-11-25 (eboot recognised as
+  1.05, patch 1.0 in `rePatch/`, 25 add-ons). Needed a shared fix: a dump
+  that carries `rePatch/` beside `app/`/`patch/` was installed as the mod
+  alone (the game never went in); it now installs the content, then the
+  mod (fork `repatch.cpp` `holds_game_content`).
+* ◐ The exe names the English patch it finds, in the log (by size: 1.0,
+  the 2024 build, none, or unknown). The on-screen notice comes with the
+  settings menu work (Phase 5).
+* ☑ `v3kdrive.py` picks up `re-nova.exe` (kit `9f35fd0`, local).
 * ☐ Bring the fork's `games` branch up to date with upstream (it lacks
   everything after 2026-10-09: the display-queue fix and much kernel
   work), as its own shared change with the sibling checks, then drop the
   cherry-picks.
-* ☐ Kit: `v3kdrive.py` prints window titles that aren't cp1252 (today it
-  needs `python -X utf8`), and a `text:` step so name entry can be
-  scripted (the front end's pipe needs to accept text for the keyboard
-  dialog).
+* ☑ Kit: `v3kdrive.py` prints titles the console can't encode escaped (no
+  `-X utf8` needed), and `text:`/`textsubmit` steps; the fork's input pipe
+  takes `text <hex>`/`textsubmit` into the game's keyboard dialog. A
+  scripted New Game types the name and reaches the first quest.
+* ☑ **Sibling checks** (2026-11-25, the branch rebased onto `games`
+  `b70141dd` and kit `6a38912`; `tools/junction-fs.ps1` test file systems
+  in `build/sibling-check/`, the owners' saves and installs untouched):
+  ss-delta from Stage Select into its first quest on NativeCPU, 10 native
+  modules, 0 critical errors, field 56.8/57.0 FPS against ss-delta's own
+  build's 56.9/57.1 (same quest, alternating, the PC idle), and its
+  default `ss-delta.ini` byte-identical to its own build's; utakata from
+  boot through the hub to the first mission's field with its
+  `to-mission.py`, NativeCPU, 15 AOT modules, 0 critical, 30.4 FPS. The
+  kit change is the driver only (no recompiler change: generated code
+  can't differ).
+* ☐ Push the fork branch to `games` and the kit to `main`, create the
+  `re-nova` repository, and do the fresh-clone build: waiting for the
+  owner's go.
 
 **Exit:** a fresh `--recurse-submodules` clone builds the exe, installs the
 game from the dump plus the v1.0.1 zip, and reaches a quest on the JIT,
