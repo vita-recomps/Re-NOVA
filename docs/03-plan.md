@@ -376,7 +376,7 @@ Basics" under control at 30 FPS with `external-host`; the boot hang
 bisected and fixed (in a local fork branch); the black player and the
 startup issues reproduced.
 
-## Phase 1 — The game's executable in the shared front end (S) ◐
+## Phase 1 — The game's executable in the shared front end (S) ☑
 
 Touches the shared fork and recompiler kit. **The owner OKed this
 (2026-11-24) on one condition: ss-delta and utakata must not break.** So:
@@ -432,13 +432,24 @@ Touches the shared fork and recompiler kit. **The owner OKed this
   `to-mission.py`, NativeCPU, 15 AOT modules, 0 critical, 30.4 FPS. The
   kit change is the driver only (no recompiler change: generated code
   can't differ).
-* ☐ Push the fork branch to `games` and the kit to `main`, create the
-  `re-nova` repository, and do the fresh-clone build: waiting for the
-  owner's go.
+* ☑ Pushed (2026-11-25, rebased first; leak scan clean): the fork's
+  `games` at `ded71af5`, the kit's `main` at `bfd099d`, and this repository
+  to the owner's new `vita-recomps/Re-NOVA` (a new token covers it).
+* ☑ Fresh clone: `git clone --recurse-submodules` in 139 s (every nested
+  submodule initialised), `re-nova.exe` built from scratch in 8.8 min,
+  the game installed by the clone's own `install-game.py` (dump, English
+  patch zip, add-on folder) and booted to the title at 30 FPS, the patch
+  served from rePatch. Paths passed to the tools from Git Bash must be
+  Windows paths (`C:/...`) when they hold brackets: Git Bash leaves such
+  `/c/...` arguments unconverted.
 
 **Exit:** a fresh `--recurse-submodules` clone builds the exe, installs the
 game from the dump plus the v1.0.1 zip, and reaches a quest on the JIT,
-driven by `v3kdrive.py`. ss-delta and utakata still play.
+driven by `v3kdrive.py`. ss-delta and utakata still play. **Met**
+(2026-11-25): the clone built, installed and booted the game; the same
+code reached the first quest on the JIT, driven by `v3kdrive.py` with
+`text:` for the name; ss-delta and utakata played on native code at their
+usual frame rates.
 
 ## Phase 2 — Inventory and game knowledge (S) ☐
 
