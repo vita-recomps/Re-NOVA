@@ -20,6 +20,15 @@ CRC32 from the zip: 1.00 eboot `e86fce8f`, 1.05 eboot `07cb5e67`;
 `NOVA_FileList_Vita.cpk` `5e43015b`, original `NOVA_FileList_Vita_movie.cpk`
 `9a342797`, 1.05 `NOVA_FileList_Vita_patch.cpk` `7453a8b0`.
 
+## Decrypted 1.05 archives (Vita3K's install, `extracted/decrypted-1.05/`)
+
+| File | SHA-256 |
+|---|---|
+| `NOVA_FileList_Vita_patch.cpk` (1.05, 154,735,600 bytes) | `ddd82122dd8cb6436566266879251b85c0b41cd758791bfd4f1e16239d9f9ba9` |
+| `NOVA_FileList_Vita_movie.cpk` (original, 395,112,448 bytes) | `b006fcbf06008c1271b47b3999798e042243c6c99de570a6e069188ec971a01e` |
+
+The dump's own copies of these (`app/`, `patch/`) are encrypted.
+
 ## Decrypted modules (1.05, `re-nova.exe --dump-elfs`, relocated as loaded)
 
 | Module | Load address | SHA-256 |

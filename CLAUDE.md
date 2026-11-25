@@ -72,6 +72,12 @@ notes, kept in a private repo.
   movie. Circle confirms, Cross cancels or closes. At the title the game
   shows a PSO2 bonus dialog (Cross closes it) and at New Game asks to
   import a demo save (No is the default; Circle).
+- `extracted/dump/` holds the dump as zipped: its `app/` and `patch/` files
+  are **encrypted** (only `rePatch/` is plain). Use Vita3K's installed
+  copies, or `extracted/decrypted-1.05/` for the original 1.05 patch and
+  movie CPKs (the installed ones are the English patch's).
+- `python -I tools/lscpk.py list|extract|header <cpk>` reads the game's
+  CRI archives (masked tables and CRILAYLA-packed files included).
 - The English patch reference build is the 1.0 release, the website's
   "v1.0.1" zip (`rom/`, SHA-1 of the CPK `af1f1669…`). The dump's own
   (2024) is older; don't test with it. Hash files directly, never through

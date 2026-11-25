@@ -364,18 +364,17 @@ them:
   ([02-baseline](02-baseline.md#to-the-first-quest-2026-11-25)). The player
   character is black with `double-buffer` and right with `external-host`
   (#224 confirmed).
-* ☑ A run without the patch: **the original Japanese data crashes in our
-  fork** (a bad pointer in the eboot 0.4 s in, after a lookup of
-  `dropitemicon06`), where upstream 4432 shows the splash
-  ([02-baseline](02-baseline.md#without-the-english-patch-the-original-japanese-data-crashes-in-our-fork)).
-  → Phase 1.
+* ☑ A run without the patch: the original Japanese data boots normally
+  ([02-baseline](02-baseline.md#without-the-english-patch-2026-11-25)). (A
+  first attempt "crashed" because it used the dump's encrypted files:
+  retracted.)
 
 **Exit:** 1.05 + EN v1.0.1 boots to a quest in our fork with characters
 visible (whatever settings it takes). ELFs dumped, hashes recorded, the
 known issues reproduced or ruled out. **Met** (2026-11-25): "Movement
 Basics" under control at 30 FPS with `external-host`; the boot hang
 bisected and fixed (in a local fork branch); the black player and the
-startup issues reproduced; the Japanese data's crash found.
+startup issues reproduced.
 
 ## Phase 1 — The game's executable in the shared front end (S) ☐
 
@@ -415,7 +414,7 @@ Touches the shared fork and recompiler kit. **The owner OKed this
 * ☐ Bring the fork's `games` branch up to date with upstream (it lacks
   everything after 2026-10-09: the display-queue fix and much kernel
   work), as its own shared change with the sibling checks, then drop the
-  cherry-picks. Retest the original Japanese data (02-baseline).
+  cherry-picks.
 * ☐ Kit: `v3kdrive.py` prints window titles that aren't cp1252 (today it
   needs `python -X utf8`), and a `text:` step so name entry can be
   scripted (the front end's pipe needs to accept text for the keyboard
@@ -512,8 +511,11 @@ Vita3K's correct output (or hardware footage) at scale 1 and 2.
     a Vita. Written in our front end, credited. Only if Phase 2 shows the
     game uses SceAppUtil save slots. Offering it to the siblings is the
     owner's call.
-* ☐ Add-ons, if the game had any and their data is in 1.05 (as ss-delta
-  D14).
+* ☐ Add-ons: **the player's own add-on files are needed** (01-research,
+  "Add-ons": unlike Soul Sacrifice Delta, the game and 1.05 don't carry
+  the add-on quests' definitions or the add-on items' table rows). The
+  installer takes add-on (addcont) dumps as utakata's does; the English
+  patch already holds their translated text.
 * ☐ `<id>.ini` layout, `recomplauncher.json` (inputs: the dump; **the
   English patch zip from arks-layer.com, strongly recommended**; the
   cutscene CPK, optional). Labels point to Arks-Layer's page; nothing of
@@ -574,5 +576,5 @@ loads, and the game plays at the chosen scale and frame rate.
 | R5 | `libsmart` / `libface` (unknown, likely camera) | Phase 2 finds the callers; stub or recompile |
 | R6 | Arks-Layer's terms (no redistribution, credit, no contributions by AI) | D2; player supplies the patch; owner handles reports |
 | R7 | Shared fork changes break ss-delta or utakata | Additive changes only; both siblings rebuilt and played before every shared push; recompiler code hashes compared (Phase 1 rules) |
-| R9 | Our fork lags upstream (base 2026-10-09): a boot hang fixed upstream, and a crash with the original Japanese data that upstream doesn't have | Phase 1 updates `games` from upstream with the sibling checks |
+| R9 | Our fork lags upstream (base 2026-10-09), e.g. the boot hang upstream fixed | Phase 1 updates `games` from upstream with the sibling checks |
 | R8 | No late-game saves (forum CMA backups need the uploader's AID) | Own early save, then SuperNova 1.26's CLI for story progress and flags (owner's OK to run it), or `tools/novasave.py` for levels and items |
