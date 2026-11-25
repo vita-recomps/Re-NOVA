@@ -402,3 +402,15 @@ until then): the shader translator's "Unhandled load using texture buffer
 with sb mode 0 and lod mode 0" (rock walls near the field's start look
 like loose blocks: may be the same), and one `sceKernelWaitThreadEnd` on
 an unknown thread ID. Not yet reached: the quest's clear and the return.
+
+The owner then played on (native only) through several of that quest's
+areas; at an area change the game went black at 1 FPS, idle. Thread
+`Aska` had stopped at `0x81AD4620`, "no native code": case 25 of an ARM
+jump table (`cmp r1, #0x36; bhi default; ldr pc, [pc, r1, lsl #2]` at
+`0x81ad43c0`, a setter that stores one field per case), its only use in
+12.1 billion instructions. The inventory resolved the table but the
+translator emitted the load as an indirect jump, so no case inside the
+function had native code; the JIT had hidden it. Kit `471b706`: the
+eboot's 14 ARM tables (all this form, all cases inside their function)
+are switches. The eboot's other unresolved indirect jumps (21 `bx ip`)
+sit in dead padding after function returns.

@@ -507,7 +507,8 @@ locations above recorded, and a script that reaches gameplay unattended.
 * ☑ Firmware modules recompiled (`generated/fw_*`). NativeCPU, no JIT, in
   the game's exe: load → movies → cutscenes → the training quests,
   movement cleared and a fight won, 30 FPS, 0 escapes (01-research).
-  Needed kit `73e78fd` (NEON fixed point, `vuzp`, data words in ARM code).
+  Needed kit `73e78fd` (NEON fixed point, `vuzp`, data words in ARM code)
+  and `471b706` (ARM jump tables; a stop at an area change).
 * ☐ A field quest from the hub, start to clear and back, on NativeCPU
   (the training room is a tutorial; with `to-quest.py`).
 
