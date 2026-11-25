@@ -492,7 +492,9 @@ locations above recorded, and a script that reaches gameplay unattended.
   and the firmware modules sysmodule, libSceFt2, libpvf, libsystemgesture,
   libscemp4, libsceavplayer, all complete; 9 DLLs built (`build-recomp.py
   --jobs 4`, 27.7 min; the eboot's 220 MB).
-* ☐ Comparison suites against dynarmic per module: 0 failing.
+* ☑ Comparison suites against dynarmic per module: 0 failing (eboot 8,851
+  + 333 function tests, the new NEON forms included; libc 3,025 + 118;
+  libfios2 2,196 + 47).
 * ☐ JIT as fallback: boot → hub → quest → combat → return. Escapes 0,
   JIT instructions inside the game's modules 0. Differential run
   (`SSD_AOT_DIFF`): 0 mismatches.
@@ -500,9 +502,13 @@ locations above recorded, and a script that reaches gameplay unattended.
   code expects and verified against guest memory; after the veneer fix
   (kit `0284678`) **0 escapes, 0 native→JIT calls, 0 JIT instructions
   inside the modules** (before it: 541,073 native→JIT calls in 30 s, all
-  through veneers). Left: a quest with combat, the differential run.
-* ☐ Firmware modules recompiled (`generated/fw_*`, done). NativeCPU, no
-  JIT, in the game's exe.
+  through veneers). Differential run: 30,748 calls, 0 mismatching.
+* ☑ Firmware modules recompiled (`generated/fw_*`). NativeCPU, no JIT, in
+  the game's exe: load → movies → cutscenes → the training quests,
+  movement cleared and a fight won, 30 FPS, 0 escapes (01-research).
+  Needed kit `73e78fd` (NEON fixed point, `vuzp`, data words in ARM code).
+* ☐ A field quest from the hub, start to clear and back, on NativeCPU
+  (the training room is a tutorial; with `to-quest.py`).
 
 **Exit:** a quest played end to end on NativeCPU with no JIT, at the
 baseline's speed and look.

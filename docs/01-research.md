@@ -373,3 +373,18 @@ libfios2 2,196 and 47, **0 failing**. Differential run (`SSD_AOT_DIFF`,
 Native code only (`jit = false`) before the NEON fix: the title and its
 menu, then the game stopped after Continue, at `0x819F5600` and
 `0x822AB534` ("no native code"): the functions above.
+
+After it (2026-11-25, `jit = false`, the 1.05 eboot whole): title →
+Continue → load (system dialog) → the story movie → the opening
+cutscenes → the training room: the movement quest cleared ("QUEST CLEAR"),
+then "Attacking": a Krahda fought and defeated with normal attacks and a
+Photon Art, the player hit back (HP 251 → 227). 30–31 FPS throughout (the
+game's own cap, as in Vita3K). Log: 0 critical lines; the 407 errors are
+all probes for files that don't exist (add-on IDs not installed, empty
+save slots `SlotParam_<n>.bin`). Counters at close: 59,876 native entries,
+0 escapes, 6.05 billion native instructions, no JIT at all.
+
+Seen on the way: the "Attacking as a Hunter/Ranger" help page 3/3 ends
+in a stray `[b` after "by attacking normally." **Hypothesis**: the
+patch's text, not our rendering; to compare in Vita3K before it goes to
+the owner (who reports translation issues).
