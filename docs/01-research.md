@@ -125,11 +125,68 @@ Listed with `tools/lscpk.py` (2026-11-25):
   message files of `DQST…28`; 23,577 message files against the official
   1.05's 5,158) but no quest definitions or item rows.
 
+
+### The add-on files (the owner's plain dumps, 2026-11-25)
+
+25 add-ons in `rom/addcont_plain/PCSG00351/<id>/<id>.cpk`, each with a
+`sce_sys/param.sfo` (its title) and no licence files: decrypted copies.
+Every released quest and item set is there; the EXP Boost and the theme
+aren't. Titles from each `param.sfo`:
+
+| File | Product | Size | Files |
+|---|---|---|---|
+| `DITM000000000043` | SO4: Edge set (SRF Armor, SRF Blade) | 1,880,344 | 20 |
+| `DITM000000000044` | SO4: Reimi set (SRF Protector, Reimi ribbon) | 1,814,800 | 19 |
+| `DITM000000000045` | VP: Lenneth set (Valkyrie garb, sword, hairstyle) | 1,915,216 | 27 |
+| `DITM000000000046` | EoE: Vashyron set (jacket, twin machine guns) | 1,808,704 | 25 |
+| `DITM000000000047` | EoE: Zephyr set (jacket, twin machine guns) | 1,859,904 | 25 |
+| `DITM000000000048` | EoE: Reanbell set (coat, twin machine guns) | 1,693,928 | 14 |
+| `DITM000000000049` | Valkyria Chronicles 3: Riela set (dress, horn) | 1,788,176 | 19 |
+| `DQST000000000001` | Gran Energy Rush (extra, ¥400) | 47,360 | 17 |
+| `DQST000000000002` | Hard: Lord of Flame (extra, free) | 55,568 | 19 |
+| `DQST000000000003` | Wave Defense (extra, free) | 59,664 | 19 |
+| `DQST000000000005` | Garnet ep. 1 (story) | 6,894,872 | 148 |
+| `DQST000000000006` | Garnet ep. 2 (story) | 5,494,072 | 152 |
+| `DQST000000000007` | Garnet ep. 3 (story) | 10,548,808 | 186 |
+| `DQST000000000008` | Sunshout ep. 1 (story) | 6,792,688 | 175 |
+| `DQST000000000009` | Sunshout ep. 2 (story) | 7,759,672 | 216 |
+| `DQST000000000010` | Sunshout ep. 3 (story) | 8,523,408 | 195 |
+| `DQST000000000018` | EXP Fever (extra, ¥400) | 59,672 | 20 |
+| `DQST000000000020` | Memory Fragment Recovery (extra, ¥400) | 57,624 | 20 |
+| `DQST000000000021` | Super Rappy Time (extra, ¥400) | 55,576 | 20 |
+| `DQST000000000022` | EXP Festival (extra, ¥400) | 55,560 | 18 |
+| `DQST000000000023` | Memory Fragment Gathering (extra, ¥400) | 51,464 | 18 |
+| `DQST000000000024` | Time Attack: Flame Highlands (challenge, free) | 80,240 | 31 |
+| `DQST000000000025` | Point Attack: Great Spire (challenge, free) | 74,080 | 29 |
+| `DQST000000000027` | Time Attack: Ancient City (challenge, free) | 78,184 | 30 |
+| `DQST000000000028` | Point Attack: Steel Wasteland (challenge, free) | 74,080 | 29 |
+
+* **Quest ids:** `DQST` 1–3, 18, 20–23 are the extra quests; 5–7 Garnet and
+  8–10 Sunshout (the story episodes; their item rewards are
+  `item_dlclist.csv`'s `DLC_GA_*` and `DLC_SU_*`); 24, 25, 27, 28 the
+  challenge quests. 4, 11–17, 19, 26 and 29–65 were never released.
+  `DITM` 43–49 are the seven collab sets (1–42 and 50–181 unreleased).
+  `DCSS` and `DBCO` had no releases among these (the EXP Boost may be
+  one of them: **hypothesis**).
+* **Item sets carry models and textures**: e.g. `DITM…43` has a costume body
+  model and its three textures (`pl_bd_8104_*`), the weapon model
+  (`wp_nv_01_20_01_01.axs`), icons, item table rows and text (1.7–1.9 MB).
+* **Story episodes carry voice and sound banks** (`DLC_SU_01_01`–`03`,
+  `.acb/.awb`), event scripts (`.lua`), 21 data tables and 142 text files
+  (5–10 MB). Extra and challenge quests are data and text only (47–80 KB).
+* The translators' `DQST000000000028.cpk` from #jp-nova is this same quest
+  (`q550210`) with translated text.
+* **In Vita3K** (installed as plain folders in `ux0/addcont/PCSG00351/`,
+  `re-nova.exe`, 2026-11-25): the game finds all 25 (its boot probes drop
+  from 312 missing to 287) and opens each archive at boot; a save loads
+  normally with them. Receiving the items (the storeroom's "receive DLC")
+  and playing the quests need a save further into the game: not tested yet.
+
 **Conclusion:** unlike Soul Sacrifice Delta (whose update 1.30 holds its
 add-ons' content, so ss-delta only records them as owned, D14), Phantasy
 Star Nova needs the add-on files themselves. Players supply their own
-add-on dumps; Re:NOVA installs them (Phase 5). Which `DQST`/`DITM` number
-is which product needs the actual files.
+add-on dumps; Re:NOVA installs them (Phase 5). The table above maps each file to its
+product.
 
 ## Saves
 

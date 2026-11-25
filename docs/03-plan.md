@@ -514,8 +514,11 @@ Vita3K's correct output (or hardware footage) at scale 1 and 2.
 * ☐ Add-ons: **the player's own add-on files are needed** (01-research,
   "Add-ons": unlike Soul Sacrifice Delta, the game and 1.05 don't carry
   the add-on quests' definitions or the add-on items' table rows). The
-  installer takes add-on (addcont) dumps as utakata's does; the English
-  patch already holds their translated text.
+  installer takes add-on (addcont) dumps as utakata's does, including
+  plain decrypted folders (`<id>/<id>.cpk` + `sce_sys/param.sfo`, which
+  Vita3K reads as they are: checked with all 25, 2026-11-25); the English
+  patch already holds their translated text. Left: receive the items and
+  play an add-on quest of each kind from a save far enough in.
 * ☐ `<id>.ini` layout, `recomplauncher.json` (inputs: the dump; **the
   English patch zip from arks-layer.com, strongly recommended**; the
   cutscene CPK, optional). Labels point to Arks-Layer's page; nothing of
