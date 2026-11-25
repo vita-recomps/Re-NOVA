@@ -109,3 +109,45 @@ copied over the installed files.
   community report that a stray, renamed copy of the patch CPK in the
   folder broke the translation (**hypothesis**: it may mount CPKs it finds
   by listing).
+
+## To the first quest (2026-11-25)
+
+`re-nova.exe` as above, English patch, `RENOVA_MEMORY_MAPPING=external-host`
+(so the player is drawn), JIT only.
+
+* Character creator through: race, class, base character, voice (the
+  close-up renders correctly), **name**. The front end draws no keyboard
+  on desktop: typed text reaches the game's keyboard dialog while it is
+  open (`libime`, HLE). The test driver can't type (no `text:` step), so
+  the owner typed the name ("Nova") and pressed Enter; accepted.
+* "Start the Game" → the game's "will be saved, continue?" (Yes/No,
+  default No) → Vita3K's system save dialog (**Cross** confirms there,
+  as the system setting says) → "Saving complete", the slot shown as
+  `Nova/ハンター Lv1/0:03` (the system dialog's text isn't translated).
+  Files: `savedata0.bin` (569,108 bytes), `system.bin` (384),
+  `SlotParam_0.bin` and `SlotParam_255.bin` (844 each). A copy is in
+  `build/saves/new-game-nova/`.
+* A story movie (English hard subtitles; Select skips it), an in-engine
+  scene (English dialogue, the player textured), loading, the training
+  room, a translated tutorial panel ("Moving and Camera Usage"), then
+  **"The following quest has begun: Movement Basics"**: the player walks
+  and attacks under control, HUD in English. **30 FPS throughout** (19
+  samples while walking and attacking: 30–31).
+* Through all of this, `libult`, `libsmart` and `libface` never load.
+
+## Without the English patch: the original Japanese data crashes in our fork
+
+The original 1.05 `NOVA_FileList_Vita_patch.cpk` and the original movie
+CPK put back, same `re-nova.exe`: the screen stays **black** (30 FPS, the
+game running). 0.4 s into the game it looks up `dropitemicon06.axs` and
+`.aai` by a bare name (`stat_file`: "Cannot find device"), then a thread
+reads through a bad pointer in the eboot (`PC 0x81af351c`, `LR
+0x81af0fcb`, `r1 = r2 = 0x0deadbee`) and keeps faulting: 11,521 invalid
+reads and 3 host access violations, **identical in three runs**, and the
+same without the save. **Upstream 4432 with the same data showed the
+splash at 40 s and never made that lookup.** The English patch's data
+doesn't take this path at all. So our fork (base 2026-10-09 plus the three
+display-queue commits) differs from current upstream somewhere the
+Japanese data reaches. → Phase 1 (bring the fork up to date with
+upstream, then retest); the English patch is the supported way to play
+(D3), so it doesn't block the port.
