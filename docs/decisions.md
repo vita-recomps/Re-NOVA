@@ -38,7 +38,9 @@ The supported build is the Japanese release PCSG00351 with update 1.05.
 The English patch replaces the update's `NOVA_FileList_Vita_patch.cpk`
 (so it works only on 1.05) and is installed by the player, either as a
 rePatch folder or as a replaced update file. Reference build for testing:
-v1.0.1 (2026-11-13, CPK SHA-1 `1327d7343a1918c742b5bf223832616e44825598`).
+the "formal 1.0 release" of 2026-11-12, which arks-layer.com distributes
+as `Nova EN Patch v1.0.1.zip` (CPK SHA-1
+`af1f1669bc8471ce80669baa6cc2f7c67d637d08`).
 Without the patch the game runs in Japanese, as a by-product.
 
 **Hypothesis to confirm in Phase 2:** the patch is data only (no code), so

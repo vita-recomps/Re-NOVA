@@ -45,6 +45,62 @@ generic `Vita3K.exe`, with the English patch v1.0.1 unless noted.
   matches the community's "black screen after the splash" on upstream
   builds 4100–4190 (build 4040 works), and our fork's upstream base is in
   that range. **Hypothesis** until bisected.
+* **With an audio device** (at the PC's own monitor, not over RDP),
+  upstream 4152 no longer crashes and **hangs the same way** as the fork.
+  So the hang is upstream's, not our fork's.
+* **Bisected on upstream's published builds** (2026-11-25, Vulkan,
+  Japanese 1.05 data, 40 s after launch; "works" = the window title shows
+  an FPS count): 4152, 4221, 4256, 4263 hang; 4269, 4272, 4292 and 4432
+  (today's) reach the "PHANTASY STAR NEW PROJECT" splash at 30 FPS.
+  Builds 4264–4268 weren't published. Between 4263 (`f34f11ee`) and 4269
+  (`9409e2ec`) upstream has six commits, none in our fork: three on GXM's
+  display queue (`fc9fadfc` follow the firmware's display queue limits,
+  `bb2e1fb1` serialize additions, `8b2f8520` reject additions after
+  terminate), two on the CPU's stop requests (`29685a0d`, `8c676196`) and
+  one on showing GXM waits (`9409e2ec`). `fc9fadfc` uses the game's
+  `displayQueueMaxPendingCount` as the queue's capacity and stops waiting
+  for an empty queue after an addition when the count is one; its message
+  says it fixes another game's launch hang. **Hypothesis:** it is Nova's
+  fix too.
+* **Confirmed in our fork:** `re-nova.exe` (Phase 1's front end, built
+  early) with `fc9fadfc` and the two display-queue commits after it
+  (`bb2e1fb1`, `8b2f8520`) cherry-picked boots to the opening at 30 FPS.
+  So `fc9fadfc` (or the three together) is the fix.
+
+## `re-nova.exe` with the display-queue fix (2026-11-25)
+
+Fork `d483f896` + the `re-nova` profile + the three GXM commits (local
+branch `re-nova`), JIT only (no recompiled modules yet), Vulkan, scale 1,
+the front end's defaults (`double-buffer`, surface sync `exact`, high
+accuracy). English patch 1.0 ("v1.0.1") and the English cutscene CPK
+copied over the installed files.
+
+* Boot: logos, the opening movie (MP4 through `libscemp4`/AvPlayer, plays
+  correctly), the in-engine intro, all at 30 FPS. **Start** skips the
+  opening movie; **Select** skips the New Game story movie (Start doesn't).
+* Title screen in English, "English Patch v1.0.1" at the bottom left,
+  "ver. 1.05" at the bottom right. **Circle** confirms, **Cross** closes
+  dialogs.
+* At the title the game reports PSO2 save data ("PSO2 Save Bonus Award":
+  the PSO2 Crew join the Cold Sleep Chamber), and at New Game a demo save
+  ("Import save data?", answered No). Neither exists in this file system.
+  **Hypothesis:** Vita3K answers the game's check for another title's save
+  as found. Harmless (the bonus is a reward), to look at in Phase 2.
+* The New Game story movie has the English hard subtitles of the cutscene
+  CPK.
+* **Character creator:** menus in English; the premade characters on the
+  race screen and the base characters render correctly. **After a base
+  character is confirmed, the player character is drawn as a black
+  silhouette** (only the eyes lit): the community's most-reported bug,
+  reproduced. With `RENOVA_MEMORY_MAPPING=external-host` (a debug switch in
+  the profile) the same step draws it **correctly**. The community says
+  casts then break on Vulkan: not checked yet. → Phase 4.
+* The game probes its add-ons by name at boot: `addcont0:DQST…01`–`65`,
+  `DITM…01`–`181`, `DCSS…20`–`52`, `DBCO…01`–`33` (none installed).
+* Warnings worth noting: `sceAppUtilSaveDataSlotSearch` is a stub (the game
+  uses SceAppUtil save slots); NGS's equalizer module is unimplemented in
+  Vita3K (the fork has `ngs.effects` for this, as vekta-mercenary uses);
+  the screenshot functions are unimplemented.
 * The fork's `Vita3K.exe` doesn't flush its log when closed: a trace-level
   log ends ~0.3 s into the run. The front-end executables flush on close
   (ss-delta's `close` waits for that), so the hang is easier to study with
