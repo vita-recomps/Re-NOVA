@@ -73,3 +73,20 @@ is drawn black (the community's most reported bug, reproduced);
 (`[display] memory_mapping`) defaults to `external-host`; every other game
 keeps `double-buffer`. Phase 4 looks for the fix that makes `double-buffer`
 right (and checks casts, which the community says `external-host` breaks).
+
+## D7 — The setup downloads the English patch from Arks-Layer (accepted, 2026-11-25; amends D2)
+
+SynthSy of Arks-Layer (the English patch's translator) told the owner on
+2026-11-25 that the port may redistribute the patch as long as Arks-Layer
+is credited with a link to https://github.com/Arks-Layer/PSNovaTranslations
+or https://arks-layer.com/. The owner chose the least redistribution that
+still makes installing easy: **the setup downloads the current patch from
+arks-layer.com during the install**, shows the credit and the link, and
+lets the player give their own copy instead or play without it. Nothing of
+Arks-Layer's is committed to this repository or put in a release: D2's
+rule for the repository stands. Arks-Layer stays credited first in the
+README and release notes.
+
+**Why:** players always get Arks-Layer's latest build (it changes:
+v1.0.1 was republished on 2026-11-14), Re:NOVA needn't re-release for a
+new patch, and nothing of theirs is hosted by us.
