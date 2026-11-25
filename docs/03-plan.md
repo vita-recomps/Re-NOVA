@@ -520,11 +520,17 @@ Vita3K's correct output (or hardware footage) at scale 1 and 2.
 * ☐ 60 fps option if the frame pacing allows it (ss-delta D16's approach,
   overrides per D30 for code that assumes 30).
 * ☐ **Confirm button**: Circle (as in Japan) or Cross. The game
-  hard-codes Circle and ignores the system setting (SuperNova 1.26's
-  README), so the swap goes where the game converts pad input, as a
-  recompiler override (D30), written by us. System dialogs follow the
-  system parameter, which the same setting sets. Button icons stay
-  Japanese unless we also swap their textures (later).
+  hard-codes Circle and ignores the system setting. The conversion is
+  known (01-research, "Pad conversion"): swapping the masks of the Cross
+  and Circle tests at `0x81b1cb80`/`0x81b1cb94` makes Cross confirm.
+  SynthSy's `button_swap.py` patched those bytes inside the SELF file and
+  "kept crashing the game" (2026-11-25; probably file offsets that don't
+  hold, the segments being compressed); we do it as a recompiler override
+  (ss-delta D30), the game's files untouched, a runtime setting choosing
+  the layout. System dialogs follow the system parameter, which the same
+  setting sets. Button icons stay Japanese unless we also swap their
+  textures (later). SynthSy is happy for a working version to be shared
+  back.
 * ☐ Controls: controller and keyboard. Run as a PS TV (the game supports
   it: L2/R2, L3/R3, R3 free aim), so the extra buttons work natively;
   front/rear touch mapping only for what the PS TV mode still needs.
@@ -579,8 +585,11 @@ loads, and the game plays at the chosen scale and frame rate.
 
 ## Phase 8 — Release and platforms (M, then L per platform) ☐
 
-* ☐ `make-dist.py` / setup from the dump + patch zip, offline install,
-  README with the Arks-Layer credit first, `dist-readme.txt`.
+* ☐ `make-dist.py` / setup from the dump, offline install, README with the
+  Arks-Layer credit first, `dist-readme.txt`. The setup downloads the
+  English patch (and the cutscene CPK) from arks-layer.com with the credit
+  and link shown, or takes the player's own copy, or none (D7). Find the
+  current build from Arks-Layer's page rather than a fixed file name.
 * ☐ Linux (Steam Deck), macOS (note the write-protect fault in #224),
   Android, iOS, each following ss-delta's phases 11–15.
 

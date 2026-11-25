@@ -235,6 +235,96 @@ a function, without a full inventory).
   quests: a save editor route to any point of the story (with the risk
   its README states: flags out of order can skip or break scenes).
 
-## Inventory (Phase 2)
+## Save format (`savedata0.bin`)
 
-Not started.
+From SuperNova 1.26's save library, first decompiled with the owner's
+permission, then confirmed from the source and `docs/SAVE_FORMAT.md` its
+developer (SynthSy, of Arks-Layer) sent the owner on 2026-11-25; checked
+against our own new-game save. The developer's own caution: their editor
+is "something i wouldn't base shit on", so these stay **hypotheses**
+until our tools confirm them in game. Facts only; nothing of SuperNova's
+code is in this project. Little-endian throughout.
+
+| Offset | Size | What |
+|---|---|---|
+| `0x00` | 4 | a word whose low 20 bits are 569,116 (the 1.00 file size) in both versions' saves; SuperNova checks it to recognise a save |
+| `0x04` | 4 | unknown; the game doesn't check it |
+| `0x08` | 20 | character name, UTF-16, up to 10 characters |
+| `0x20` | 4 | play time, seconds |
+| `0x30` | 200 × 44 | inventory (item records; 44 bytes: uid, kind/category/index, flags, quantity, …); its count at `0x2290` |
+| `0x2294` | 5000 × 44 | storage; its count at `0x37DF4` |
+| `0x3B43C` (242,748) | 4 | **story progress**: a step number of `event_boot_parameter.csv` (0 at character creation) |
+| `0x3B448` (242,760) | 4 × 8 | class level and EXP: Hunter, Ranger, Force, Buster |
+| `0x3B4E4` | 168 each | skill boards |
+| `0x3B6DC` | | learned skills; a log of them at `0x88FE4` |
+| `0x3C03C` | | learned Gran Arts |
+| `0x3C5DC` | | palette actions |
+| `0x3FF54` (261,972) | 300 × 8 | **quests made available**: quest id (u32), then clear ranks as 3 bits per difficulty (Normal, Hard, Very Hard, Super Hard, Extra Hard; 1–4 = C–S) |
+| `0x408B4` (264,372) | 4 | the quest list's count |
+| `0x408B8` (264,376) | 64 × 8 | Promise Orders: id (i32) and 4 status bytes (byte 1 > 0: completed) |
+| `0x4442C` (279,596) | 4 | Gran Energy (soft cap 100,000,000) |
+| `0x8AC34` (568,372) | 1,344 bits | **event flags**, one bit each (bit `i % 8` of byte `i / 8`); their names are the game's `event_flag.csv` rows (base data, 1.05's update and `patch_event_flag.csv`) |
+
+* File size: 569,108 bytes for 1.05 (ours), 569,116 for 1.00. No checksum,
+  no compression, no encryption at the game's level.
+* Story progress reads as chapter, part, step: 2020015 is chapter 2, part
+  020, step 015; a quest's difficulty needs a minimum (`pass_progress`,
+  column 16 of `*.quest_difficulty.csv`).
+* Event flags: the game's setter is at `0x814236C6` (index ÷ 32 = word, 42
+  words); rows 770–1169 of a second flag type are 16-bit words at
+  `0x8ABB4`. The story opens a quest by adding it with results 0
+  (`0x817A40B8`).
+* With the story step, the available quests and the event flags in one
+  file, a test save for any point of the story is a matter of writing
+  those three (plus levels to survive there): `tools/` can do it from the
+  game's own tables, without SuperNova, when Phase 7 needs it.
+
+## Inventory (Phase 2, 2026-11-25)
+
+The 1.05 eboot (`NovaMRom`, at `0x81000000`, code to `0x8246c000`), read
+with the kit's `velf.py`, `imix.py` and `inventory.py` (NIDs from
+vita-headers `e66ebe90`; outputs in `generated/inventory/`):
+
+* **40,181 exception-table entries**: 39,704 code functions (39,269
+  Thumb, 435 ARM), 476 import stubs. 6.58 million instructions decoded,
+  98.85% Thumb; 9,601 NEON; 1,658 jump tables (none jumping out of its
+  function); 65,867 indirect branches (65,000 register calls: C++ virtual
+  calls); 23,298 address-taken functions. One function has 50 unreached
+  bytes; 97 orphan code roots.
+* **Imports: 33 libraries, 500 functions, all named.** No camera or face
+  library (SceCamera, libface/libsmart's exports): with neither module
+  loading through the first quest, they are bundled leftovers.
+  Notable: SceNgs (34), SceAvPlayer (13), SceCommonDialog (22), SceIme
+  (3), SceAppUtil (10), SceNet/SceNetCtl (ad hoc), SceTouch +
+  SceSystemGesture, SceJpegUser, SceScreenShot, SceNpTrophy.
+* **ARM-mode relocations:** the eboot has `R_ARM_MOVW_ABS_NC` /
+  `R_ARM_MOVT_ABS` (types 43/44) in ARM code, which neither sibling has.
+  The recompiler refused them; the kit now decodes their immediates at
+  run time as it does the Thumb forms (`arm_mov_imm16`).
+
+### Where things are (eboot 1.05)
+
+| What | Where |
+|---|---|
+| GXM init: `displayQueueMaxPendingCount = 2`, display callback `0x81aa9413`, callback data 0x18 bytes | `0x81a24ab4` (the value upstream's `fc9fadfc` started honouring: the boot hang) |
+| Display callback: `sceDisplaySetFrameBuf`, **one** `sceDisplayWaitVblankStart` per frame | `0x81aa9412` |
+| Vblank thread: registers a vblank callback, loops on `sceDisplayWaitVblankStartCB` until a quit flag (`0x8249d110`); the frame cap is a vblank count the main loop waits on (**to pin down**, Phase 5's 60 FPS) | `0x81a2480c` |
+| Display queue add | `0x81aa9392` |
+| Pad read (`sceCtrlReadBufferPositive2`); peek | `0x81592100`; `0x81b1ca18` |
+| **Pad conversion** to the game's internal, Xbox-style buttons, one place for menus and combat alike: each Vita button is tested (`ands r1, r4, #mask`) and its internal bit set: Cross `0x4000` → A `0x1000` (test at `0x81b1cb80`), Circle `0x2000` → B `0x2000`, the confirm button (test at `0x81b1cb94`), Square `0x8000` → X `0x4000`, Triangle `0x1000` → Y `0x8000` | `0x81b1cb00`–`0x81b1cbd0` (found by SynthSy's `button_swap.py`, checked here) |
+| Touch and gestures | `0x81a24fa8`–`0x81a2565e` |
+| Sound: NGS system update, its audio-out port | `0x819f7ec6`, `0x819f7e5c` |
+| Movies: `sceAvPlayerInit`, its audio port | `0x81367016`, `0x813675da` |
+| Saves: `sceAppUtilSaveData*` (slot search, mount, save, remove) | `0x81423cdc`–`0x81425422` |
+| Add-on probes (`addcont0:` `stat_file`) | at boot (02-baseline) |
+
+## Recompiler coverage (Phase 3, 2026-11-25)
+
+| Module | Functions recompiled | Left to the fallback CPU |
+|---|---|---|
+| eboot | 39,700 | 4 (2 instructions: one `hint`, one `mcrr`) |
+| libc | 1,552 | 0 |
+| libfios2 | 576 | 0 |
+| fw sysmodule, libSceFt2, libpvf, libsystemgesture, libscemp4, libsceavplayer | 19, 772, 101, 29, 274, 305 | 0 (libpvf's `stc`/`svc` are data, as in utakata) |
+
+eboot code hash `3a14d6ab72184506`.
