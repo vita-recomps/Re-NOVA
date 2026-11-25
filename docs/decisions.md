@@ -90,3 +90,24 @@ README and release notes.
 **Why:** players always get Arks-Layer's latest build (it changes:
 v1.0.1 was republished on 2026-11-14), Re:NOVA needn't re-release for a
 new patch, and nothing of theirs is hosted by us.
+
+## D8 — A new pipeline is waited for, briefly (2026-11-25)
+
+**Context:** the shared front end compiles a pipeline seen for the first
+time in the background and skips its draws meanwhile (ss-delta's
+choice). In Nova, a story game whose cutscenes are mostly seen once, that
+showed as characters missing until a camera cut (the owner's first
+play-through), and as the opening's cold-sleep pods missing for ~2 s
+with an empty cache.
+
+**Decision:** Nova's profile sets `pipeline_wait_ms = 250`, the fork's
+existing per-game option (vekta-mercenary uses it): a draw waits for its
+pipeline, from a budget that refills at a quarter of the time passing, and
+is skipped as before once the budget is spent. With an empty cache the
+opening waited 120 ms in all, 54 ms at most in one frame, and drew what a
+warm cache draws.
+
+**Rejected:** background compilation alone (the pop-in); waiting without
+a limit (a load's burst of new pipelines would freeze the picture).
+Changing the default for every game: ss-delta and utakata keep theirs.
+
