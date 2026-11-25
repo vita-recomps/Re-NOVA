@@ -334,7 +334,7 @@ ss-delta's and utakata's eboot and libc generate byte-identical code with
 and without them):
 
 * ARM-mode `movw`/`movt` relocations (types 43/44): decoded at run time
-  like the Thumb forms (kit `62563f0`).
+  like the Thumb forms (kit `eb1a5a6`).
 * **Linker veneers.** The eboot reaches libc's `memcmp`, `memcpy`,
   `strlen`, `memmove`, `strcmp` and libstdc++'s `_Atomic_fetch_add/sub_4`
   through islands of 10-byte Thumb veneers (`movw ip; movt ip; bx ip` →
@@ -343,7 +343,17 @@ and without them):
   through the fallback CPU and escaped at the stub: 541,073 native→JIT
   calls in 30 s to the title (`SSD_AOT_TRACE`), still 100.0% of
   instructions native. A call to such a veneer now calls the import
-  directly (kit `0284678`).
+  directly (kit `dff8964`).
+* **NEON fixed point and `vuzp`; data words in ARM code.** Four eboot
+  functions were left to the fallback CPU, which a native-only run can't
+  have: `0x819f5600` converts with `vcvt.s32.f32 q, q, #15` and
+  `0x819fbe1e` de-interleaves with `vuzp.32` (sound mixing, **hypothesis**
+  from the arithmetic); `0x822ab534` and `0x822db34c` are ARM functions
+  whose linear decode runs into data (a literal word; Thumb code after
+  the ARM function), read as conditional `svc`. The kit now translates
+  both NEON forms, and an ARM-mode conditional `svc` is a trap rather
+  than a reason to skip the function (kit `73e78fd`). The eboot
+  recompiles whole: 39,704 functions, none left to the fallback CPU.
 
 ### Native code in the game (2026-11-25)
 
@@ -353,3 +363,13 @@ too, though it loads at a new address each movie: the fork places it at
 its recompiled base), each verified against guest memory; the title at 30
 FPS; 8.1 billion native instructions against 1.68 million on the JIT
 (100.0%) before the veneer fix.
+
+After it: 0 escapes, 0 native→JIT calls, 0 JIT instructions inside the
+modules (75 s to the title). Comparison suites against dynarmic: eboot
+8,839 instruction tests and 333 function tests, libc 3,025 and 118,
+libfios2 2,196 and 47, **0 failing**. Differential run (`SSD_AOT_DIFF`,
+90 s to the title): 30,748 calls checked, **0 mismatching**.
+
+Native code only (`jit = false`) before the NEON fix: the title and its
+menu, then the game stopped after Continue, at `0x819F5600` and
+`0x822AB534` ("no native code"): the functions above.
