@@ -440,3 +440,34 @@ cutscene and the hub, saved there (`build/saves/hub-lv3/`, Lv. 3, 0:14).
   timing, `build/shots/cold-sheet.png` against `warm-sheet.png`). The
   cutscene itself wasn't replayed (no save before it): the same cause is
   a **hypothesis** for it, a strong one.
+
+### The player under double-buffer (2026-11-25)
+
+At the hub, with `double-buffer` the player's hair is black with red
+and green specks and the armour's orange lights are out; with
+`external-host` both are right. In the creator (baseline) the confirmed
+base character was a silhouette.
+
+* The game reads back seven colour surfaces it renders (`SSD_SYNC_TRACE`):
+  `0x62280040` and `0x62380040` (512×512), `0x62480040` (128×128),
+  `0x62490040` and `0x62390040` (256×256), `0x61883cc0` (128×64),
+  `0x6022d520` (64×32), all RGBA8. `0x62280040` is the player's
+  composited texture atlas (armour, skin). Dumped from guest memory at the
+  hub (`memdump`): under `external-host` the 128×64 and 64×32 surfaces and
+  a band of the atlas hold dense data that looks like compressed texture
+  blocks; under `double-buffer` they hold the old contents, grey stripes
+  with sparse red and green: the hair's specks. Those regions are sampled
+  as compressed textures, which the renderer reads from guest memory, not
+  from the surface cache. **Hypothesis**: the game encodes them on the GPU.
+* The cause, in the fork's surface cache: under `double-buffer` a
+  surface reaches guest memory in two steps (image → the GPU's buffer →
+  guest memory). The end of a scene does both; the **immediate** sync, for
+  a surface rendered earlier and read now, did only the first. Under
+  `external-host` the GPU's buffer is guest memory, so the first step was
+  enough. Fork `bae0df8c` adds the second step to the immediate sync.
+  After it, all seven surfaces are byte-identical between the mappings,
+  the hub's player and the creator's base character draw right.
+* Not this: unsized uniform buffers (`VITA3K_UNSIZED_WINDOW=64` changed
+  nothing).
+* **Casts** are drawn flat black once confirmed in the creator under both
+  mappings: a separate bug (Phase 4's next item).

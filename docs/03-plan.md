@@ -518,14 +518,22 @@ locations above recorded, and a script that reaches gameplay unattended.
 **Exit:** a quest played end to end on NativeCPU with no JIT, at the
 baseline's speed and look.
 
-## Phase 4 — Rendering correctness (M) ☐
+## Phase 4 — Rendering correctness (M) ◐
 
-* ☐ Find why `double-buffer` hides character models here, and fix it in
-  the fork so the per-game override can go, or record why it must stay
-  (decision).
+* ◐ Why `double-buffer` draws the player wrong: found and fixed in the
+  fork (`bae0df8c`, shared; both siblings played with it). The read-back
+  surfaces are byte-identical to `external-host`'s, the hub's player and
+  the creator's base character draw right (01-research, "The player under
+  double-buffer"). Left: switch Nova's default to the family's
+  `double-buffer` and drop D6's override once the area sweep below shows
+  no other difference.
 * ☐ Player character textures (and casts) corrupt: the bug most
-  reported in #jp-nova. Find where the game builds the player's textures
-  and why the renderer gets them wrong.
+  reported in #jp-nova. Reproduced for **Casts** in the creator: the
+  preview is shaded, but once the base character is confirmed the body
+  is flat black with only its glowing lines, with **either** mapping (so
+  not the mapping bug above). The community says Casts look right on
+  OpenGL: compare in upstream on OpenGL, then find which texture or
+  surface the confirmed Cast reads.
 * ☐ Startup: the dialog that flashes, and the cut-off message and patch
   version text on a green background.
 * ☐ Every graphics bug from #224 and from our own sweep (character
