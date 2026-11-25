@@ -387,4 +387,18 @@ save slots `SlotParam_<n>.bin`). Counters at close: 59,876 native entries,
 Seen on the way: the "Attacking as a Hunter/Ranger" help page 3/3 ends
 in a stray `[b` after "by attacking normally." **Hypothesis**: the
 patch's text, not our rendering; to compare in Vita3K before it goes to
-the owner (who reports translation issues).
+the owner (who reports translation issues). The help text isn't stored as text:
+`msg_<id>.rmd` files carry a `FontConverterDll_1.0.1.3_rc6` header, the
+translators' messages converted to glyph data ahead of time, so a stray
+tag would sit in that data.
+
+Further, native only (`tools/to-quest.py` and the driver, ~24 min): the
+four training quests (movement, attack, guard against a timer, four
+enemies), the chapter card, the scripted fight without photons, then the
+first field quest, "Steel Wastelands 1": lock-on combat, six Darkers
+defeated, a level up, drops. 15.6 billion native instructions, 0 escapes,
+0 critical lines. New in the log, to compare in Vita3K (**hypotheses**
+until then): the shader translator's "Unhandled load using texture buffer
+with sb mode 0 and lod mode 0" (rock walls near the field's start look
+like loose blocks: may be the same), and one `sceKernelWaitThreadEnd` on
+an unknown thread ID. Not yet reached: the quest's clear and the return.
