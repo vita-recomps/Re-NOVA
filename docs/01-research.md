@@ -196,6 +196,45 @@ A new game writes (Vita3K, 2026-11-25) to `ux0:user/00/savedata/PCSG00351/`:
 (844 each: the game uses SceAppUtil save slots, 0 and 255). The game's
 own "will be saved" prompt is followed by the system save dialog.
 
+## Debug features (first look, 2026-11-25)
+
+Looking for a way into any area or story point quickly, as Soul Sacrifice
+Delta's `BootSequence` gives (`tools/strrefs.py`, `tools/callers.py`:
+string references by MOVW/MOVT pairs and literals, and who calls or holds
+a function, without a full inventory).
+
+* **Compiled-in debug code:** a scene class named "DebugLobby" ("Debug
+  Lobby Scene Layer"; vtable around `0x823f64c4`, constructor
+  `0x8132e5e6`, a large menu builder `0x81331380` with six "DebugLobby"
+  references), a "Develop Menu Scene Layer" next to the main menu's scene
+  code (`0x81913e64`, held in a vtable at `0x8241acd8`), a "Cutscene Menu
+  Layer" (constructor `0x813651f0`, called from six places: probably the
+  game's own theater, not debug), engine render-debug toggles ("Debug
+  Disp", "Mipmap Debug", "FreezeCamera Debug", …), and in the data
+  `test.*` quest tables, `route_debug_battle.csv`, `debug_ul_model.axs`
+  and 61 `debug_event_script_*.lua` (test cutscenes).
+* **The one place that creates DebugLobby** (`0x810fa010`) is a case of a
+  scene state machine (`0x810f7ff8`): it requires four bytes of a global
+  object (pointer at `0x82493f0c`), `+0x201`–`+0x204`, all non-zero, and a
+  check (`0x810f7696`: `[*0x82493dec + 0x48]`, then a state `== 3`) to
+  return 0. **But** those four bytes are part of a block the game saves
+  (`+0x1f9`–`+0x205`, copied to the save at `0x3E1F8`) whose initializer
+  sets them to 1, and at the title screen they are `01 01 01 01` with the
+  check returning 0 (read with `memdump`). Both conditions already hold in
+  a normal session, so this case must simply not run at the title: it
+  belongs to a later moment, and "DebugLobby" may be a leftover name for a
+  scene the released game uses (the hub?). **Unresolved**: Phase 2 checks
+  at run time whether, when and from where the DebugLobby constructor
+  runs, and what the Develop Menu scene is.
+* **A confirmed way to jump around instead:** `event_boot_parameter.csv`
+  (base and 1.05) is the whole story as a chain of numbered steps (each a
+  movie, cutscene, event script, quest, tutorial message or chapter card,
+  naming the next step), and `event_boot_stage.csv` the flags set at the
+  start and end of step ranges (the add-on arcs included). SuperNova's
+  `set … progress` takes these step numbers, and it sets flags and opens
+  quests: a save editor route to any point of the story (with the risk
+  its README states: flags out of order can skip or break scenes).
+
 ## Inventory (Phase 2)
 
 Not started.
