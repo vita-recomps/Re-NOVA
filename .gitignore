@@ -1,0 +1,57 @@
+# --- Copyrighted game data: NEVER commit anything derived from the dump (D2) ---
+rom/
+extracted/
+*.rar
+*.zip
+*.7z
+*.vpk
+*.pkg
+*.self
+*.suprx
+*.elf
+*.bin
+*.rif
+*.dat
+*.cpk
+*.rmd
+*.aif
+*.gxp
+*.gxt
+*.mp4
+*.lua
+
+# Licences in text form (zRIFs) and other secrets
+*zrif*.txt
+# Firmware is Sony's: never committed
+*.PUP
+*.pup
+# Recompiler and inventory output is generated from the game's code
+generated/
+# Build output
+build/
+out/
+dist/
+.vs/
+.vscode/
+*.pdb
+*.obj
+*.exe
+# Analysis databases contain disassembled game code
+*.gpr
+*.rep/
+/ghidra-projects/
+# Python
+__pycache__/
+*.pyc
+# Screenshots, captures and logs of game content are never committed
+/*.png
+/*.jpg
+/*.log
+# NID database, fetched at a pinned commit
+/third_party/vita-headers/
+
+# Machine-specific notes for Claude Code (they import the private notes repo)
+CLAUDE.local.md
+
+# Update pkgs fetched by fetch-update.py
+downloads/
