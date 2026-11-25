@@ -135,19 +135,14 @@ copied over the installed files.
   samples while walking and attacking: 30–31).
 * Through all of this, `libult`, `libsmart` and `libface` never load.
 
-## Without the English patch: the original Japanese data crashes in our fork
+## Without the English patch (2026-11-25)
 
-The original 1.05 `NOVA_FileList_Vita_patch.cpk` and the original movie
-CPK put back, same `re-nova.exe`: the screen stays **black** (30 FPS, the
-game running). 0.4 s into the game it looks up `dropitemicon06.axs` and
-`.aai` by a bare name (`stat_file`: "Cannot find device"), then a thread
-reads through a bad pointer in the eboot (`PC 0x81af351c`, `LR
-0x81af0fcb`, `r1 = r2 = 0x0deadbee`) and keeps faulting: 11,521 invalid
-reads and 3 host access violations, **identical in three runs**, and the
-same without the save. **Upstream 4432 with the same data showed the
-splash at 40 s and never made that lookup.** The English patch's data
-doesn't take this path at all. So our fork (base 2026-10-09 plus the three
-display-queue commits) differs from current upstream somewhere the
-Japanese data reaches. → Phase 1 (bring the fork up to date with
-upstream, then retest); the English patch is the supported way to play
-(D3), so it doesn't block the port.
+The original 1.05 `NOVA_FileList_Vita_patch.cpk` and original movie CPK, as
+**decrypted by Vita3K's install** (`extracted/decrypted-1.05/`), same
+`re-nova.exe`: boots normally, 30 FPS, no faults.
+
+**Retracted:** a first attempt reported that the Japanese data crashed in
+our fork (a bad pointer in the eboot after a lookup of `dropitemicon06`).
+That run used the files from `extracted/dump/`, which are the dump's
+**encrypted** (PFS) files: the game was reading garbage. Only the
+`rePatch/` files and Vita3K's installed copies are plain CPKs.
