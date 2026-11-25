@@ -478,9 +478,10 @@ usual frame rates.
   `BootSequence`). Meanwhile, test saves for any story point come from
   `event_boot_parameter.csv`'s step numbers with SuperNova's CLI
   (01-research, "Debug features").
-* ☐ `tools/to-quest.py`: boot → Continue → save slot → hub → a quest,
+* ◐ `tools/to-quest.py`: boot → Continue → save slot → loaded, then
+  through dialogue, help panels and loading until the field HUD,
   recognising each screen (references under `build/screens/`, from the
-  English UI).
+  English UI). Left: hub → quest counter → a quest, once a hub save exists.
 
 **Exit:** every module inventoried, the patch's nature settled, the
 locations above recorded, and a script that reaches gameplay unattended.
