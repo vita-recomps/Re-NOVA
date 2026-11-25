@@ -441,6 +441,13 @@ driven by `v3kdrive.py`. ss-delta and utakata still play.
   audio path (CRI in game code → SceAudio, or NGS?), movie path (CRI
   Sofdec in game code, or libscemp4/avplayer?), the add-on (DLC) check.
 * ☐ `tools/xref.py` from utakata, with Shift-JIS/UTF-8 string decoding.
+* ☐ **Debug menu?** At run time, find whether and when the "DebugLobby"
+  scene is created (its constructor `0x8132e5e6`, one caller), what the
+  "Develop Menu" scene (`0x81913e64`) is and how it is reached; if either
+  is a usable menu, a front-end setting opens it (as ss-delta's
+  `BootSequence`). Meanwhile, test saves for any story point come from
+  `event_boot_parameter.csv`'s step numbers with SuperNova's CLI
+  (01-research, "Debug features").
 * ☐ `tools/to-quest.py`: boot → Continue → save slot → hub → a quest,
   recognising each screen (references under `build/screens/`, from the
   English UI).
