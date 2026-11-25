@@ -36,6 +36,7 @@ SCREENS = {
     'load_done': [(130, 225, 830, 265), (320, 420, 640, 472)],     # "Loading complete." OK
     'loading': [(760, 445, 940, 475)],                       # "NOW LOADING"
     'panel': [(820, 120, 940, 146)],                         # a help panel's "x Close"
+    'notice': [(628, 122, 712, 144)],                        # the hub's update notices' "x Close"
     # the action palette bottom right (the HUD's other parts are translucent over the scene)
     'field': [(860, 455, 960, 535)],
 }
@@ -134,7 +135,7 @@ class Run:
                 self.keep(img, until)
                 print(f'{time.time() - start:5.1f}s {until}')
                 return img
-            if 'panel' in seen:
+            if 'panel' in seen or 'notice' in seen:
                 self.keep(img, 'panel')
                 press(self.folder, 'cross,wait 800')
                 idle = 0

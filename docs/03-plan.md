@@ -481,7 +481,8 @@ usual frame rates.
 * ◐ `tools/to-quest.py`: boot → Continue → save slot → loaded, then
   through dialogue, help panels and loading until the field HUD,
   recognising each screen (references under `build/screens/`, from the
-  English UI). Left: hub → quest counter → a quest, once a hub save exists.
+  English UI). It reaches the hub from `build/saves/hub-lv3/` (the update
+  notices closed on the way, 86 s). Left: hub → quest counter → a quest.
 
 **Exit:** every module inventoried, the patch's nature settled, the
 locations above recorded, and a script that reaches gameplay unattended.
@@ -533,9 +534,10 @@ baseline's speed and look.
 * ☐ **Pop-in on first sight** (01-research, "First sight of a pipeline"):
   objects whose pipeline is new are skipped until it compiles in the
   background, so a cutscene seen once can show a character missing. Nova
-  is story-heavy: choose between background compilation (ss-delta's
-  choice), waiting for the pipeline (a hitch instead), or a short wait
-  with background compilation after it (decision).
+  is story-heavy. Decided (D8): a draw waits up to 250 ms for its
+  pipeline, from a budget, then is skipped as before (fork `a8d5e811`,
+  this game's profile only). Done for the opening; watch cutscenes new to
+  a play-through for anything still missing.
 * ☐ Rock walls near Steel Wastelands 1's start drawn as loose blocks,
   with "Unhandled load using texture buffer" in the log: compare in
   upstream (on OpenGL here: upstream's Vulkan crashes in the driver).
