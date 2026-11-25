@@ -50,3 +50,26 @@ a newer patch never needs a rebuild of the recompiled modules.
 
 Title **Re:NOVA**; project id and repository `re-nova`; executable
 `re-nova.exe`. Chosen by the owner.
+
+## D5 — The fork stays on targeted upstream fixes; the full sync is its own project (accepted, 2026-11-25)
+
+Re:NOVA needs upstream Vita3K's display-queue fix (`fc9fadfc` and the two
+commits after it): without it the game hangs on a black screen at boot.
+Those three are cherry-picked onto the shared `games` branch. Bringing
+the whole fork up to date with upstream is a separate, planned project:
+a trial merge (2026-11-25) conflicts in 35 files (renderer, kernel, CPU,
+shader translator, GXM, I/O) across 278 upstream and 210 fork commits,
+and touches every game on the fork.
+
+**Why:** the owner's choice; the full sync is the riskiest change to the
+shared code there is and deserves its own resolution and a check of all
+four games, not a corner of Phase 1.
+
+## D6 — Re:NOVA draws with `external-host` until Phase 4 (accepted, 2026-11-25)
+
+With the front end's `double-buffer` memory mapping the player character
+is drawn black (the community's most reported bug, reproduced);
+`external-host` draws it right. Re:NOVA's own setting
+(`[display] memory_mapping`) defaults to `external-host`; every other game
+keeps `double-buffer`. Phase 4 looks for the fix that makes `double-buffer`
+right (and checks casts, which the community says `external-host` breaks).
