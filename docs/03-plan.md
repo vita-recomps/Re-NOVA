@@ -330,15 +330,14 @@ them:
 
 ---
 
-## Phase 0 — Workspace, dump, baseline (S) ◐
+## Phase 0 — Workspace, dump, baseline (S) ☑
 
-* ◐ Repository skeleton like utakata: `CLAUDE.md`, `README.md` (Arks-Layer
-  credit at the top of the credits), `docs/` (01-research, 02-baseline,
-  this plan, decisions, hashes), `.gitignore`, the owner's git identity
-  (no-reply address), leak-scan hook, and the submodules
-  `third_party/vita3k` (`games`, `d483f896`) and `third_party/recomp`
-  (`main`, `38cb384`) with relative URLs. Done 2026-11-25, not yet
-  committed. `game.json` waits for the decrypted ELF hashes (Phase 1).
+* ☑ Repository skeleton like utakata: `CLAUDE.md`, `README.md` (Arks-Layer
+  credit at the top of the credits), `LICENSE` (MIT, not covering
+  Arks-Layer's work, the game or the firmware), `docs/`, `.gitignore`, the
+  owner's git identity, the leak-scan pre-push hook, the submodules with
+  relative URLs, a preliminary `game.json`. Local commits only (no remote
+  repository yet).
 * ☑ Decisions D1–D4 written (`decisions.md`).
 * ☑ Dump extracted into `extracted/dump/`, v1.0.1 into
   `extracted/enpatch-1.0.1/` (zip moved to `rom/`). Hashes of both eboots,
@@ -355,20 +354,28 @@ them:
   rebuilt and played first).
 * ☑ `re-nova.exe` built early (Phase 1's profile, settings only), with the
   flushed log the generic `Vita3K.exe` lacks.
-* ◐ Decrypted, relocated ELFs (`re-nova.exe --dump-elfs 45`): eboot 1.05,
-  libc, libfios2 and the firmware modules loaded in 45 s, hashed
+* ☑ Decrypted, relocated ELFs (`re-nova.exe --dump-elfs 45`): eboot 1.05,
+  libc, libfios2 and the firmware modules, hashed
   ([01-research](01-research.md#modules-loaded-re-novaexe---dump-elfs-45-2026-11-25)).
-  `libult`, `libsmart`, `libface` didn't load in that window: a longer
-  dump through gameplay.
-* ◐ Baseline with the English patch: logos, movies, title, New Game, the
-  character creator ([02-baseline](02-baseline.md#re-novaexe-with-the-display-queue-fix-2026-11-25)).
-  The player character turns black after a base character is chosen with
-  `double-buffer` and is right with `external-host` (#224 confirmed).
-  Left: naming (IME), the first quest, a run without the patch.
+  `libult`, `libsmart`, `libface` never load, at boot or through the first
+  quest; the only module play adds is `libime` (HLE).
+* ☑ Baseline with the English patch to the first quest ("Movement
+  Basics"), 30 FPS throughout, name typed by the owner
+  ([02-baseline](02-baseline.md#to-the-first-quest-2026-11-25)). The player
+  character is black with `double-buffer` and right with `external-host`
+  (#224 confirmed).
+* ☑ A run without the patch: **the original Japanese data crashes in our
+  fork** (a bad pointer in the eboot 0.4 s in, after a lookup of
+  `dropitemicon06`), where upstream 4432 shows the splash
+  ([02-baseline](02-baseline.md#without-the-english-patch-the-original-japanese-data-crashes-in-our-fork)).
+  → Phase 1.
 
 **Exit:** 1.05 + EN v1.0.1 boots to a quest in our fork with characters
 visible (whatever settings it takes). ELFs dumped, hashes recorded, the
-known issues reproduced or ruled out.
+known issues reproduced or ruled out. **Met** (2026-11-25): "Movement
+Basics" under control at 30 FPS with `external-host`; the boot hang
+bisected and fixed (in a local fork branch); the black player and the
+startup issues reproduced; the Japanese data's crash found.
 
 ## Phase 1 — The game's executable in the shared front end (S) ☐
 
@@ -405,6 +412,14 @@ Touches the shared fork and recompiler kit. **The owner OKed this
   in the log and once on screen. It is informative, not a hard block,
   since betas exist.
 * ☐ `v3kdrive.py` picks up the new exe.
+* ☐ Bring the fork's `games` branch up to date with upstream (it lacks
+  everything after 2026-10-09: the display-queue fix and much kernel
+  work), as its own shared change with the sibling checks, then drop the
+  cherry-picks. Retest the original Japanese data (02-baseline).
+* ☐ Kit: `v3kdrive.py` prints window titles that aren't cp1252 (today it
+  needs `python -X utf8`), and a `text:` step so name entry can be
+  scripted (the front end's pipe needs to accept text for the keyboard
+  dialog).
 
 **Exit:** a fresh `--recurse-submodules` clone builds the exe, installs the
 game from the dump plus the v1.0.1 zip, and reaches a quest on the JIT,
@@ -559,4 +574,5 @@ loads, and the game plays at the chosen scale and frame rate.
 | R5 | `libsmart` / `libface` (unknown, likely camera) | Phase 2 finds the callers; stub or recompile |
 | R6 | Arks-Layer's terms (no redistribution, credit, no contributions by AI) | D2; player supplies the patch; owner handles reports |
 | R7 | Shared fork changes break ss-delta or utakata | Additive changes only; both siblings rebuilt and played before every shared push; recompiler code hashes compared (Phase 1 rules) |
+| R9 | Our fork lags upstream (base 2026-10-09): a boot hang fixed upstream, and a crash with the original Japanese data that upstream doesn't have | Phase 1 updates `games` from upstream with the sibling checks |
 | R8 | No late-game saves (forum CMA backups need the uploader's AID) | Own early save, then SuperNova 1.26's CLI for story progress and flags (owner's OK to run it), or `tools/novasave.py` for levels and items |

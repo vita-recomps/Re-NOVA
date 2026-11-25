@@ -52,6 +52,14 @@ The game checks for its add-ons by file name in `addcont0:`: `DQST` 1–65
 `DITM` 1–181 (items), `DCSS` 20–52, `DBCO` 1–33 (`stat_file` probes at
 boot, 2026-11-25).
 
+## Saves
+
+A new game writes (Vita3K, 2026-11-25) to `ux0:user/00/savedata/PCSG00351/`:
+`savedata0.bin` (569,108 bytes: the file SuperNova edits), `system.bin`
+(384), and Vita3K's slot records `SlotParam_0.bin` and `SlotParam_255.bin`
+(844 each: the game uses SceAppUtil save slots, 0 and 255). The game's
+own "will be saved" prompt is followed by the system save dialog.
+
 ## Inventory (Phase 2)
 
 Not started.
