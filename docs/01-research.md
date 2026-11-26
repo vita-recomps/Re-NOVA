@@ -496,8 +496,19 @@ copied out with `sceGxmTransferCopy` as `RAW128` (`0x657eaa60`,
   translator's 4 bytes added to loads without moe expand (without them,
   in this shader only, the arms gain orange panels the preview doesn't
   have, so the 4 bytes are right here).
-* Still wrong: the legs and hip plates are green with cyan, like a normal
-  map read as colour. Upstream on OpenGL shows green there too.
+* Then the legs and hip plates came out green and cyan. The translator
+  took a buffer word's offset / 4 as the texture's resource index, but the
+  GXP has a table for this (`texture_buffer_dependent_sampler`: per word,
+  `{resource << 2 | word, buffer word}`). Here word 4 holds `sTex_0`, 8
+  `sTex_7`, 12 `sTex_5`, 16 `sTex_1`, 20 `sTex_8`, 28 `sTex_9`, 32 `sTex_6`,
+  36 `sTex_2`; `sTex_4` is sampled directly, `sTex_3` through an iterator.
+  Read through the table, the shader's nine UV transforms (uniform pairs
+  from `sa0` up, 8 registers each) pair one to one with its nine textures
+  (`sTex_0`–`sTex_2` take transforms 0–2, `sTex_4`–`sTex_9` 3–8), which the
+  old rule broke (`sTex_4` twice, `sTex_0` and `sTex_6` never). Fork
+  `e2630a8a` reads the table; the confirmed Cast matches the preview.
+  The units' textures, decoded roughly: 0, 4, 7 green masks; 1, 5, 8 RGB
+  region masks; 2, 6, 9 grey shading; 3 a 1024×1024 region map.
 * Test notes: over RDP the remote display runs at 32 Hz, which caps every
   game at 30–32 FPS (ss-delta's Phase 1 exe as well), and window
   screenshots can come back black for a while (likely the RDP window
@@ -536,8 +547,8 @@ until checked against our binary and in our runs; two spot-checked):
   colours (sRGB), Fildia on the bridge (near geometry; depth clip), particle
   strips (instancing), missing party in the ruins, dark bands in fields, a
   long-session slowdown in planet fields. A checklist for our sweep.
-* It reads the GXP's texture-buffer table the same way fork `026ee57a`'s
-  successor does (`{resource << 2 | word, SA index}`), for precomputed
+* It reads the GXP's texture-buffer table the same way fork `e2630a8a`
+  does (`{resource << 2 | word, SA index}`), for precomputed
   states; its shader translator refuses a sampler loaded into a temp
   register (the texture-buffer form) and draws such draws in software.
 
