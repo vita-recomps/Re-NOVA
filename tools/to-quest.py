@@ -37,6 +37,9 @@ SCREENS = {
     'loading': [(760, 445, 940, 475)],                       # "NOW LOADING"
     'panel': [(820, 120, 940, 146)],                         # a help panel's "x Close"
     'notice': [(628, 122, 712, 144)],                        # the hub's update notices' "x Close"
+    # a speaker's message over the field (the plate's right end, the box's right edge): the HUD is up, but the
+    # game waits for Circle
+    'radio': [(380, 6, 404, 30), (780, 40, 796, 160)],
     # the action palette bottom right (the HUD's other parts are translucent over the scene)
     'field': [(860, 455, 960, 535)],
 }
@@ -131,11 +134,14 @@ class Run:
         start, idle = time.time(), 0
         while time.time() - start < timeout:
             img, seen = self.look()
-            if until in seen:
+            if until in seen and 'radio' not in seen:
                 self.keep(img, until)
                 print(f'{time.time() - start:5.1f}s {until}')
                 return img
-            if 'panel' in seen or 'notice' in seen:
+            if 'radio' in seen:
+                press(self.folder, 'circle,wait 400')
+                idle = 0
+            elif 'panel' in seen or 'notice' in seen:
                 self.keep(img, 'panel')
                 press(self.folder, 'cross,wait 800')
                 idle = 0
