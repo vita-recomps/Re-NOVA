@@ -540,7 +540,7 @@ baseline's speed and look.
   version text on a green background.
 * ☐ Every graphics bug from #224 and from our own sweep (character
   creator, hub, each area type, cutscenes, UI at scale 2–4).
-* ☐ **The sweep's tooling** (what the other port did, 01-research "Other
+* ◐ **The sweep's tooling** (what the other port did, 01-research "Other
   ports", and what it lacked):
   * **Story-point saves**: the hub save (`build/saves/hub-lv3/`), then
     saves for each area type and chapter made with SuperNova's CLI or
@@ -564,8 +564,16 @@ baseline's speed and look.
   * **Real-Vita reference**: frames from a published playthrough, one a
     second, kept local and indexed by scene (the other port's
     `reference-index.md` approach), as ground truth where upstream is
-    wrong too (the Casts were: green on OpenGL). Someone else's video, so
-    the owner's call; never committed.
+    wrong too (the Casts were: green on OpenGL). The owner OKed it
+    (2026-11-26); never committed. `tools/reference-frames.py` (fetch, one
+    frame a second, contact sheets) is ready, with a playlist of the early
+    game (WasabiGalaxy's creator + intro and mission 1; AyaAnnyGaming's
+    Pt. 1–47, Prologue to Grand Act 2). **Blocked**: YouTube's video hosts
+    answer 403 to every yt-dlp client from this PC since kz-mercenary's
+    downloads in October (pages, thumbnails and the JS challenge work: the
+    video requests now want a proof-of-origin token). Ways on: a token
+    provider plugin, the owner's browser cookies, or frames the owner
+    downloads; the owner chooses.
 * ☐ AMD (Radeon 760M) and NVIDIA (RTX 4090), Vulkan.
 * ☐ **Pop-in on first sight** (01-research, "First sight of a pipeline"):
   objects whose pipeline is new are skipped until it compiles in the
@@ -576,8 +584,9 @@ baseline's speed and look.
   a play-through for anything still missing.
 * ☐ Rock walls near Steel Wastelands 1's start drawn as loose blocks,
   with "Unhandled load using texture buffer" in the log: that error is
-  gone since fork `026ee57a`; check the walls again, then compare in
-  upstream (on OpenGL here: upstream's Vulkan crashes in the driver).
+  gone since fork `026ee57a`, and the same spot looks the same as before
+  (layered dark slabs; likely the game's own look). Settle with the
+  reference frames.
 
 **Exit:** a sweep of all areas and the character creator matches upstream
 Vita3K's correct output (or hardware footage) at scale 1 and 2.
