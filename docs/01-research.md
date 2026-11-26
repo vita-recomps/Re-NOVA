@@ -503,3 +503,41 @@ copied out with `sceGxmTransferCopy` as `RAW128` (`0x657eaa60`,
   screenshots can come back black for a while (likely the RDP window
   minimized); the `frame:` capture keeps working.
 
+## Other ports (2026-11-26)
+
+[aggc01/phantasy-star-nova-recomp](https://github.com/aggc01/phantasy-star-nova-recomp)
+(GPL-2.0+, a fork of Project Nativ, Nova work since 2026-11-18): ARM to C
+with Clang into one executable, built on the player's PC; Sony's own
+libraries (libgxm, libc, AvPlayer…) recompiled and run, with the
+kernel, GPU and dialogs reimplemented. Same 1.05 eboot as ours (ELF
+SHA-256 `abb45e17…`, checked). Its English is its own overlay **derived
+from Arks-Layer's translation** and committed as text: nothing of its
+localization (text, redrawn UI art, re-subtitled movies) may come here
+(D2). Its docs mention a third Nova port on Nativ, built on 1.00.
+
+Facts from its notes worth checking for our Phase 5 (**hypotheses** here
+until checked against our binary and in our runs; two spot-checked):
+
+* **60 fps** (its `docs/psnova/60fps-sites.md`, `frame-rate.md`): the
+  frame limiter `0x81a24692` waits `60 / fps` vblanks, `fps` at
+  `*(0x82474314) + 0xcc`, called once a frame from `0x81a7756c`; the only
+  store of 30 is `movs r1, #0x1e` at `0x8178c5f2` (checked), in a startup
+  routine that also writes 1/31 over the step constant `0x82474334`
+  (default 0.016, checked) that physics steps derive a count from. Game
+  time comes from counted vblanks, so 60 = `fps` 60 + step 0.016. Risks it
+  names: the vblank callback `0x81a24874` adds 1 whatever the notify count
+  (a late host vblank thread loses time); a cutscene fade (captain scene)
+  ran twice as fast at 60.
+* **Pacing on Windows**: the game polls with `sceKernelDelayThreadCB(200
+  µs)`; coarse host timers cost its main thread up to 19–30 ms a frame
+  there. To compare with Vita3K's timers when 60 fps is tried.
+* **Places it found picture faults** (its renderer, possibly not ours):
+  the player's shadow edges (line primitives), Lutina/Fildia close-up
+  colours (sRGB), Fildia on the bridge (near geometry; depth clip), particle
+  strips (instancing), missing party in the ruins, dark bands in fields, a
+  long-session slowdown in planet fields. A checklist for our sweep.
+* It reads the GXP's texture-buffer table the same way fork `026ee57a`'s
+  successor does (`{resource << 2 | word, SA index}`), for precomputed
+  states; its shader translator refuses a sampler loaded into a temp
+  register (the texture-buffer form) and draws such draws in software.
+
