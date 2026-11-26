@@ -527,18 +527,45 @@ baseline's speed and look.
   double-buffer"). Left: switch Nova's default to the family's
   `double-buffer` and drop D6's override once the area sweep below shows
   no other difference.
-* ◐ Player character textures (and casts) corrupt: the bug most
+* ☑ Player character textures (and casts) corrupt: the bug most
   reported in #jp-nova. **Casts**: the creator's confirmed Cast was flat
-  black (either mapping; upstream 4432 on OpenGL: green). Cause: the
-  composite shader picks eight of its ten textures through the texture
-  buffer with no LOD, a form the translator dropped; fork `026ee57a`
-  translates it (01-research, "The Cast composite"). Now the body is
-  shaded as in the preview. Left: the legs and hip plates come out green
-  and cyan where the preview has dark plates with orange-red.
+  black (either mapping; upstream 4432 on OpenGL: green). Two translator
+  bugs in its composite shader, which picks eight of its ten textures
+  through the texture buffer: samples with no LOD were dropped (fork
+  `026ee57a`), and a buffer word's texture was taken from its position,
+  not from the GXP's table (fork `e2630a8a`). The confirmed Cast now
+  matches the creator's preview (01-research, "The Cast composite").
+  Both shared, both siblings played with them.
 * ☐ Startup: the dialog that flashes, and the cut-off message and patch
   version text on a green background.
 * ☐ Every graphics bug from #224 and from our own sweep (character
   creator, hub, each area type, cutscenes, UI at scale 2–4).
+* ☐ **The sweep's tooling** (what the other port did, 01-research "Other
+  ports", and what it lacked):
+  * **Story-point saves**: the hub save (`build/saves/hub-lv3/`), then
+    saves for each area type and chapter made with SuperNova's CLI or
+    `tools/novasave.py` from `event_boot_parameter.csv`'s steps (R8). The
+    other port had no way past hand play: "no route to the ruins found".
+    The DebugLobby check (Phase 2) could replace much of this.
+  * **Routes**: a save fixture (copied per run, hashed before and after,
+    the owner's saves never touched), the steps to a place (`to-quest.py`
+    recognising screens, not inputs keyed to frame numbers, which drift
+    with load times), screenshots at named points, FPS windows with a
+    floor, and a **compare** against the previous run of the same route
+    and against upstream (OpenGL here). Its `route.py` (save fixture,
+    inputs, shots, windows, compare) is the model; ours is written fresh.
+  * **Known trouble spots to include** (faults the other port found in its
+    own renderer; ours may not have them): the player's shadow edges
+    (line primitives), Lutina and Fildia's close-up colours (sRGB), Fildia
+    on the bridge against near ground geometry, particle strips and beams
+    (instancing), the party missing in the ruins, dark bands on field
+    ground, the captain's death scene (a fade that ran double speed at
+    60 fps).
+  * **Real-Vita reference**: frames from a published playthrough, one a
+    second, kept local and indexed by scene (the other port's
+    `reference-index.md` approach), as ground truth where upstream is
+    wrong too (the Casts were: green on OpenGL). Someone else's video, so
+    the owner's call; never committed.
 * ☐ AMD (Radeon 760M) and NVIDIA (RTX 4090), Vulkan.
 * ☐ **Pop-in on first sight** (01-research, "First sight of a pipeline"):
   objects whose pipeline is new are skipped until it compiles in the
@@ -548,7 +575,8 @@ baseline's speed and look.
   this game's profile only). Done for the opening; watch cutscenes new to
   a play-through for anything still missing.
 * ☐ Rock walls near Steel Wastelands 1's start drawn as loose blocks,
-  with "Unhandled load using texture buffer" in the log: compare in
+  with "Unhandled load using texture buffer" in the log: that error is
+  gone since fork `026ee57a`; check the walls again, then compare in
   upstream (on OpenGL here: upstream's Vulkan crashes in the driver).
 
 **Exit:** a sweep of all areas and the character creator matches upstream
@@ -559,7 +587,17 @@ Vita3K's correct output (or hardware footage) at scale 1 and 2.
 * ☐ Resolution scale; full-resolution 3D if the game draws below native
   (ss-delta D13's approach).
 * ☐ 60 fps option if the frame pacing allows it (ss-delta D16's approach,
-  overrides per D30 for code that assumes 30).
+  overrides per D30 for code that assumes 30). The game is built for it
+  (01-research, "Other ports"; the other port runs it): the limiter waits
+  `60 / fps` vblanks with `fps` at `*(0x82474314) + 0xcc`, written 30 once
+  at `0x8178c5f2`, whose startup also overwrites the physics step
+  constant `0x82474334` (0.016) with 1/31. So 60 = `fps` 60 + step 0.016,
+  live-switchable from the per-frame task `0x81a7756c`. Then check: the
+  vblank callback `0x81a24874` adds 1 whatever the notify count (a late
+  host vblank loses game time); the game polls with 200 µs
+  `sceKernelDelayThreadCB`, so host sleep precision matters; fades and
+  cutscene timing at 60 (the captain's death scene); the 30 fps mode
+  stays exactly as now.
 * ☐ **Confirm button**: Circle (as in Japan) or Cross. The game
   hard-codes Circle and ignores the system setting. The conversion is
   known (01-research, "Pad conversion"): swapping the masks of the Cross
@@ -618,7 +656,10 @@ loads, and the game plays at the chosen scale and frame rate.
 ## Phase 7 — Compatibility pass and playthrough (L) ☐
 
 * ☐ Story playthrough on native code with the EN patch, in saves at each
-  chapter, long sessions (audio dropout check as in utakata).
+  chapter, long sessions (audio dropout check as in utakata). Include a
+  **2-hour session into the planet fields at 60 fps**: the other port
+  falls to 8–16 fps there after a long session (cause unknown); watch the
+  log's hitches and the frame rate over time.
 * ☐ Each finding sorted by the triage rule: port bug, Vita3K bug, or patch
   bug (patch bugs go to the owner to report to Arks-Layer).
 
@@ -664,4 +705,6 @@ loads, and the game plays at the chosen scale and frame rate.
 | R6 | Arks-Layer's terms (no redistribution, credit, no contributions by AI) | D2; player supplies the patch; owner handles reports |
 | R7 | Shared fork changes break ss-delta or utakata | Additive changes only; both siblings rebuilt and played before every shared push; recompiler code hashes compared (Phase 1 rules) |
 | R9 | Our fork lags upstream (base 2026-10-09), e.g. the boot hang upstream fixed | Phase 1 updates `games` from upstream with the sibling checks |
+| R10 | Another port exists (Project Nativ based, Arks-derived English, GPL) | Its findings used as facts, checked in our binary and credited; none of its code, and nothing of its localization (D2) |
+| R11 | Testing over RDP: the remote display runs at 32 Hz (every game capped at 30–32 fps) and window screenshots can go black | Frame-rate measurements at the PC's monitor only; `frame:` captures when screenshots fail |
 | R8 | No late-game saves (forum CMA backups need the uploader's AID) | Own early save, then SuperNova 1.26's CLI for story progress and flags (owner's OK to run it), or `tools/novasave.py` for levels and items |
