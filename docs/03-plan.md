@@ -527,13 +527,14 @@ baseline's speed and look.
   double-buffer"). Left: switch Nova's default to the family's
   `double-buffer` and drop D6's override once the area sweep below shows
   no other difference.
-* ☐ Player character textures (and casts) corrupt: the bug most
-  reported in #jp-nova. Reproduced for **Casts** in the creator: the
-  preview is shaded, but once the base character is confirmed the body
-  is flat black with only its glowing lines, with **either** mapping (so
-  not the mapping bug above). The community says Casts look right on
-  OpenGL: compare in upstream on OpenGL, then find which texture or
-  surface the confirmed Cast reads.
+* ◐ Player character textures (and casts) corrupt: the bug most
+  reported in #jp-nova. **Casts**: the creator's confirmed Cast was flat
+  black (either mapping; upstream 4432 on OpenGL: green). Cause: the
+  composite shader picks eight of its ten textures through the texture
+  buffer with no LOD, a form the translator dropped; fork `026ee57a`
+  translates it (01-research, "The Cast composite"). Now the body is
+  shaded as in the preview. Left: the legs and hip plates come out green
+  and cyan where the preview has dark plates with orange-red.
 * ☐ Startup: the dialog that flashes, and the cut-off message and patch
   version text on a green background.
 * ☐ Every graphics bug from #224 and from our own sweep (character
