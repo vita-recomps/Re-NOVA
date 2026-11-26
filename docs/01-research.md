@@ -471,3 +471,35 @@ base character was a silhouette.
   nothing).
 * **Casts** are drawn flat black once confirmed in the creator under both
   mappings: a separate bug (Phase 4's next item).
+
+### The Cast composite (2026-11-26)
+
+When a Cast's base character is confirmed in the creator, the game
+composites its textures on the GPU (frames 3200 and 3204): render targets
+`0x627d0040` and `0x630d0040` (1024×1024, RGBA8) drawn by fragment shader
+`8ba7b5d2…`, `0x62bd0040` by `43074213…`, two 512×512 ones; each is then
+copied out with `sceGxmTransferCopy` as `RAW128` (`0x657eaa60`,
+`0x6528aa60`, `0x65d4aa60`, `0x65eaaa20`), and the model samples those.
+
+* The 1024×1024 targets were solid opaque black: the composite drew
+  nothing. Shader `8ba7b5d2` blends ten DXT1 textures (nine sRGB) with
+  tints from its 896-byte uniform buffer. One texture is sampled directly;
+  the other eight through the **texture buffer** (the shader loads a
+  texture's 16-byte descriptor into registers and samples with it), with
+  no LOD argument. The translator handled only LOD-replace samples there
+  and dropped the rest ("Unhandled load using texture buffer with sb mode
+  0 and lod mode 0", the same error seen in Steel Wastelands 1). Fork
+  `026ee57a` translates every LOD mode; the body is now shaded grey with
+  its orange lines, as in the preview.
+* Checked, not the cause: the texture-buffer indices (entries 1–5 and 7–9,
+  byte offsets 20…148, mapped to the units of the same number) and the
+  translator's 4 bytes added to loads without moe expand (without them,
+  in this shader only, the arms gain orange panels the preview doesn't
+  have, so the 4 bytes are right here).
+* Still wrong: the legs and hip plates are green with cyan, like a normal
+  map read as colour. Upstream on OpenGL shows green there too.
+* Test notes: over RDP the remote display runs at 32 Hz, which caps every
+  game at 30–32 FPS (ss-delta's Phase 1 exe as well), and window
+  screenshots can come back black for a while (likely the RDP window
+  minimized); the `frame:` capture keeps working.
+
