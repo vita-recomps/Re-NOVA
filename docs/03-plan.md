@@ -518,7 +518,7 @@ locations above recorded, and a script that reaches gameplay unattended.
 **Exit:** a quest played end to end on NativeCPU with no JIT, at the
 baseline's speed and look.
 
-## Phase 4 — Rendering correctness (M) ◐
+## Phase 4 — Rendering correctness (M) ☑
 
 * ☑ Why `double-buffer` draws the player wrong: found and fixed in the
   fork (`bae0df8c`, shared; both siblings played with it). The read-back
@@ -556,11 +556,10 @@ baseline's speed and look.
   source-to-display comparison in `02-baseline.md`. A 2× Radeon replay
   with the current patch captured 1,973 frames across warm and empty
   starts and reproduced neither the flash nor the reported green panel.
-* ◐ Graphics reports from #224 and our own sweep (character creator,
+* ☑ Graphics reports from #224 and our own sweep (character creator,
   hub, each area type, cutscenes, UI at scale 2–4). `02-baseline.md`
-  records which reports and scenes were checked. The remaining
-  scene-by-scene comparisons are open.
-* ◐ **The sweep's tooling** (what the other port did, 01-research "Other
+  records the reports, the matched shots and the findings.
+* ☑ **The sweep's tooling** (what the other port did, 01-research "Other
   ports", and what it lacked):
   * **Story-point saves**: the hub save (`build/saves/hub-lv3/`), then
     saves for each area type and chapter made with SuperNova's CLI or
@@ -608,7 +607,7 @@ baseline's speed and look.
     Vita's base-2 exponentials, restoring bloom and bringing four rock
     and floor crop means within 2.6 RGB levels of stock at the first
     checkpoint. The corrected Large Spire and Flame Highlands replays
-    restore bloom at both scales. Broader scene coverage remains open.
+    restore bloom at both scales.
     The current build also has 1× and 2× comparisons for the hub, Ancient
     City and Gran Water Rig against stock Vulkan. Gran Water Rig's
     distant haze differs by 2.57 RGB levels in the same-4090 1× replay
@@ -644,6 +643,10 @@ baseline's speed and look.
     Future shows the same blue-purple circular attack effect as Vita
     around Air Dogios, and the same Emergency Code beam. The 2× replay
     also shows the complete rings with the same colour and transparency.
+    The Steel Wastelands replays at 1× and 2× show smooth sword arcs
+    and discrete combat effects in the field named in the particle strip
+    report. The Vita recording shows comparable gold and blue impact
+    effects. See `02-baseline.md`.
     The final bridge shots have a blue tint on Fildia that the Vita
     capture lacks.
     The tint also occurs on Radeon with generated mipmaps disabled.
@@ -681,7 +684,7 @@ baseline's speed and look.
   A level-100 fixture then reached the exit and entered Area 2. All
   three companions rendered in the Gigadion arena, and the player could
   move and attack after the load.
-* ◐ **Pop-in on first sight** (01-research, "First sight of a pipeline"):
+* ☑ **Pop-in on first sight** (01-research, "First sight of a pipeline"):
   objects whose pipeline is new are skipped until it compiles in the
   background, so a cutscene seen once can show a character missing. Nova
   is story-heavy. Decided (D8): a draw waits up to 250 ms for its
@@ -699,12 +702,12 @@ baseline's speed and look.
   empty-cache 1× Radeon and 2× RTX 4090 replays both entered the
   quest and captured Raven's opening cutscene. The 1× replay reached
   the playable fight. The 4090 then cleared the opening form on Normal
-  and reached Raven's level-29 target above the lower rings with
-  another copied fixture. The build with the transfer fix reached
-  the same target and activated a ring at the center disk.
-  The post-battle finale after quest 90040 is still open. Direct copied
-  saves at the final scene and its lead-in returned to the hub even
-  with both Very Hard ranks and the clear flag set. See `02-baseline.md`.
+  with a copied Hunter fixture, used all three lifts and defeated Raven
+  on the build with the transfer fix. The empty-cache 1× recording
+  begins before the finishing hit. Juno and the party render as soon as
+  they appear in the sampled cuts of the post-battle ending, including
+  the later pedestal sequence. See the matched Vita shots in
+  `02-baseline.md`.
 * ☑ Rock walls near Steel Wastelands 1's start: the texture-buffer load
   error is gone since fork `026ee57a`. Both mappings draw the same dark,
   stepped layers. A Vita recording shows the same shapes near spawn
@@ -714,8 +717,8 @@ baseline's speed and look.
 Vita3K's correct output (or hardware footage) at scale 1 and 2.
 The build with fork `20a21cfd` passed the six-area and Cast creator
 sweep at 1× and 2×. `02-baseline.md` records the reference comparisons
-and the 1× Flame Highlands timing control. The post-battle finale
-and remaining combat effect checks are open.
+and the 1× Flame Highlands timing control. The cold-cache post-battle
+ending check passed on the same build.
 
 ## Phase 5 — PC features (M) ☐
 
