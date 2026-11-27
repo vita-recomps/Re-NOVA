@@ -549,8 +549,13 @@ baseline's speed and look.
   substatus. The runtime now skips that card and still returns the guest's
   slot-query result. RTX 4090 warm- and empty-save startup captures show
   no flash. Continue still shows the normal save list, confirmation and
-  completion dialogs and reaches Nova Interior. The patch-version text
-  placement remains open.
+  completion dialogs and reaches Nova Interior. The patch-version label
+  is baked into the title background atlas. The complete glyph is visible
+  in the atlas and clips at the same viewport edge in the Re:NOVA and
+  stock Vita3K captures. The owner's patch report can include the
+  source-to-display comparison in `02-baseline.md`. A 2× Radeon replay
+  with the current patch captured 1,973 frames across warm and empty
+  starts and reproduced neither the flash nor the reported green panel.
 * ◐ Graphics reports from #224 and our own sweep (character creator,
   hub, each area type, cutscenes, UI at scale 2–4). `02-baseline.md`
   records which reports and scenes were checked. The remaining
@@ -569,6 +574,8 @@ baseline's speed and look.
     floor, and a **compare** against the previous run of the same route
     and against upstream (OpenGL here). Its `route.py` (save fixture,
     inputs, shots, windows, compare) is the model; ours is written fresh.
+    `tools/compare-frames.py` measures selected regions at Vita pixel
+    coordinates and writes a labelled comparison sheet when requested.
     Both mappings reached Steel Wastelands 1 from `new-game-nova` on AMD
     Vulkan at 1× and 2×. Both mappings were also compared at the hub at
     those scales. The hub HUD checks at 3× and 4× passed with `external-host`.
@@ -602,6 +609,17 @@ baseline's speed and look.
     and floor crop means within 2.6 RGB levels of stock at the first
     checkpoint. The corrected Large Spire and Flame Highlands replays
     restore bloom at both scales. Broader scene coverage remains open.
+    The current build also has 1× and 2× comparisons for the hub, Ancient
+    City and Gran Water Rig against stock Vulkan. Gran Water Rig's
+    distant haze differs by 2.57 RGB levels in the same-4090 1× replay
+    and by 1.49 in the matched Radeon 2× replay. Stock Vulkan shows
+    both haze levels. Its captures do not expose the weather IDs.
+    The current Flame Highlands replays at both scales also match the
+    stock Vulkan control, which lacks the dark patch in stock OpenGL.
+    The Quest Gate reached Steel Wastelands 1 at 1× on the current build.
+    The 2× story replay timed out in training, so a current 2× field
+    capture and a weather-matched stock comparison are still open.
+    The earlier Gran Water Rig HUD captures agree at 2×, 3× and 4×.
     See `02-baseline.md` for the sweep results.
   * **Known trouble spots to include** (faults the other port found in its
     own renderer; ours may not have them): the player's shadow edges
@@ -609,7 +627,8 @@ baseline's speed and look.
     on the bridge against near ground geometry, particle strips and beams
     (instancing), the party missing in the ruins, dark bands on field
     ground, the captain's death scene (a fade that ran double speed at
-    60 fps).
+    60 fps). Matched Vita bridge shots now confirm Fildia's close-up
+    colours and the railing and doorway occlusion. See `02-baseline.md`.
   * **Real-Vita reference**: frames from a published playthrough, one a
     second, kept local and indexed by scene (the other port's
     `reference-index.md` approach), as ground truth where upstream is

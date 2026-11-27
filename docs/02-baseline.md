@@ -367,6 +367,16 @@ That run used the files from `extracted/dump/`, which are the dump's
   opening movie. A 155-capture scan with an initially empty test save
   directory showed the same sequence. Neither scan showed a green card.
   The sampling rate leaves the reported brief dialog unresolved.
+* The patch version label is baked into `nova_ui_title.aif`, the title
+  background atlas supplied by the English patch. Its complete first
+  glyph is visible in the decoded atlas. The game crops that glyph at
+  the left edge of its title viewport. The original and patched title
+  layout, texture list and widget script are byte-identical. Comparing
+  Re:NOVA's renderer capture with stock 4432 OpenGL at 1× gave a mean
+  absolute difference of 0.0091 RGB levels over the lower-left label
+  region. Insetting the label in the patch artwork would address the
+  clipping. The private source-to-display comparison is in
+  `build/phase4/title-source/source-to-display.png`.
 
 ### RTX 4090 Vulkan
 
@@ -504,6 +514,11 @@ The creator comparisons are `build/phase4/creator-vulkan-1x-2x.jpg` and
   completion dialogs. The test restored the original executable and
   test save and checked their hashes. The local captures are in
   `build/phase4/startup-4090-retry/`.
+* Repeated the patched startup at 2× on Radeon with fork `bf7770fc`. The
+  987 warm-save and 986 empty-save samples show the introduction on
+  black. The scan found neither the known flash nor a green panel. The
+  same scan detects the flash in the pre-fix capture. The current clips
+  and scan results are under `build/phase4/exit-startup-*`.
 * On an empty shader cache, a copied save set to story step `1010010`
   reached the first in-engine scene with Fildia and Lutina, then the hub.
   A second empty-cache run recorded 510 consecutive renderer frames from
@@ -529,6 +544,13 @@ The creator comparisons are `build/phase4/creator-vulkan-1x-2x.jpg` and
   hub and did not reproduce the early Magnas scene. The comparison is
   `build/phase4/vita-late-references/bridge-open-matches.jpg`.
   [Bridge evacuation on Vita](https://www.dailymotion.com/video/x2hspb9?start=1220)
+* A shot-by-shot check of the longer cold bridge replay matches Fildia
+  at the opening railing, in front of the yellow crest, and at the door
+  in the Vita recording. The railing and doorway cover the same parts
+  of her model in both. Her skin, armour and the pulsing red alarm light
+  agree in the matched close-ups. This checks the bridge geometry clip
+  and Fildia colour reports for the sampled shots. See
+  `build/phase4/vita-late-references/exit-bridge-cuts.jpg`.
 * A copied save at `7210020` loaded the Grand Act 2 ruins cutscene on
   Radeon Vulkan at 1× with an empty shader cache. The 1,260-frame sample
   shows both actors present across the recorded camera cuts. The Vita
@@ -567,3 +589,72 @@ critical log lines):
   through the hub into the first mission field (`generated mipmaps: on`,
   30.2 FPS).
 
+### Current-build checks against stock Vulkan
+
+The Radeon captures use fork `bf7770fc` with its generated-mipmap and
+`double-buffer` defaults. Stock Vita3K 4432 Vulkan ran the copied quest
+fixture on the RTX 4090 at 2×. The stock window was captured with DPI
+awareness and measures 1200×680. `tools/compare-frames.py` measures the
+same regions after resizing both viewports to 960×544.
+
+| View | Re:NOVA scale | Mean absolute differences from the stock capture in RGB levels |
+| --- | --- | --- |
+| Hub | 1×, 2× | Near ground 2.96 and 2.62, rock 2.56 and 1.22. The HP crop differs by 12.52 in the 1× sample and 1.82 at 2×. Inspection shows the same displayed values and bar layout, with crisper text and scan lines in the native 1× capture. |
+| Ancient City 1 entrance | 1×, 2× | Near ground 2.98 and 1.51, platform 10.35 and 8.47, distant wall 8.93 and 8.23. Both render the entrance markers and rain streaks. |
+| Gran Water Rig 2 entrance | 1×, 2× | After matching the displayed haze, near ground 2.52 and 1.39, water 4.62 and 3.24, distant haze 4.78 and 1.49. |
+| Flame Highlands 2 entrance | 1×, 2× | Against stock Vulkan with high accuracy, lit floor 5.09 and 3.94, blue floor 3.20 and 2.21. The area crossed by the dark patch in stock OpenGL differs by 3.46 and 2.96. |
+
+The 2× Radeon runs sampled 29–31 FPS in Ancient City and 30–31 FPS in
+Gran Water Rig with zero NativeCPU escapes and native-to-JIT calls.
+The comparison sheets and region metrics are in `build/phase4/exit-*.png`
+and `build/phase4/exit-*.json`. The full-field exit check still needs
+updated captures for the remaining area types.
+
+Stock Vulkan and both current Re:NOVA scales show the same continuous
+lighting at the Flame Highlands entrance. The dark patch in the stock
+OpenGL reference was absent in the stock Vulkan control at the same
+spawn. See `build/phase4/exit-flame-shadow-check.jpg`.
+
+#### Gran Water Rig haze control
+
+The English patch and the retail 1.05 update supply byte-identical
+`weather_property.csv` and `weather_sky.csv` tables. The read-traced 2×
+Re:NOVA replay loaded the weather tables and showed the same brighter
+haze as the first stock Vulkan capture. The mean haze RGB level was
+95.59 versus 95.43, and the mean absolute difference
+was 1.49 RGB levels. The haze difference was still only 1.91 six seconds
+later. The trace recorded no separate named weather effect in this
+window.
+
+A second stock 2× run enabled high accuracy and showed a dimmer haze.
+It matched the 1× Re:NOVA capture with means of 73.76 and 73.98 and a
+mean absolute difference of 4.78 RGB levels. The two stock captures
+differed by 23.38 in the same crop, similar to the original 23.50–24.80
+mismatch. Both observed haze levels occur in both runtimes. The stock
+captures do not expose the active weather IDs, so this test does not
+isolate the high-accuracy setting from weather variation. See
+`build/phase4/exit-rig-matched-*.png` for the labelled crop pairs.
+
+A 1× replay of the current build on the same RTX 4090 and Japanese retail
+fixture as stock also reproduced the brighter haze. It differed from
+stock by 2.30 RGB levels in the near terrain, 4.08 over the water and
+2.57 in the distant haze. The read trace recorded the weather table and
+no separate named effect in this window. The game ran with generated
+mipmaps and shut down with zero NativeCPU escapes or native-to-JIT
+calls. See `build/phase4/exit-rig-same-host-regular.png`.
+
+#### Steel Wastelands and HUD checks
+
+The current build reached Steel Wastelands 1 through the Quest Gate at
+1× on the RTX 4090. The capture shows the same spawn framing and HUD as
+the older 2× run on that machine, with clear air in the current shot and
+rain and fog in the older one. A matched stock Vulkan comparison is
+still open. The current local 2× story replay timed out during the
+fourth training exercise before reaching the field. See
+`build/phase4/exit-steel-gate-pair.png` for the two Quest Gate captures.
+
+In the earlier RTX 4090 Gran Water Rig 2 captures, the HUD lines up at
+2×, 3× and 4× after normalizing to Vita resolution. Relative to 2×,
+mean absolute RGB differences at 3× and 4× were 1.81 and 0.90 for HP,
+1.25 and 0.70 for action buttons, and 0.70 and 0.48 for the top item slot.
+See `build/phase4/exit-hud-*.png` for the measured regions.
