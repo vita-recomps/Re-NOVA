@@ -11,7 +11,10 @@ usage: python -X utf8 -I tools/reference-frames.py fetch <name> <video URL or id
            the fetched videos (extracted/reference/manifest.json: name, source, title, frame count)
 
 Needs yt-dlp (as a Python module, with its default extras: `pip install "yt-dlp[default]"`), a JavaScript
-runtime for YouTube (Deno, which yt-dlp uses by default) and ffmpeg, all on PATH.
+runtime for YouTube (Deno, which yt-dlp uses by default) and ffmpeg, all on PATH. Where YouTube refuses
+signed-out downloads, a cookies.txt exported (youtube.com only) from a signed-in browser in
+extracted/cookies/youtube.txt (git-ignored): browsers' own cookie stores can't be read from outside
+(Edge's are app-bound encrypted).
 """
 import json
 import os
@@ -20,6 +23,13 @@ import subprocess
 import sys
 
 ROOT = os.path.join('extracted', 'reference')
+# YouTube refuses signed-out video downloads from some connections ("video unavailable" signed out, 403 to
+# tools): a cookies.txt exported from a signed-in browser here is passed on when it exists
+COOKIES = os.path.join('extracted', 'cookies', 'youtube.txt')
+
+
+def cookie_args():
+    return ['--cookies', COOKIES] if os.path.exists(COOKIES) else []
 MANIFEST = os.path.join(ROOT, 'manifest.json')
 
 
@@ -45,14 +55,14 @@ def fetch(name, source, fps, width):
     os.makedirs(out, exist_ok=True)
     os.makedirs(tmp, exist_ok=True)
     meta = subprocess.run([sys.executable, '-X', 'utf8', '-m', 'yt_dlp', '--print', '%(title)s|%(channel)s|%(duration)s|%(webpage_url)s',
-                           '--skip-download', source], capture_output=True, text=True, encoding='utf-8')
+                           '--skip-download', '--no-update', *cookie_args(), source], capture_output=True, text=True, encoding='utf-8')
     if meta.returncode:
         sys.exit(f'reference-frames: no such video ({meta.stderr.strip()[-300:]})')
     title, channel, duration, url = meta.stdout.strip().split('|', 3)
     r = subprocess.run([sys.executable, '-X', 'utf8', '-m', 'yt_dlp', '-f', 'bv*[height<=720]/b[height<=720]',
                         '-o', os.path.join(tmp, 'video.%(ext)s'), '--no-playlist', '--quiet', '--no-update',
                         '--retries', '30', '--fragment-retries', '30', '--socket-timeout', '60',
-                        '--concurrent-fragments', '4', url])
+                        '--concurrent-fragments', '4', *cookie_args(), url])
     if r.returncode:
         sys.exit('reference-frames: the download failed')
     video = next(os.path.join(tmp, f) for f in os.listdir(tmp) if f.startswith('video.'))
