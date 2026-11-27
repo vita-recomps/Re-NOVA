@@ -440,7 +440,7 @@ not name individual shots. [Vita3K compatibility issue #224](https://github.com/
 | --- | --- | --- |
 | Creator and player textures | The corrected Vulkan build rendered the race gallery, base preview and confirmed male Cast on Radeon at 1× and RTX 4090 at 2×. Sega's Vita creator screenshot shows the same armour and grey/orange palette. The player renders in the hub and in all six area types. | Other creator choices were outside this preset check. |
 | Hub and HUD | Both mappings render the hub at 1× and 2×. The 4090 compares the field HUD, update notices, Quest Gate, item list and equipment panels at 2×, 3× and 4×. | Continue completed at all three scales. DPI-aware captures show the complete save dialogs at 4×. |
-| Field terrain and effects | Current 1× and 2× captures of all six representative area types have stock Vulkan or Vita references. The Nova Interior corridor's rock glow cycles at both scales and in stock Vulkan. A 1× replay shows the same Air Dogios ring effect and Emergency Code beam as Vita. | Check the other combat trail types and the 2× Air Dogios effect. |
+| Field terrain and effects | Current 1× and 2× captures of all six representative area types have stock Vulkan or Vita references. The Nova Interior corridor's rock glow cycles at both scales and in stock Vulkan. Air Dogios's blue-violet rings agree with Vita by visual comparison at 1× and 2×. The 1× Emergency Code beam also agrees. | Check the remaining combat trail types. |
 | Cutscenes | Cold-cache opening shots show Lutina and the player. Fildia's bridge evacuation from its movie lead-in has a fade duration close to the Vita recording. | Check the remaining first-view scenes and the other port's reported trouble spots. |
 
 The creator comparisons are `build/phase4/creator-vulkan-1x-2x.jpg` and
@@ -748,6 +748,35 @@ Hard, under Nova Interior. This identifies the conversation and quest
 selection to check with a fixture that has cleared The Planet's Future.
 [Final quest entry on Vita](https://www.dailymotion.com/video/x2ii1v5?start=547)
 
+The retail 1.05 `region08.quest_difficulty.csv` lists quest 90030 in
+the `pass_quest` field for quest 90040 on Very Hard. Changing just
+the 90030 Very Hard rank from absent to A in the level-150 copied
+save made The Promised Time appear at the Nova Interior Quest Gate.
+The existing story step `9040010` and the other flags stayed the same.
+
+Cold-cache replays at 1× on Radeon and 2× on the RTX 4090 entered
+The Promised Time and crossed the corridor into Raven's opening
+cutscene. The matching shots show the player, party and Juno, with
+gold highlights in the same places. The 1× controller reached the
+first playable fight and targeted Rave Hufte and Gran Device before
+its deadline. The 2× controller captured the opening scene and arena
+entry. Both runs shut down with zero NativeCPU escapes and
+native-to-JIT calls. The post-battle sequence remains unverified.
+See `build/phase4/exit-final-vh-quest-radeon-20261127-153425/` and
+`build/phase4/exit-final-raven-opening-matched.jpg` for six matched
+shots across the two scales.
+
+A separate 2× cold load at `9040060` still returned to the hub with
+both Very Hard ranks and `SF_Quest90040_Clear` set. This fixture
+loaded successfully and displayed the hub's update notice.
+
+Adding only the 90040 Very Hard rank to the first fixture also exposed
+Normal and Hard at the Gate. On Normal at 1×, the 4090 passed the
+first form, then reached the taller ring platforms and the level-29
+Raven target. Its controller timed out during that phase. The
+post-battle sequence still needs a completed combat replay.
+See `build/phase4/exit-final-normal-4090/`.
+
 The 4090 replay with a level-150 fixture and the default renderer
 settings passed Air Dogios. The objective asks the party to survive
 the timed encounter. The game displayed the enemy's drops before the
@@ -765,6 +794,28 @@ same first fight with the same crew and captured the attack emblem
 during an earlier phase of its animation. The local comparisons are
 `build/phase4/exit-air-dogios-vita-effect.png` and
 `build/phase4/exit-first-emergency-code.png`.
+
+The 2× RTX 4090 replay with generated mipmaps on survived Air Dogios
+again. At 00:45, a close camera shows part of the translucent
+blue-violet rings with the shield filling most of the background.
+The edge of the effect and the tint are visible at 1920×1088. The
+next 2× run captured the full rings at frame 230. Their continuous
+blue-violet outlines and translucent centre match the 1× and Vita
+samples from a different camera angle and point in the encounter.
+The first run ended with zero NativeCPU escapes and native-to-JIT
+calls. The controller explored
+the ledges after the fight and timed out before the next encounter.
+Denser Vita footage shows the player jumping up by the chest,
+then turning into a dark passage before fighting the next enemies.
+Aligning the minimap outlines shows the Vita player moved east before
+turning south. The 2× controller reached the south side of that turn
+while still west of the passage.
+On the next replay, a 300 ms forward jump followed by 1.1 seconds of
+forward movement climbed the ledge. The timer expired before the
+party continued east along it.
+See `build/phase4/exit-planet-future-4090-150-2x/00000.png`,
+`build/phase4/planet-future-vita-map-dense.jpg` and
+`build/phase4/exit-air-dogios-2x-effects.jpg`.
 
 #### Late bridge colour and fade at 30 FPS
 
@@ -793,11 +844,62 @@ The tint reproduced in 72 of 101 samples matched by the bridge
 camera and actor pose. The blue field has a sharp horizontal edge
 across Fildia's face in some frames. The Radeon issue occurs with
 either mipmap setting in this route. Both GPUs report shader
-interlock and double-buffer mapping. A direct Radeon replay was
-deferred while the local PC was in use. The affected render pass
-remains unverified.
-See `build/phase4/exit-captain-radeon-mips-ab.jpg` and
-`build/phase4/exit-captain-mip-controls.jpg`.
+interlock and double-buffer mapping.
+The 4090 also replayed the full `6030050` movie lead-in from an empty
+cache at 1×, with generated mipmaps on, shader interlock and
+double-buffer mapping. The 101-frame window matched to the Radeon
+close-up by camera and actor pose stays below the blue threshold in
+every frame. The 4090 used retail Japanese data for both entry points.
+
+The Radeon also reproduced the tint in a cold-cache 1× direct replay
+from `6030060` with generated mipmaps on. Eighty-one of 150 samples
+around the matched close-up passed the blue threshold. The preceding
+movie is therefore unnecessary to reproduce the tint on this setup.
+A RenderDoc-instrumented repeat still showed the tint and horizontal
+bands. The triggered GPU capture landed on a clear frame between
+distorted frames. The affected render pass remains unverified.
+The same Radeon direct replay with ordered framebuffer reads disabled
+used high-accuracy colour-surface copies for framebuffer fetch. The
+tint still appeared in 86 of 150 matched samples. It can occur on
+both the shader interlock and copy paths.
+
+The Radeon direct replay also reproduced the tint with the retail
+Japanese 1.05 patch and movie archives. It appeared in 84 of 150
+matched samples with the default renderer settings. Both Radeon data
+sets reproduce the problem, and both RTX 4090 entry points draw the
+gold effect with retail data. The retail test restored the original
+archives, settings, shader cache and copied save.
+
+The Radeon direct replay with `external-host` mapping and otherwise
+default settings renders gold. All 150 matched samples stayed below
+the blue threshold. The matched camera and actor crops differed from
+the 4090 reference by a median of 0.52 grey levels across six anchor
+frames. The tested Radeon only reproduced the tint with
+`double-buffer`.
+
+A replay with a 64 KiB window for unsized uniform uploads still
+showed blue in 86 of 150 matched frames. Its surface trace records a
+960×544 framebuffer readback and a guest transfer from `0x60fe0080`
+to `0x64910040` during the effect. The renderer next uploads a texture
+from the transfer destination. The asynchronous transfer could still
+be writing those rows when the upload reads them. The candidate waits
+for the readback and transfer to finish before the next renderer
+command reads guest memory. With `double-buffer` and the candidate,
+zero of 150 sampled Radeon frames around the matched close-up at
+each scale passed the blue threshold. Both 1× and 2× replays exited
+with zero NativeCPU escapes and native-to-JIT calls.
+
+The same candidate passed a Radeon 1× Cast creator replay under
+`double-buffer` with generated mipmaps disabled in the test INI.
+The confirmed male Cast retained the dark armour and orange lights
+of the earlier reference. The creator reached class confirmation and
+exited with zero NativeCPU escapes and native-to-JIT calls.
+See `build/phase4/exit-cast-transfer-order.png`.
+
+See `build/phase4/exit-captain-radeon-mips-ab.jpg`,
+`build/phase4/exit-captain-mip-controls.jpg`,
+`build/phase4/exit-captain-lead-in-4090/` and
+`build/phase4/exit-captain-direct-radeon-20261127-144248/matched-bridge.jpg`.
 [Bridge climax on Vita](https://www.dailymotion.com/video/x2hspb9?start=1337)
 
 #### Lutina's opening close-ups
