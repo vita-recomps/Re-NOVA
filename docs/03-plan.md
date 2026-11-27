@@ -642,11 +642,22 @@ baseline's speed and look.
     stock Vulkan and Vita. The animated Nova Interior corridor rock
     glow cycles at both scales and in stock Vulkan. The Planet's
     Future shows the same blue-purple circular attack effect as Vita
-    around Air Dogios, and the same Emergency Code beam. The final
-    bridge shots have a blue tint on Fildia that the Vita capture lacks.
+    around Air Dogios, and the same Emergency Code beam. The 2× replay
+    also shows the complete rings with the same colour and transparency.
+    The final bridge shots have a blue tint on Fildia that the Vita
+    capture lacks.
     The tint also occurs on Radeon with generated mipmaps disabled.
-    The 4090 shows gold with either mipmap setting in the direct scene.
-    The affected render pass remains open. The bridge fades agree at
+    A direct Radeon replay reproduced it without the preceding movie.
+    Using framebuffer copies in place of shader interlock also
+    reproduced the tint. The same Radeon run with the retail Japanese
+    patch and movie archives still shows it.
+    The 4090 shows gold with either mipmap setting in the direct scene
+    and with default settings from the full movie lead-in.
+    Switching the Radeon to `external-host` mapping renders gold in
+    the same direct close-up. The transfer-order candidate also
+    renders gold on Radeon at 1× and 2× with `double-buffer`. It
+    completes the framebuffer copy before the texture upload can
+    read its guest memory destination. The bridge fades agree at
     30 FPS. See `02-baseline.md`.
   * **Real-Vita reference**: frames from a published playthrough, one a
     second, kept local and indexed by scene (the other port's
@@ -682,15 +693,16 @@ baseline's speed and look.
   Vita video's 0.70 seconds. Direct loads at `6030060` faded in faster.
   An empty-cache replay at `7210020` captured the Grand Act 2 ruins
   cutscene with both actors visible across the sampled cuts. The wide
-  shot matches the Vita storyboard. The finale still needs a route
-  into the cutscene after quest 90040. Copied saves at the scene and its
-  lead-in returned to the hub, even with the clear flag and rank set
-  in the lead-in fixture. The Nova Interior Quest Gate tab listed
-  two earlier story quests. After a level-100 attempt was incapacitated,
-  the level-150 replay survived Air Dogios and reached the adjacent
-  ledge. The controller timed out before the next room. The Vita
-  playthrough shows the route after Air Dogios and Juno's conversation
-  on the lower level before the Gate offers Promise of Time.
+  shot matches the Vita storyboard. A copied level-150 save at
+  `9040010` gained access to The Promised Time on Very Hard when the
+  prerequisite quest 90030 received a Very Hard clear rank. The
+  empty-cache 1× Radeon and 2× RTX 4090 replays both entered the
+  quest and captured Raven's opening cutscene. The 1× replay reached
+  the playable fight. The 4090 then cleared the opening form on Normal
+  and reached Raven's upper ring phase with another copied fixture.
+  The post-battle finale after quest 90040 is still open. Direct copied
+  saves at the final scene and its lead-in returned to the hub even
+  with both Very Hard ranks and the clear flag set. See `02-baseline.md`.
 * ☑ Rock walls near Steel Wastelands 1's start: the texture-buffer load
   error is gone since fork `026ee57a`. Both mappings draw the same dark,
   stepped layers. A Vita recording shows the same shapes near spawn
