@@ -146,3 +146,395 @@ our fork (a bad pointer in the eboot after a lookup of `dropitemicon06`).
 That run used the files from `extracted/dump/`, which are the dump's
 **encrypted** (PFS) files: the game was reading garbage. Only the
 `rePatch/` files and Vita3K's installed copies are plain CPKs.
+
+## Phase 4 rendering sweep (2026-11-26)
+
+* On the Radeon 760M, both `external-host` and `double-buffer` ran at 1×
+  and 2× from copies of `build/saves/new-game-nova/` through the four
+  training lessons into Steel Wastelands 1. All four renderer captures
+  show the player, Lutina, the minimap and the layered rock formations.
+  A crop of the wall on the left was pixel-identical between mappings
+  at each scale. All four logs report NativeCPU, zero
+  escapes, zero native-to-JIT calls and no unhandled texture-buffer loads.
+  Captures, logs and save hashes are under `build/phase4/`. The fixture
+  and the owner's save retained their SHA-256 hashes.
+  The five-second post-capture windows sampled 16–31 FPS with
+  `external-host` at 1× and 30–31 FPS in the other three cases. The 2×
+  runs started with local shader caches from the matching hub tests.
+  The 1× performance difference still needs a repeat measurement.
+* Copied saves with story progress `10039` and `1010020` both load at
+  the hub by Storage. The `1010020` save supplies repeatable hub views.
+  A generic field HUD also matches the hub, so the Wastelands route
+  checks the spawn minimap. `build/saves/sweep-hub/` (progress `9090090`,
+  Hunter level 60 and six quest unlocks) also loads at the hub and makes
+  the later Quest Gate regions accessible for the sweep below.
+  [Sega's description of quest selection](https://psnova.sega.jp/system/)
+* At 1× and 2×, the hub's foreground terrain crop is pixel-identical
+  between the two mappings. The player, Storage terminal and HUD are
+  visibly intact in all four runs. The area banner, idle animation and
+  effects vary in timing between frames. All four runs sampled 30–31 FPS
+  after loading and finished with zero NativeCPU escapes. The local
+  comparison sheet is `build/phase4/hub-comparison.jpg`.
+* One cold `external-host` 2× run reached the hub at the route timeout.
+  The log records two frames taking 7.8 s and 13.4 s with zero new
+  pipelines logged for either frame. The warm run reached the field HUD
+  22 s after the save dialog. The cause of the cold-run stalls is open.
+* `external-host` at 3× and 4× reached the hub at 30–31 FPS after load.
+  The 2880×1632 and 3840×2176 renderer captures show the HUD, action
+  palette and Storage prompt in the expected places. This covers the hub
+  HUD. The local sheet is `build/phase4/hub-ui-scales.jpg`.
+* Upstream Vita3K 4432 OpenGL loaded the same copied save and reached a
+  Fildia dialogue scene. That run timed out during keyboard-driven
+  dialogue. A retry ended before title with an unhandled write to
+  `0x10` and a Dynarmic PC of `0x0`. The timed same-hub reference remains
+  open.
+* The Vita recording shows the same dark, stepped ledges and bands near
+  the Steel Wastelands 1 spawn at about 4:58 and 5:08. Public 320×180
+  storyboard frames were available (`yt-dlp -f sb0`), so they can verify
+  the outline and placement of the rocks. Fine texture comparison needs
+  higher-resolution frames. The local comparison sheet is
+  `build/phase4/wastelands-comparison.jpg`. [Vita playthrough, Part 2](https://www.youtube.com/watch?v=HBOnVTUE8kM&t=298s)
+
+### Gran Water Rig 2
+
+* The Quest Gate route from `build/saves/sweep-hub/` selects the first
+  Gran Water Rig 2 quest and checks the field HUD and spawn minimap. Initial
+  retries timed out at the gate because the floating label moved with the
+  camera, even though the game had loaded the hub. The route now locates
+  the label and makes short camera corrections before walking into the
+  gate. Each run loaded a copied save and checked the source hashes.
+* On Radeon 760M Vulkan at 1×, both mappings reached the spawn and sampled
+  30–31 FPS for five seconds. Two static foreground terrain crops were
+  pixel-identical between mappings. The captures show the player, minimap,
+  HUD and bright weapon effect under both mappings. The pulse of the weapon
+  effect varies by frame. Sega's press captures show the area's green haze,
+  water and vertical rock formations from another viewpoint. Stock Vita3K
+  4432 OpenGL at 1× reached the same spawn and also shows the haze.
+  [Sega press captures](https://www.4gamer.net/games/232/G023268/20141031008/)
+* At 2×, both mappings reached the spawn at 30–31 FPS. One first visit with
+  `external-host` lacked distant haze in both renderer captures. The next
+  run with the same mapping and install showed haze through the 20-second
+  capture. `double-buffer` showed haze on its first visit. The first
+  `external-host` visit logged ten new pipelines at area entry and had no
+  compile log for fragment shader `3c78c51d`, which compiled at area entry
+  on the `double-buffer` first visit and the `external-host` repeat. The
+  runs did not hold the weather constant. The warm runs with
+  both mappings in the same 2× install gave pixel-identical foreground
+  crops and showed the haze through the 20-second samples. All successful
+  runs logged zero NativeCPU escapes and zero native-to-JIT calls.
+  The local sheets are `build/phase4/gran-water-rig-1x-comparison.jpg`,
+  `build/phase4/gran-water-rig-2x-comparison.jpg` and
+  `build/phase4/gran-water-haze-first-vs-repeat.jpg`.
+* In a follow-up diagnostic at 2×, the same `external-host` install
+  lacked haze again, including after clearing a fragment-shader skip
+  trigger. The trace never saw `3c78c51d` submitted. This run cannot
+  isolate whether the shader contributes to the effect. A run with the
+  RenderDoc layer lost its game window before title and yielded no GPU
+  capture. The quest uses weather pattern `201`, with four entries
+  including rain and sandstorm. Matching by appearance gives close
+  results across mappings (see the follow-up below). A run with an
+  independently verified weather preset is still needed to attribute the
+  missing shader or haze to the renderer.
+
+### Flame Highlands 2
+
+* The Quest Gate route selected the first Flame Highlands 2 quest on
+  Radeon 760M Vulkan with `double-buffer` at 1× and both mappings at 2×.
+  The captures show the player, minimap, blue ground lighting and particle
+  effects at 30–31 FPS. At 2×, a foreground terrain crop is pixel-identical
+  and both mappings show dark silhouettes along the upper background.
+  Stock Vita3K 4432 OpenGL at 1× shows these silhouettes at the same spawn,
+  along with stronger bloom, speckling and sharp shadows. The local sheet
+  is `build/phase4/flame-highlands-2x-comparison.jpg`.
+* With base-2 exponentials enabled, RTX 4090 replays at 1× and 2×
+  restore the blue bloom and yellow light on the floor. The four sample
+  crop means agree between those scales within 0.6 RGB levels. Three
+  also agree within 1.3 levels of the stock OpenGL scene. The fourth
+  crosses a dark region in the stock image. See
+  `build/phase4/flame-highlands-shader-exponentials.jpg`.
+
+### Ancient City 1
+
+* The Quest Gate route selected the first Ancient City 1 quest with
+  `double-buffer` at 1× and both mappings at 2× on the Radeon 760M. The
+  player, minimap and entrance markers rendered at 30–31 FPS. Distant
+  brown haze appeared in the 1× captures and the first 2× captures were
+  clear in both Re:NOVA Vulkan and stock Vita3K 4432 OpenGL. A repeat in
+  the same `external-host` 2× install showed rain and blue-grey haze in
+  all three captures through 20 seconds. The quest uses weather pattern
+  `601`, with four entries including rain and sandstorm. These runs
+  establish haze at both scales. The follow-up below compares visually
+  similar dry views from both mappings.
+  Retries covered a gate pillar collision and a camera overshoot. The route
+  now searches across the screen for the gate label and aligns before walking.
+  The initial test entered solo. The world map also showed Large Spire 1
+  and Nova Interior from the same fixture. The local sheet is
+  `build/phase4/ancient-city-comparison.jpg`.
+
+### Large Spire 1 and Nova Interior
+
+* Both Quest Gate routes from `sweep-hub` reached their first quest spawns
+  on Radeon 760M Vulkan at 1× and 2× with `double-buffer`. Large Spire
+  shows the player, tiled courtyard and minimap. Nova Interior shows the
+  player, glowing rock channels, entrance markers and minimap. The visual
+  comparison shows consistent geometry at both scales and all four runs
+  sampled 30–31 FPS. Stock Vita3K 4432 OpenGL reached the same spawns at 1×
+  and drew the same geometry, player and HUD. Large Spire has much stronger
+  bloom and a broad courtyard shadow in the stock frame. Nova Interior
+  has a brighter foreground and stronger highlights in the stock frame.
+  Stock 4432 Vulkan closed after loading the hub save, with a null write
+  in the log. Retries with synchronous compilation and with
+  `external-host` also closed before the gate. Vita footage of Large
+  Spire's courtyard shows strong bloom. The long shadow in the stock
+  OpenGL image is absent in the nearby Vita view. Re:NOVA's two Vulkan
+  mappings gave pixel-identical crops of the left floor, central path
+  and top wall in a fresh 1× pair. The weather and encounter state in
+  the Vita footage are unverified. In Nova Interior Area 1 the Vita shot
+  matches the entrance markers and corridor layout, with brighter rock
+  faces than Re:NOVA in the two sampled regions. The local comparison is
+  `build/phase4/vita-late-references/late-area-vita-comparison.jpg`.
+  [Large Spire on Vita](https://www.dailymotion.com/video/x2i4mop?start=1132)
+  [Nova Interior Area 1 on Vita](https://www.dailymotion.com/video/x2ih3pp?start=79)
+  The local sheets are `build/phase4/large-spire-comparison.jpg` and
+  `build/phase4/nova-interior-comparison.jpg`.
+
+* A fresh 2× stock OpenGL comparison reached the same Nova Interior spawn.
+  The runtime reported a 1920×1088 render surface, displayed in the 960×544
+  capture. The brightness gap is visible at both 1× and 2×, particularly
+  on the right-hand floor. Two rock crops in the 2× Re:NOVA frame average
+  27 and 25 on the 8-bit RGB scale. The same crops average 36 and 38 in
+  the stock 2× frame. A temporary OpenGL control in the Re:NOVA frontend
+  closed before title during early GXM setup. A Vulkan 2× replay with
+  high accuracy disabled skipped the shader-interlock path and reached
+  the same spawn. Its right floor crop rose from 68 to 77, below the
+  stock OpenGL crop's 102, and the left rock crop remained darker. The
+  contribution of individual render passes remains open. The comparison
+  sheet is `build/phase4/nova-interior-backend-and-scale.jpg`.
+* The Qt executable built from Re:NOVA's fork reached the same 2× spawn
+  on OpenGL and Vulkan. Its four crop means were 26.9/24.8/31.3/68.5 on
+  OpenGL and 25.1/26.1/31.2/72.1 on Vulkan. Re:NOVA Vulkan gave
+  27.0/25.0/31.7/68.1. Stock 4432 OpenGL gave 36.0/37.7/49.1/102.1.
+  Within these runs the larger difference follows the runtime build.
+  Stock 4432 contains upstream changes to OpenGL gamma-correct surface
+  writes (`cde9ceb9`) and sampling (`1fa28a29`), including scene-start
+  texture reads. Their contribution to this scene is a **hypothesis**.
+  See `build/phase4/nova-interior-runtime-controls.jpg`.
+* Stock 4432 Vulkan reached Nova Interior Area 1 on the RTX 4090 at 2×
+  with `double-buffer`. The window screenshot had 125% desktop scaling,
+  so the comparison rescales its overlapping region against renderer
+  captures taken at the same spawn. At the first checkpoint, four rock
+  and floor crop means were 37.5/39.3/48.0/119.7 for stock Vulkan and
+  26.6/25.7/31.1/79.5 for Re:NOVA Vulkan on the same GPU. The brighter
+  stock view also has stronger bloom around the entrance markers and
+  weapon.
+* Nova's quarter-resolution pass uses three USSE exponentials in shader
+  `04a265d2`. Stock translates them to `Exp2` (`c23da146`). The fork
+  supports that translation as a per-game option. Enabling it changed
+  those three instructions from `Exp` to `Exp2` in a fresh cache and
+  restored the pronounced bloom in the 4090 Vulkan 2× replay. At the
+  first checkpoint the four crop means were 40.1/39.0/49.2/118.0, all
+  within 2.6 levels of stock. Later frames have larger differences as
+  the light animates, so direct pixel comparisons depend on timing.
+  See `build/phase4/nova-interior-shader-exponentials.jpg`.
+* The corrected Re:NOVA build also reached Large Spire 1 at 1× and 2×
+  on the 4090. The bright courtyard bloom returns and the long stock
+  OpenGL shadow is absent, as in the Vita view. The four sample crop
+  means agree within 2.1 RGB levels between scales. Three were within
+  3.6 levels of the stock 1× capture. The fourth was brighter than the
+  stock crop where the long shadow crosses it.
+  See `build/phase4/large-spire-shader-exponentials.jpg`.
+* A Radeon run started with a copy of the pre-fix shader cache. The
+  runtime detected the feature change, rebuilt it, and generated both
+  the post-process shader and the pipeline cache under `vk26-exp2`.
+  A second run loaded the migrated cache and reached Nova Interior at
+  1×. Bloom returned around the entrance markers and weapon, with all
+  four sample crops brighter than in the original Radeon 1× replay.
+  See `build/phase4/nova-interior-1x-shader-exponentials.jpg`.
+
+### Upstream hub and startup
+
+* Vita3K 4432 OpenGL reached the hub at 1× with the `sweep-hub` fixture.
+  Its terrain shows sharp rectangular dark regions and speckling in a
+  view where Re:NOVA Vulkan has continuous shading. The first run stopped
+  at the Quest Gate camera alignment. A retry with more precise keyboard
+  holds reached Gran Water Rig 2, where the stock capture shows haze as
+  well as similar sharp shadow boundaries and speckling. The local hub
+  comparison is `build/phase4/sweep-hub-upstream-opengl-1x.jpg`.
+* At 1×, the patch version label reaches the left edge of the title in
+  both Re:NOVA Vulkan and Vita3K 4432 OpenGL. The warm-save Re:NOVA startup
+  scan sampled 157 window captures over 31 seconds. It showed the patch's
+  introduction on black, followed by the Sega and tri-Ace logos and the
+  opening movie. A 155-capture scan with an initially empty test save
+  directory showed the same sequence. Neither scan showed a green card.
+  The sampling rate leaves the reported brief dialog unresolved.
+
+### RTX 4090 Vulkan
+
+* The original Japanese 1.05 game booted to the title and displayed the
+  PSO2 bonus dialog in a clean test install. The log confirms RTX 4090
+  Vulkan, `double-buffer` and NativeCPU at 960×544. The six-second title
+  sample stayed at 30–31 FPS, and shutdown reported zero escapes and zero
+  native-to-JIT calls. This covers boot and title rendering. Local captures,
+  FPS samples and the log are under `build/phase4/rtx4090-smoke/`.
+* A copied `sweep-hub` fixture entered Gran Water Rig 2 on Hard from the
+  Japanese Quest Gate. The 1× replay shows the player at spawn and moving
+  farther into the field with a weapon swing. The 2×, 3× and 4× spawn
+  frames show the field HUD, minimap and action palette in place at
+  1920×1088, 2880×1632 and 3840×2176. A separate 2× Ancient City 1 run
+  entered brown haze, then showed enemies and a weapon swing beyond the
+  entrance markers. The field samples settled at 30–31 FPS. Shutdown logs
+  report `double-buffer`, NativeCPU, zero escapes and zero native-to-JIT
+  calls.
+* Three more 2× runs reached Flame Highlands 2, Large Spire 1 and Nova
+  Interior. Frames beyond spawn show the first objective in Flame
+  Highlands, enemies on the courtyard steps in Large Spire, and the
+  opening rock corridor in Nova Interior. Each has a weapon swing and
+  the field HUD. The final samples were 30–31 FPS with zero NativeCPU
+  escapes or native-to-JIT calls. The source fixture matched the local
+  `sweep-hub` hashes. Local frames and logs are in
+  `build/phase4/rtx4090-gameplay/`, with a `checkpoints.jpg` overview.
+* The same `sweep-hub` fixture entered Steel Wastelands 1 at 2× through
+  the Japanese Quest Gate. The normal-difficulty story quest showed the
+  Chain and Gran Burst help panel, then the player moved beyond spawn and
+  locked on to a level-3 G Krada. The field tail sampled 30–31 FPS.
+  Shutdown logged zero NativeCPU escapes and zero native-to-JIT calls.
+  Captures and counters are in `build/phase4/rtx4090-gameplay/steel-2x/`.
+* Nova Interior Area 1 on the 4090 rendered Izuna, Sail and Lutina at
+  spawn and through the four-enemy Emergency Code. The objective reached
+  3/4, then Kisara reported completion and the reward appeared. A replay
+  with a copied level-100 fixture also removed the encounter barrier and
+  showed all three companions following the player after it lifted.
+  The main-corridor retry crossed two encounter barriers with the party,
+  then cleared the third Emergency Code. The objectives required four,
+  eight and three enemies, respectively. The last capture is still in
+  Area 1. The field tail was 30–31 FPS with zero NativeCPU escapes or
+  native-to-JIT calls.
+  Checkpoints are in `build/phase4/rtx4090-gameplay/interior-party/` and
+  `build/phase4/rtx4090-gameplay/interior-corridor/`.
+* The follow-up level-100 replay cleared Area 1 again and took the exit.
+  A timed jump over the last ledge triggered the fade. The first captured
+  playable checkpoint on the far side shows the Gigadion arena and all
+  three party HUD entries. Subsequent frames show Izuna, Sail and Lutina
+  in the arena and confirm movement and an attack after the load. The
+  2× field tail sampled 30–31 FPS with zero NativeCPU escapes or
+  native-to-JIT calls. See
+  `build/phase4/rtx4090-gameplay/area2-retry/checkpoints.jpg`.
+
+### Graphics report coverage
+
+The character-creation reports describe invisible, incorrectly coloured or
+corrupted models in the editor and in the field. The cutscene reports do
+not name individual shots. [Vita3K compatibility issue #224](https://github.com/Vita3K/compatibility/issues/224)
+
+| Check | Result so far | Remaining coverage |
+| --- | --- | --- |
+| Creator and player textures | The corrected Vulkan build rendered the race gallery, base preview and confirmed male Cast on Radeon at 1× and RTX 4090 at 2×. Sega's Vita creator screenshot shows the same armour and grey/orange palette. The player renders in the hub and in all six area types. | Other creator choices were outside this preset check. |
+| Hub and HUD | Both mappings render the hub at 1× and 2×. Radeon hub HUD at 3× and 4× and RTX 4090 field HUD at 1× through 4× were sampled. | Compare the remaining UI panels at higher scales. |
+| Field terrain and effects | Wastelands ledges match the Vita recording. The matched Gran Water Rig and Ancient City foreground crops agree between mappings. The 4090 renders all three companions in the Nova Interior Area 2 arena. | Resolve late-area lighting and compare the remaining field views with matching reference conditions. |
+| Cutscenes | Cold-cache opening shots show Lutina and the player. Fildia's bridge evacuation from its movie lead-in has a fade duration close to the Vita recording. | Check the remaining first-view scenes and the other port's reported trouble spots. |
+
+The creator comparisons are `build/phase4/creator-vulkan-1x-2x.jpg` and
+`build/phase4/creator-cast-vita-1x-2x.jpg`.
+[Sega's Vita character creator screenshots](https://psnova.sega.jp/chara/create/)
+[Vita race gallery recording](https://www.youtube.com/watch?v=D0RarW9WH4Y&t=138s)
+
+### Phase 4 follow-up
+
+* Matched the spawn and camera between mappings at 1× and 2× for Gran
+  Water Rig 2 and Ancient City 1. In visually comparable captures, the
+  same-scale foreground terrain crops matched to within 0.001 on the
+  8-bit RGB scale. Gran Water Rig's distant crop differed by 1.007 at 1×
+  and 0.220 at 2×. Ancient City's clear-looking pairs differed by 0.018 at
+  1× and 0.002 at 2× in the distant crop. A different pair with visibly
+  different sky and lighting differed by 6.087 at 1×. Changing the rain
+  choices in a test copy of the base archive still produced a dry spawn.
+  The matching relies on rendered appearance. The active weather IDs and
+  the way the game selects the initial weather remain unverified.
+  The local sheet is `build/phase4/weather-mapping-comparison.jpg`.
+* An unmodified 1× Gran Water Rig pair loaded `eff_map_wea_shine02.axs`
+  and its animation under both mappings. After about 20 seconds the
+  foreground terrain crop was pixel-identical and the distant crop's
+  mean absolute RGB difference was 1.094 on the 8-bit scale. A five-second
+  pair had a 3.231-point distant difference, so the samples still vary
+  with capture time under the same effect. The trace and captures are in
+  `build/phase4/double-buffer-1-gran-water-20261127-070840/` and
+  `build/phase4/external-host-1-gran-water-20261126-215004/`.
+* The 1× Ancient City solo pair loaded `eff_map_wea_shine06.axs` and its
+  animation under both mappings. The foreground crop was pixel-identical
+  and the distant crop differed by 0.0013 RGB levels on average at 20
+  seconds. See `build/phase4/weather-effects-matched.jpg` for both quests.
+* A copied `sweep-hub` save reached Ancient City 1 with Izuna, Sail and
+  Lutina selected. The Radeon Vulkan 1× capture shows the player and all
+  three companions at spawn. The route continued past the entrance markers
+  to the first encounter, with enemies, terrain and the party HUD visible.
+  A longer replay advanced to the Sea Dogios encounter with all three
+  companions and picked up enemy drops. The replay timed out in that area.
+* A solo Nova Interior replay on Radeon Vulkan at 1× moved beyond the
+  entrance markers into the rock corridor. A camera turn shows the nearby
+  rock faces and glowing channels with the player and HUD in view. That
+  route covers the opening passage. The local sheet is
+  `build/phase4/double-buffer-1-nova-interior-20261126-204035/interior-route.jpg`.
+* A faster startup capture sampled 903 frames in 31 seconds. It caught a
+  faint panel in one sample about 12 seconds in, between the patch card and
+  Sega logo. The log records `sceSaveDataDialogInit` and a missing slot
+  parameter for slot `0xffffffff` around the same point. The panel had no
+  readable text. A save-dialog flash is a **hypothesis**. The patch card
+  stayed black in this run.
+* A separate run reproduced the panel in two consecutive samples. At
+  480×272 it grew from 344×200 to 358×208. The previous run grew from
+  344×200 to 360×208. Those bounds fit the fixed save-data card's 760×440
+  design at half scale during its opening animation. Both logs record a
+  `sceSaveDataDialogInit` lookup of slot `0xffffffff` before the Sega logo.
+  Stock Vita3K OpenGL also showed the flash between the patch card and
+  Sega logo. The small rectangle in both flashes matches the fixed
+  save-data card's 160×90 icon at the same animated scale. The evidence
+  points to the fixed save-data overlay. The brightness-enhanced local sheet is
+  `build/phase4/startup-pc-overlay-comparison.jpg`.
+* A diagnostic build confirmed the flash's source. The guest called
+  `sceSaveDataDialogInit` in `FIXED` mode (1) with the `LOAD` display type
+  (2). The runtime checked slot `0xffffffff`, then built the fixed card
+  while the substatus was already `FINISHED` (2). The trace and the
+  902-sample startup capture are in `build/phase4/dialog-trace-20261127-070328/`.
+* The overlay now skips the completed fixed-load query for the sentinel
+  slot. The guest still receives its slot-query result. On the RTX 4090,
+  neither the warm-save capture (906 samples) nor the empty-save capture
+  (902 samples) showed the opening card. The same scan detects the
+  pre-fix card in the diagnostic capture. A copied save reached Nova
+  Interior through Continue after the normal Load, confirmation and
+  completion dialogs. The test restored the original executable and
+  test save and checked their hashes. The local captures are in
+  `build/phase4/startup-4090-retry/`.
+* On an empty shader cache, a copied save set to story step `1010010`
+  reached the first in-engine scene with Fildia and Lutina, then the hub.
+  A second empty-cache run recorded 510 consecutive renderer frames from
+  loading into the scene. The player and Lutina are visible on the first
+  frame of their first shot, and the player's first close-up has its
+  textures. Later checkpoints show all three characters in the dialogue.
+  The capture covers the opening cuts. Later cuts and other story scenes
+  still need continuous first-view coverage. The local timeline is
+  `build/phase4/cold-opening-20261126-203553/first-view-timeline.jpg`.
+* A copied `sweep-hub` save at `6030060` reached Fildia's bridge
+  evacuation scene at 1× from an empty shader cache. The 510-frame
+  sequence records the opening shot and the first cut to the bridge
+  crew. Later checkpoints show the scene progressing, then returning to
+  the hub. Shutdown logged zero NativeCPU escapes and native-to-JIT calls.
+  A second empty-cache replay captured 2,300 frames through the later
+  bridge dialogue. The Vita footage matches the bridge crew, camera and
+  red alert lighting. The opening shot's mean brightness rose from 10%
+  to 90% of its plateau in roughly 0.35–0.39 seconds in the two Re:NOVA
+  direct loads and 0.70 seconds in the Vita video. Starting the copied
+  save at `6030050` played the preceding movie and gave a 0.77-second
+  interval by frame count. The shorter fade was specific to the direct
+  load in these tests. A separate attempt at `1010030` loaded into the
+  hub and did not reproduce the early Magnas scene. The comparison is
+  `build/phase4/vita-late-references/bridge-open-matches.jpg`.
+  [Bridge evacuation on Vita](https://www.dailymotion.com/video/x2hspb9?start=1220)
+* A copied save at `7210020` loaded the Grand Act 2 ruins cutscene on
+  Radeon Vulkan at 1× with an empty shader cache. The 1,260-frame sample
+  shows both actors present across the recorded camera cuts. The Vita
+  storyboard at 27:12 shows the same wide shot, bright sky and glowing
+  character. The installed INI had no active `memory_mapping` setting
+  and the runtime selected the new `double-buffer` default. Shutdown
+  logged zero NativeCPU escapes and native-to-JIT calls. The local
+  comparison is `build/phase4/vita-late-references/rank-grand-act-wide.jpg`.
+  [Grand Act 2 ruins scene on Vita](https://www.youtube.com/watch?v=OtA4Qa6ANv4&t=1632s)
