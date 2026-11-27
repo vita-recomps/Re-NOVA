@@ -589,3 +589,41 @@ until checked against our binary and in our runs; two spot-checked):
   states; its shader translator refuses a sampler loaded into a temp
   register (the texture-buffer form) and draws such draws in software.
 
+### Ground texture shimmer in motion (2026-11-27)
+
+A temporary sampler trace in `sync_texture` from boot through the hub into
+Large Spire 1 logged 195 unique texture/sampler bindings (161 non-surface
+textures ≥ 64×64). Unlike Shinobido 2 (where repeating textures either
+shipped with `true_mip == 1` or full 8–11 level chains), Phantasy Star
+Nova's environment textures combine three factors that cause heavy ground
+shimmering during camera movement:
+
+* **Missing and truncated mipmap chains.** Most large repeating swizzled
+  UBC1 environment textures ship with only 1–5 mip levels in guest memory
+  (verified against adjacent texture allocation strides in VRAM, e.g.
+  `0x62570A80` and `0x6263B480` are 1024×1024 UBC1 with `true_mip = 2`,
+  occupying exactly `0xA0000` bytes = mip 0 + mip 1, stopping at 512×512;
+  `0x626DB480` and `0x6279D9C0` are 512×512 with `true_mip = 3`; the hub's
+  `0x62966200` 1024×2048 has `true_mip = 4` and `0x62B64C00`/`0x62C0F400`
+  1024×1024 have `true_mip = 5`). Because `VKTextureCache::configure_texture`
+  only generated mips for `mip_count == 1`, simply enabling `[display]
+  mipmaps = true` left almost all terrain textures untouched.
+* **Aggressive negative LOD bias.** The game calls `sceGxmTextureSetLodBias`
+  with raw values `15` (`-2.0`), `23` (`-1.0`) and `24` (`-0.875`) on its
+  environment textures (plus `mip_filter = 0` on several), pushing sampling
+  1–2 mip levels sharper than Nyquist even after full mip chains are built.
+* **No anisotropic filtering.** The single-game front end left
+  `anisotropic_filtering = 1`, so clamping negative LOD bias to `0.0`
+  without anisotropic filtering blurred oblique floors.
+
+All five environment fragment shaders inspected (`0b7e0cd1`, `89cba5e1`,
+`e171f832`, `21267fa2`, `cde1e91a`) sample via `OpImageSampleImplicitLod`.
+The fix (`smooth_mip_sampling` in fork `bf7770fc`, opted into by `re-nova` with
+`[display] mipmaps = true` by default) completes partial mip chains
+(`uploaded_mip_count < bit_width(min(w, h))`, preserving the game's
+uploaded mips and blitting the missing tail), clamps negative `mipLodBias`
+to `0.0`, uses trilinear mip filtering when minification is linear, and
+enables up to 16× anisotropic filtering (clamped to device limits). Setting
+`[display] mipmaps = false` restores Vita-like behaviour.
+
+
