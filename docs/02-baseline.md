@@ -538,3 +538,32 @@ The creator comparisons are `build/phase4/creator-vulkan-1x-2x.jpg` and
   logged zero NativeCPU escapes and native-to-JIT calls. The local
   comparison is `build/phase4/vita-late-references/rank-grand-act-wide.jpg`.
   [Grand Act 2 ruins scene on Vita](https://www.youtube.com/watch?v=OtA4Qa6ANv4&t=1632s)
+
+### Ground texture shimmer ablation and fix (2026-11-27)
+
+Tested on Radeon 760M Vulkan from `build/saves/sweep-hub/` in Large Spire 1
+(courtyard spawn + camera pan, `build/mip-test/`):
+
+| Case | Far floor `lap2d` | Near floor `lap2d` | Far `grad_x` | Notes |
+| --- | --- | --- | --- | --- |
+| Baseline (`mipmaps = false`) | 41.62 | 41.73 | 7.91 | Heavy aliasing/speckle on stone tiles and stairs |
+| `mipmaps = true` (`mip_count == 1` only) | 41.62 | 41.73 | 7.91 | Identical to baseline: terrain textures have 2–5 mips |
+| Complete partial mip chains only | 40.39 | 41.49 | 7.21 | `-2.0` LOD bias still forces undersampling |
+| Partial mips + 16× AF (`bias = -2.0`) | 39.52 | 30.23 | 10.17 | Near floor cleaner; far floor still speckled |
+| Partial mips + clamped `bias >= 0`, no AF | 18.02 | 14.62 | 2.37 | Shimmer gone, but oblique ground blurs heavily |
+| **Partial mips + 16× AF + `bias >= 0` + trilinear** | **32.41** | **30.23** | **7.46** | **Aliasing/shimmer removed while keeping floor sharp; HUD HP bar diff 0.19** |
+
+Final `re-nova.exe` verification (with `mipmaps` omitted from INI to confirm
+the new `true` default, NativeCPU, 0 escapes, 0 native-to-JIT calls, 0
+critical log lines):
+* Large Spire 1 at 1×: `lap2d` 32.44 far / 30.23 near, 30–31 FPS.
+* Large Spire 1 at 2× (1920×1088): clean courtyard floor and HUD.
+* Gran Water Rig 2 at 1× and Hub at 1×: smooth receding ground with sharp
+  detail, 30–31 FPS.
+* Sibling regression checks (isolated junction file systems, NativeCPU, 0
+  native-to-JIT calls, 0 critical log lines): `ss-delta.exe` from Stage
+  Select into its first quest (`generated mipmaps: off`, 32.4 FPS under RDP,
+  default `ss-delta.ini` byte-identical) and `shinobido2.exe` from boot
+  through the hub into the first mission field (`generated mipmaps: on`,
+  30.2 FPS).
+
