@@ -777,6 +777,16 @@ Raven target. Its controller timed out during that phase. The
 post-battle sequence still needs a completed combat replay.
 See `build/phase4/exit-final-normal-4090/`.
 
+The 4090 replayed that route on the build with fork `20a21cfd`.
+The party disabled the lower flank targets and reached the stationary
+level-29 Raven target above them. At the center disk, interacting
+changed the active ring from blue to orange. The replay ended at
+the arena deadline with zero NativeCPU escapes and native-to-JIT
+calls. The finishing hit and the ending scene remain unverified.
+See `build/phase4/exit-final-normal-transfer-finish-4090/` and
+`build/phase4/vita-late-references/raven-forms/aya60-battle-detail.jpg`.
+[Final battle and ending on Vita](https://www.youtube.com/watch?v=8VVhpYRP-CY&t=89s)
+
 The 4090 replay with a level-150 fixture and the default renderer
 settings passed Air Dogios. The objective asks the party to survive
 the timed encounter. The game displayed the enemy's drops before the
@@ -882,9 +892,9 @@ showed blue in 86 of 150 matched frames. Its surface trace records a
 960×544 framebuffer readback and a guest transfer from `0x60fe0080`
 to `0x64910040` during the effect. The renderer next uploads a texture
 from the transfer destination. The asynchronous transfer could still
-be writing those rows when the upload reads them. The candidate waits
+be writing those rows when the upload reads them. Fork `20a21cfd` waits
 for the readback and transfer to finish before the next renderer
-command reads guest memory. With `double-buffer` and the candidate,
+command reads guest memory. With `double-buffer` and this change,
 zero of 150 sampled Radeon frames around the matched close-up at
 each scale passed the blue threshold. Both 1× and 2× replays exited
 with zero NativeCPU escapes and native-to-JIT calls.
@@ -901,6 +911,44 @@ See `build/phase4/exit-captain-radeon-mips-ab.jpg`,
 `build/phase4/exit-captain-lead-in-4090/` and
 `build/phase4/exit-captain-direct-radeon-20261127-144248/matched-bridge.jpg`.
 [Bridge climax on Vita](https://www.dailymotion.com/video/x2hspb9?start=1337)
+
+#### Field regressions after the transfer fix
+
+The Radeon 1× sweep with `20a21cfd`, `double-buffer` and default
+mipmaps captured Gran Water Rig 2, Ancient City 1, Flame Highlands 2,
+Large Spire 1 and Nova Interior Area 1. Each of those runs shut down
+with zero NativeCPU escapes and native-to-JIT calls. Gran Water Rig,
+Ancient City, Large Spire and Nova Interior settled at 30–31 FPS.
+The 1× Flame Highlands sample settled at 21–22 FPS. Repeating the same
+route with the build before the transfer fix measured 20–22 FPS.
+
+At Gran Water Rig, the selected foreground, water and haze crops
+differ from stock Vulkan by 2.49, 4.27 and 2.30 RGB levels. The Flame
+Highlands light and floor crops range from 3.20 to 6.57. The selected
+Large Spire floor crop differs by 4.04 levels. Ancient City had a
+yellow haze over the far wall during the new sample, and Nova
+Interior's orange rock glow was at a different point in its cycle.
+The geometry, terrain markings and HUD align with the stock samples.
+
+The 2× Radeon runs reached Nova Interior, Large Spire and Ancient
+City. The 4090 reached Flame Highlands and Gran Water Rig at 2×
+and Steel Wastelands at both scales. All seven of those samples settled at
+30–31 FPS and exited with zero NativeCPU escapes and native-to-JIT
+calls. The Flame Highlands floor crops at 2× differ by 2.01–3.93 RGB
+levels from stock. The Gran Water Rig 2× foreground crop differs by
+1.29 levels. Steel Wastelands rain agrees with stock Vulkan's rain
+sample at both scales. The distant haze differs by 1.13 RGB levels
+at 1× and 0.89 at 2×.
+See `build/phase4/transfer-ordered-comparisons/`.
+
+The same executable reached the confirmed male Cast preset from an
+empty save at 1× and 2× on the 4090. Both captures show the grey
+armour and orange lines in Sega's Vita creator reference. Both
+ran with default generated mipmaps and shut down with zero
+NativeCPU escapes and native-to-JIT calls. See
+`build/phase4/exit-transfer-creator-1x-4090/` and
+`build/phase4/exit-transfer-creator-2x-4090/`.
+[Sega's Vita creator reference](https://psnova.sega.jp/chara/create/)
 
 #### Lutina's opening close-ups
 

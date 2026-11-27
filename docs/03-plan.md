@@ -536,7 +536,7 @@ baseline's speed and look.
   not from the GXP's table (fork `e2630a8a`). The confirmed Cast now
   matches the creator's preview (01-research, "The Cast composite").
   Both shared, both siblings played with them.
-* ◐ Startup: the dialog that flashes, and the cut-off message and patch
+* ☑ Startup: the dialog that flashes, and the cut-off message and patch
   version text on a green background. A warm-save and an empty-save scan
   both showed the patch introduction on black. Re:NOVA and stock Vita3K
   place the version text against the left edge of the title. A faster
@@ -654,7 +654,7 @@ baseline's speed and look.
     The 4090 shows gold with either mipmap setting in the direct scene
     and with default settings from the full movie lead-in.
     Switching the Radeon to `external-host` mapping renders gold in
-    the same direct close-up. The transfer-order candidate also
+    the same direct close-up. The transfer fix in fork `20a21cfd` also
     renders gold on Radeon at 1× and 2× with `double-buffer`. It
     completes the framebuffer copy before the texture upload can
     read its guest memory destination. The bridge fades agree at
@@ -699,7 +699,9 @@ baseline's speed and look.
   empty-cache 1× Radeon and 2× RTX 4090 replays both entered the
   quest and captured Raven's opening cutscene. The 1× replay reached
   the playable fight. The 4090 then cleared the opening form on Normal
-  and reached Raven's upper ring phase with another copied fixture.
+  and reached Raven's level-29 target above the lower rings with
+  another copied fixture. The build with the transfer fix reached
+  the same target and activated a ring at the center disk.
   The post-battle finale after quest 90040 is still open. Direct copied
   saves at the final scene and its lead-in returned to the hub even
   with both Very Hard ranks and the clear flag set. See `02-baseline.md`.
@@ -710,6 +712,10 @@ baseline's speed and look.
 
 **Exit:** a sweep of all areas and the character creator matches upstream
 Vita3K's correct output (or hardware footage) at scale 1 and 2.
+The build with fork `20a21cfd` passed the six-area and Cast creator
+sweep at 1× and 2×. `02-baseline.md` records the reference comparisons
+and the 1× Flame Highlands timing control. The post-battle finale
+and remaining combat effect checks are open.
 
 ## Phase 5 — PC features (M) ☐
 
