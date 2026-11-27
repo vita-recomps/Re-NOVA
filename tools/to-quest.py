@@ -45,8 +45,8 @@ SCREENS = {
     # a speaker's message over the field (the plate's right end, the box's right edge): the HUD is up, but the
     # game waits for Circle
     'radio': [(380, 6, 404, 30), (780, 40, 796, 160)],
-    # the action palette bottom right (the HUD's other parts are translucent over the scene)
-    'field': [(860, 455, 960, 535)],
+    # The opaque button on the action palette. The surrounding palette changes with state.
+    'field': [(862, 489, 904, 535)],
     # Steel Wastelands 1 at spawn: the minimap, around the animated player marker
     'wastelands': [(813, 7, 953, 55), (813, 86, 953, 146)],
     # Gran Water Rig 2 at spawn: the minimap, around the animated player marker
@@ -206,7 +206,7 @@ class Run:
     def face_quest_gate(self):
         # From sweep-hub's spawn, turn until the label lines up for the diagonal walk.
         self.press('hold:rs_left:700,wait 600')
-        for _ in range(12):
+        for _ in range(20):
             img, seen = self.look()
             if 'field' not in seen:
                 break
@@ -216,12 +216,13 @@ class Run:
                 print(f'quest_gate (label offset {offset:+d}px)')
                 return
             direction = 'rs_right' if offset is not None and offset > 40 else 'rs_left'
-            duration = 100 if offset is None or abs(offset) > 120 else 60
-            self.turn_camera(direction, duration)
+            fine = offset is not None and abs(offset) <= 120
+            self.turn_camera(direction, fine)
         self.keep(img, 'timeout')
         sys.exit(f'to-quest: could not align with the Quest Gate ({self.shots})')
 
-    def turn_camera(self, direction, duration):
+    def turn_camera(self, direction, fine):
+        duration = 60 if fine else 100
         if self.exe.lower() == 'vita3k.exe':
             self.press(f'hold:{direction}:{duration},wait 600')
             return
@@ -237,7 +238,15 @@ class Run:
             sys.exit('to-quest: the game window closed during Quest Gate alignment')
         pad = driver.Pad(hwnd)
         try:
-            pad.set([direction])
+            pad.connect()
+            if fine and pad.pipe:
+                # Keep a small turn active across several frames, even at low FPS.
+                yaw = -0.3 if direction == 'rs_left' else 0.3
+                pad.pipe.write(f'hold none\naxes 0 0 {yaw} 0\n')
+                pad.pipe.flush()
+                duration = 180
+            else:
+                pad.set([direction])
             time.sleep(duration / 1000)
         finally:
             pad.release([direction])
