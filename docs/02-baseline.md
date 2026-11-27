@@ -439,8 +439,8 @@ not name individual shots. [Vita3K compatibility issue #224](https://github.com/
 | Check | Result so far | Remaining coverage |
 | --- | --- | --- |
 | Creator and player textures | The corrected Vulkan build rendered the race gallery, base preview and confirmed male Cast on Radeon at 1× and RTX 4090 at 2×. Sega's Vita creator screenshot shows the same armour and grey/orange palette. The player renders in the hub and in all six area types. | Other creator choices were outside this preset check. |
-| Hub and HUD | Both mappings render the hub at 1× and 2×. Radeon hub HUD at 3× and 4× and RTX 4090 field HUD at 1× through 4× were sampled. | Compare the remaining UI panels at higher scales. |
-| Field terrain and effects | Wastelands ledges match the Vita recording. The matched Gran Water Rig and Ancient City foreground crops agree between mappings. The 4090 renders all three companions in the Nova Interior Area 2 arena. | Resolve late-area lighting and compare the remaining field views with matching reference conditions. |
+| Hub and HUD | Both mappings render the hub at 1× and 2×. The 4090 compares the field HUD, update notices, Quest Gate, item list and equipment panels at 2×, 3× and 4×. | Continue completed at all three scales. DPI-aware captures show the complete save dialogs at 4×. |
+| Field terrain and effects | Current 1× and 2× captures of all six representative area types have stock Vulkan or Vita references. The Nova Interior corridor's rock glow cycles at both scales and in stock Vulkan. A 1× replay shows the same Air Dogios ring effect and Emergency Code beam as Vita. | Check the other combat trail types and the 2× Air Dogios effect. |
 | Cutscenes | Cold-cache opening shots show Lutina and the player. Fildia's bridge evacuation from its movie lead-in has a fade duration close to the Vita recording. | Check the remaining first-view scenes and the other port's reported trouble spots. |
 
 The creator comparisons are `build/phase4/creator-vulkan-1x-2x.jpg` and
@@ -603,17 +603,43 @@ same regions after resizing both viewports to 960×544.
 | Ancient City 1 entrance | 1×, 2× | Near ground 2.98 and 1.51, platform 10.35 and 8.47, distant wall 8.93 and 8.23. Both render the entrance markers and rain streaks. |
 | Gran Water Rig 2 entrance | 1×, 2× | After matching the displayed haze, near ground 2.52 and 1.39, water 4.62 and 3.24, distant haze 4.78 and 1.49. |
 | Flame Highlands 2 entrance | 1×, 2× | Against stock Vulkan with high accuracy, lit floor 5.09 and 3.94, blue floor 3.20 and 2.21. The area crossed by the dark patch in stock OpenGL differs by 3.46 and 2.96. |
+| Large Spire 1 courtyard | 1×, 2× | Against stock Vulkan with high accuracy, centre path 8.63 and 7.22, left floor 4.94 and 3.16, right floor 4.93 and 3.21. The mean brightness of each crop differs by at most 2.01 RGB levels. |
+| Nova Interior Area 1 entrance | 1×, 2× | Against stock Vulkan with high accuracy, right rock 4.05 and 4.56, near floor 5.52 and 4.33, centre marker 6.89 and 4.32 in the first Re:NOVA frame and settled stock frame. The left rock varies with the phase of its glowing veins. |
 
 The 2× Radeon runs sampled 29–31 FPS in Ancient City and 30–31 FPS in
 Gran Water Rig with zero NativeCPU escapes and native-to-JIT calls.
 The comparison sheets and region metrics are in `build/phase4/exit-*.png`
-and `build/phase4/exit-*.json`. The full-field exit check still needs
-updated captures for the remaining area types.
+and `build/phase4/exit-*.json`.
 
 Stock Vulkan and both current Re:NOVA scales show the same continuous
 lighting at the Flame Highlands entrance. The dark patch in the stock
 OpenGL reference was absent in the stock Vulkan control at the same
 spawn. See `build/phase4/exit-flame-shadow-check.jpg`.
+
+Both Large Spire scales show the bright courtyard without the long
+shadow seen in stock OpenGL. The shadow is also absent in the new
+stock Vulkan capture and the nearby Vita view. See
+`build/phase4/exit-spire-stock-2x.png`.
+
+The current Nova Interior replays sampled 30–31 FPS at both scales and
+shut down with zero NativeCPU escapes and native-to-JIT calls. The
+entrance markers, foreground geometry and bloom are visible in both
+current captures and stock. The left rock target differs from stock by
+about 19 RGB levels in the first pair and by 3.60 at 1× and 3.12 at 2×
+when comparing both late captures. The animated orange veins appear in
+different positions across samples. The late pairs show larger
+differences in the floor and marker crops. See
+`build/phase4/exit-interior-stock-1x.png` and
+`build/phase4/exit-interior-stock-2x.png`.
+
+The 4090 replayed the opening Nova Interior corridor at 1× and 2×
+with the current build and at 2× in stock Vulkan with high accuracy.
+The isolated Re:NOVA INI had generated mipmaps disabled.
+Matched sword-swing frames show the same continuous green blade, glow
+and shadow silhouette. The orange vein on the right rock brightens
+and dims repeatedly in all three capture series. Its mean red values
+range from 7.4 to 59.9 at 1×, 7.4 to 58.4 at 2× and 13.5 to 54.7
+in the stock samples. See `build/phase4/exit-effects-corridor-comparison.jpg`.
 
 #### Gran Water Rig haze control
 
@@ -646,15 +672,145 @@ calls. See `build/phase4/exit-rig-same-host-regular.png`.
 #### Steel Wastelands and HUD checks
 
 The current build reached Steel Wastelands 1 through the Quest Gate at
-1× on the RTX 4090. The capture shows the same spawn framing and HUD as
-the older 2× run on that machine, with clear air in the current shot and
-rain and fog in the older one. A matched stock Vulkan comparison is
-still open. The current local 2× story replay timed out during the
-fourth training exercise before reaching the field. See
-`build/phase4/exit-steel-gate-pair.png` for the two Quest Gate captures.
+1× and 2× on the RTX 4090. Both runs show the same spawn framing and HUD
+and shut down with zero NativeCPU escapes or native-to-JIT calls. The
+current local 2× story replay timed out in the fourth training exercise.
+
+Stock Vulkan 2× reached the same spot in rain. The current Re:NOVA 1×
+capture has clear air and the first 2× capture has orange dust. The
+two near-floor crops differ from stock by 4.95 and 3.83 RGB levels at
+1× and by 8.22 and 9.25 at 2×. The floor geometry and the player's
+ground shadow agree in these samples. The distant view was checked
+separately against a second stock run.
+
+Stock Vulkan 2× with high accuracy and a new Re:NOVA 2× run both showed
+the distant rock formations through lighter haze. The 1× clear view
+and 2× repeat differ from the settled stock frame by 2.47 and 8.19
+RGB levels in the distant crop. The mean brightness in that crop is
+within 2.07 RGB levels at both scales. The 2× ledge crop differs by
+4.15 RGB levels. The high-accuracy stock capture has a different
+foreground light pattern. See `build/phase4/exit-steel-clear-1x.png`
+and `build/phase4/exit-steel-clear-2x.png`.
 
 In the earlier RTX 4090 Gran Water Rig 2 captures, the HUD lines up at
 2×, 3× and 4× after normalizing to Vita resolution. Relative to 2×,
 mean absolute RGB differences at 3× and 4× were 1.81 and 0.90 for HP,
 1.25 and 0.70 for action buttons, and 0.70 and 0.48 for the top item slot.
 See `build/phase4/exit-hud-*.png` for the measured regions.
+
+The current RTX 4090 2×, 3× and 4× replays also captured the update
+notice, Quest Gate help and map, hub menu, inventory, equipment menu
+and weapon palette. All the in-game captures have the requested
+render dimensions. After normalization to 960×544, the selected panel
+crops differ by at most 1.39 RGB levels from 2×. The current item,
+weapon values, selector and labels line up in the corresponding views.
+The isolated UI tests had generated mipmaps disabled. Continue
+completed at all three scales. The first window captures of the
+system save dialogs measured 768×435. A DPI-aware 4× repeat captured
+the full 960×544 dialogs, including the No, Yes and OK buttons. The
+overlap with the earlier 2×, 3× and 4× captures differs by at most
+0.02 RGB levels, confirming the crop was in the screenshot.
+See `build/phase4/exit-ui-scale-comparison.jpg`,
+`build/phase4/exit-equipment-scale-comparison.jpg` and
+`build/phase4/exit-save-dialog-dpi-verified-4x.jpg`.
+
+#### Final cutscene entry
+
+Three empty-cache replays on the current build tested copied saves at
+`9040060`, the final in-engine scene listed in the event table, and
+`9040040`, its movie lead-in. At `9040060` the copied save was tested
+with and without the table's `SF_Quest90040_Clear` flag. The lead-in
+fixture had that flag and Normal rank A for quest 90040. All three loads
+went to Storage in the hub. The record of the lead-in attempt is under
+`build/phase4/exit-cold-final-lead-in-*`. The finale still needs a route
+that enters from the quest and captures the reported first-view shot.
+
+Two further fixtures exposed only Fulfilling the Mission and The
+Planet's Future on the Nova Interior Quest Gate tab. A rank on
+quest 90040 and the chapter unlock flags were insufficient to show it.
+The prelude fixture also set `MP09_040_010` with its completion flag
+clear. Continue still went to the hub.
+
+The level-100 copied save with Tarnada reached The Planet's Future
+through the Quest Gate with Izuna, Sail and Lutina. It advanced past
+the first 13-enemy encounter and reached Air Dogios at level 82. The
+fixture unlocked quest 90030 but the game still offered Very Hard.
+The player was incapacitated in the Air Dogios encounter. The combat
+record shows the party models, orange and white attack trails, and
+the blue Emergency Code beam. The 1× test had generated mipmaps
+disabled and logged zero NativeCPU escapes or native-to-JIT calls.
+The quest and combat captures are in
+`build/phase4/exit-planet-future-radeon-*`.
+
+The Vita playthrough shows Juno on the lower level of the exploration
+base at 9:07. At 11:23 the Quest Gate confirms Promise of Time on Very
+Hard, under Nova Interior. This identifies the conversation and quest
+selection to check with a fixture that has cleared The Planet's Future.
+[Final quest entry on Vita](https://www.dailymotion.com/video/x2ii1v5?start=547)
+
+The 4090 replay with a level-150 fixture and the default renderer
+settings passed Air Dogios. The objective asks the party to survive
+the timed encounter. The game displayed the enemy's drops before the
+party crossed the adjacent ledge. The controller reached its time limit
+while surveying the corridor to the next room. The Vita playthrough
+shows a dark passage followed by a glowing barrier after the same
+encounter. [Air Dogios and the route forward on Vita](https://www.dailymotion.com/video/x2ih3pp?start=1670)
+
+At 00:47 on the Air Dogios survival timer, the current 1× replay
+and Vita footage show the same blue-violet circular effect around
+the shield, with continuous rings and a translucent centre. The
+first encounter also shows the blue Emergency Code sweep at the
+same screen height on Re:NOVA and Vita. Stock Vulkan reached the
+same first fight with the same crew and captured the attack emblem
+during an earlier phase of its animation. The local comparisons are
+`build/phase4/exit-air-dogios-vita-effect.png` and
+`build/phase4/exit-first-emergency-code.png`.
+
+#### Late bridge colour and fade at 30 FPS
+
+The 1× Radeon replay from `6030050` with the default renderer settings
+captured 6,537 frames through Fildia's last bridge shots and the start
+of the exterior movie. Both fades match the Vita timing to within
+0.07 seconds in the sampled region. Measured from 90% to 10% luma,
+the fade to black took 0.37 seconds in Re:NOVA and 0.40 on Vita.
+The movie's 10% to 90% fade-in took 1.33 and 1.40 seconds.
+
+Fildia's torso briefly turns blue in the final bridge close-up.
+Fifty-five of 101 Re:NOVA samples passed the blue threshold in a
+torso crop. None of the 102 matched Vita samples did. One paired
+crop averages RGB 48/102/151 in Re:NOVA and 225/181/96 on Vita.
+The surrounding white flash and gold frames occur in both replays.
+See `build/phase4/exit-captain-colour-pairs.jpg` for the comparison.
+Two RTX 4090 cold-cache controls entered at `6030060` with the
+Japanese retail data. All 150 sampled frames around the last close-up
+stay below the blue threshold in each control, with generated mipmaps
+on and off. The gold and white-flash crops match between those controls.
+The base CPK supplies the `MP06_030_060` scene files. The retail 1.05
+and English patch CPKs have no entries with that scene prefix.
+An empty-cache Radeon replay used the same executable, English
+fixture and `6030050` lead-in with generated mipmaps disabled.
+The tint reproduced in 72 of 101 samples matched by the bridge
+camera and actor pose. The blue field has a sharp horizontal edge
+across Fildia's face in some frames. The Radeon issue occurs with
+either mipmap setting in this route. Both GPUs report shader
+interlock and double-buffer mapping. A direct Radeon replay was
+deferred while the local PC was in use. The affected render pass
+remains unverified.
+See `build/phase4/exit-captain-radeon-mips-ab.jpg` and
+`build/phase4/exit-captain-mip-controls.jpg`.
+[Bridge climax on Vita](https://www.dailymotion.com/video/x2hspb9?start=1337)
+
+#### Lutina's opening close-ups
+
+An empty-cache Radeon 1× replay of `1010010` on fork `bf7770fc`
+captured 1,461 frames, including the wreck exterior and conversation.
+Lutina and the player are both visible on the first frame of the cut
+from the wreck exterior into the conversation (frame 444). Four
+shots were matched to stock Vulkan 2× using the same copied fixture
+and to the Vita playthrough between 48.75 and 62.50 seconds.
+Lutina's hair, costume and skin colours agree visually across the
+three sources, including their soft highlights. Stock still has the
+player hair corruption described in 01-research. The player in the
+hardware footage uses a different preset. See
+`build/phase4/exit-lutina-three-way.jpg`.
+[Crash site on Vita](https://www.dailymotion.com/video/x2dsf39?start=48)

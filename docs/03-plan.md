@@ -616,10 +616,19 @@ baseline's speed and look.
     both haze levels. Its captures do not expose the weather IDs.
     The current Flame Highlands replays at both scales also match the
     stock Vulkan control, which lacks the dark patch in stock OpenGL.
-    The Quest Gate reached Steel Wastelands 1 at 1× on the current build.
-    The 2× story replay timed out in training, so a current 2× field
-    capture and a weather-matched stock comparison are still open.
-    The earlier Gran Water Rig HUD captures agree at 2×, 3× and 4×.
+    Stock Vulkan also matches the current Large Spire courtyard at both
+    scales and shows no long shadow, consistent with the nearby Vita
+    view. The current Nova Interior replays show the same entrance
+    geometry, markers and bloom as stock Vulkan at both scales.
+    The animated rock glow varies between samples.
+    The Quest Gate reached Steel Wastelands 1 at both scales on
+    the current build. Its foreground terrain and player shadow agree
+    with stock Vulkan. Lighter-haze runs at both scales show the
+    rock formations visible in stock Vulkan with high accuracy.
+    The Gran Water Rig HUD, update notices, Quest Gate, item list and
+    equipment panels agree at 2×, 3× and 4×. Continue completed at
+    all three. DPI-aware window captures confirmed the complete
+    save dialogs at 4×.
     See `02-baseline.md` for the sweep results.
   * **Known trouble spots to include** (faults the other port found in its
     own renderer; ours may not have them): the player's shadow edges
@@ -628,7 +637,17 @@ baseline's speed and look.
     (instancing), the party missing in the ruins, dark bands on field
     ground, the captain's death scene (a fade that ran double speed at
     60 fps). Matched Vita bridge shots now confirm Fildia's close-up
-    colours and the railing and doorway occlusion. See `02-baseline.md`.
+    colours and the railing and doorway occlusion. Four matched
+    opening shots also confirm Lutina's close-up colours against
+    stock Vulkan and Vita. The animated Nova Interior corridor rock
+    glow cycles at both scales and in stock Vulkan. The Planet's
+    Future shows the same blue-purple circular attack effect as Vita
+    around Air Dogios, and the same Emergency Code beam. The final
+    bridge shots have a blue tint on Fildia that the Vita capture lacks.
+    The tint also occurs on Radeon with generated mipmaps disabled.
+    The 4090 shows gold with either mipmap setting in the direct scene.
+    The affected render pass remains open. The bridge fades agree at
+    30 FPS. See `02-baseline.md`.
   * **Real-Vita reference**: frames from a published playthrough, one a
     second, kept local and indexed by scene (the other port's
     `reference-index.md` approach), as ground truth where upstream is
@@ -663,8 +682,15 @@ baseline's speed and look.
   Vita video's 0.70 seconds. Direct loads at `6030060` faded in faster.
   An empty-cache replay at `7210020` captured the Grand Act 2 ruins
   cutscene with both actors visible across the sampled cuts. The wide
-  shot matches the Vita storyboard. Other first-view checkpoints remain
-  open.
+  shot matches the Vita storyboard. The finale still needs a route
+  into the cutscene after quest 90040. Copied saves at the scene and its
+  lead-in returned to the hub, even with the clear flag and rank set
+  in the lead-in fixture. The Nova Interior Quest Gate tab listed
+  two earlier story quests. After a level-100 attempt was incapacitated,
+  the level-150 replay survived Air Dogios and reached the adjacent
+  ledge. The controller timed out before the next room. The Vita
+  playthrough shows the route after Air Dogios and Juno's conversation
+  on the lower level before the Gate offers Promise of Time.
 * ☑ Rock walls near Steel Wastelands 1's start: the texture-buffer load
   error is gone since fork `026ee57a`. Both mappings draw the same dark,
   stepped layers. A Vita recording shows the same shapes near spawn
