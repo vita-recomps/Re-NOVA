@@ -398,9 +398,9 @@ Touches the shared fork and recompiler kit. **The owner OKed this
   (the shared setting: the English patch is a rePatch mod), `[display]
   memory_mapping`, `[controls] pstv_mode`, the patch build named in the
   log (by the archive's size). Fork branch `re-nova`, local.
-* ☑ Per-game memory mapping: re-nova's own `[display] memory_mapping`,
-  `external-host` by default (D6); the front end's `double-buffer` stays
-  every other game's. The fix that makes `double-buffer` right is Phase 4's.
+* ☑ Per-game memory mapping: Re:NOVA's own `[display] memory_mapping`.
+  Phase 2 used `external-host` by default (D6). Phase 4 restored
+  `double-buffer` as the default (D9).
 * ☑ `game.json`: title PCSG00351, eboot hashes (1.05 supported, 1.00
   other), the modules a 45 s dump loads (preliminary until Phase 3).
 * ☑ `install-game.py` from this dump, then the English patch zip, then the
@@ -520,13 +520,13 @@ baseline's speed and look.
 
 ## Phase 4 — Rendering correctness (M) ◐
 
-* ◐ Why `double-buffer` draws the player wrong: found and fixed in the
+* ☑ Why `double-buffer` draws the player wrong: found and fixed in the
   fork (`bae0df8c`, shared; both siblings played with it). The read-back
   surfaces are byte-identical to `external-host`'s, the hub's player and
   the creator's base character draw right (01-research, "The player under
-  double-buffer"). Left: switch Nova's default to the family's
-  `double-buffer` and drop D6's override once the area sweep below shows
-  no other difference.
+  double-buffer"). The representative area checks and the creator replays
+  support `double-buffer` as the default again (D9). Explicit INI choices
+  still take precedence.
 * ☑ Player character textures (and casts) corrupt: the bug most
   reported in #jp-nova. **Casts**: the creator's confirmed Cast was flat
   black (either mapping; upstream 4432 on OpenGL: green). Two translator
@@ -536,10 +536,25 @@ baseline's speed and look.
   not from the GXP's table (fork `e2630a8a`). The confirmed Cast now
   matches the creator's preview (01-research, "The Cast composite").
   Both shared, both siblings played with them.
-* ☐ Startup: the dialog that flashes, and the cut-off message and patch
-  version text on a green background.
-* ☐ Every graphics bug from #224 and from our own sweep (character
-  creator, hub, each area type, cutscenes, UI at scale 2–4).
+* ◐ Startup: the dialog that flashes, and the cut-off message and patch
+  version text on a green background. A warm-save and an empty-save scan
+  both showed the patch introduction on black. Re:NOVA and stock Vita3K
+  place the version text against the left edge of the title. A faster
+  capture caught a faint panel just before the Sega logo. Two captures
+  reproduce its opening-animation dimensions, which fit the fixed
+  save-data card, and the log records a slot `0xffffffff` lookup. The
+  same flash also appears on stock Vita3K OpenGL. A diagnostic build
+  confirmed `sceSaveDataDialogInit` used `FIXED` mode with display type
+  `LOAD` and slot `0xffffffff`. The fixed card was built with a finished
+  substatus. The runtime now skips that card and still returns the guest's
+  slot-query result. RTX 4090 warm- and empty-save startup captures show
+  no flash. Continue still shows the normal save list, confirmation and
+  completion dialogs and reaches Nova Interior. The patch-version text
+  placement remains open.
+* ◐ Graphics reports from #224 and our own sweep (character creator,
+  hub, each area type, cutscenes, UI at scale 2–4). `02-baseline.md`
+  records which reports and scenes were checked. The remaining
+  scene-by-scene comparisons are open.
 * ◐ **The sweep's tooling** (what the other port did, 01-research "Other
   ports", and what it lacked):
   * **Story-point saves**: the hub save (`build/saves/hub-lv3/`), then
@@ -554,6 +569,40 @@ baseline's speed and look.
     floor, and a **compare** against the previous run of the same route
     and against upstream (OpenGL here). Its `route.py` (save fixture,
     inputs, shots, windows, compare) is the model; ours is written fresh.
+    Both mappings reached Steel Wastelands 1 from `new-game-nova` on AMD
+    Vulkan at 1× and 2×. Both mappings were also compared at the hub at
+    those scales. The hub HUD checks at 3× and 4× passed with `external-host`.
+    `to-wastelands.sh` checks the spawn minimap before reporting success.
+    The Quest Gate route from `sweep-hub` reached Gran Water Rig 2 with both
+    mappings at 1× and 2×. Gran Water Rig and Ancient City showed different
+    haze across launches. Both quests use randomized weather patterns, and
+    a warm Ancient City 2× repeat showed rain and haze. Match weather as
+    well as the spawn and camera for those comparisons. Visually selected
+    pairs closely match in the foreground and distance at both scales.
+    File-read tracing identifies the clear, rain and sandstorm effects
+    when they load. Both mappings loaded the same clear effect in each
+    quest. Both 1× pairs have identical foreground crops at the matched
+    20-second checkpoint. The distant crop differs by 1.094 RGB levels
+    in Gran Water Rig and 0.0013 levels in Ancient City.
+    `double-buffer` has reached a representative spawn from all six area
+    types at both 1× and 2× on AMD. Izuna, Sail and Lutina advanced through
+    Ancient City's first fights and reached the Sea Dogios encounter.
+    The Nova Interior route also reached the rock corridor beyond spawn.
+    Stock Vita3K OpenGL reached Large Spire and Nova Interior at 1×, with
+    the same geometry and different lighting. Stock Vulkan closed at the
+    hub load on Radeon. Vita footage shows stronger bloom in the Large Spire
+    courtyard and brighter rock surfaces at the same Nova Interior spawn.
+    Both Vulkan mappings match in the Large Spire static crops. The
+    Nova Interior lighting difference is visible at 1× and 2×. The
+    fork's Qt OpenGL and Vulkan runs both reproduced the darker view at
+    2×, while stock 4432 OpenGL is brighter. Stock 4432 Vulkan also
+    showed brighter rock and stronger bloom on the RTX
+    4090 at the 2× spawn. Nova's quarter-resolution pass now uses the
+    Vita's base-2 exponentials, restoring bloom and bringing four rock
+    and floor crop means within 2.6 RGB levels of stock at the first
+    checkpoint. The corrected Large Spire and Flame Highlands replays
+    restore bloom at both scales. Broader scene coverage remains open.
+    See `02-baseline.md` for the sweep results.
   * **Known trouble spots to include** (faults the other port found in its
     own renderer; ours may not have them): the player's shadow edges
     (line primitives), Lutina and Fildia's close-up colours (sRGB), Fildia
@@ -567,26 +616,40 @@ baseline's speed and look.
     wrong too (the Casts were: green on OpenGL). The owner OKed it
     (2026-11-26); never committed. `tools/reference-frames.py` (fetch, one
     frame a second, contact sheets) is ready, with a playlist of the early
-    game (WasabiGalaxy's creator + intro and mission 1; AyaAnnyGaming's
-    Pt. 1–47, Prologue to Grand Act 2). **Blocked**: YouTube's video hosts
-    answer 403 to every yt-dlp client from this PC since kz-mercenary's
-    downloads in October (pages, thumbnails and the JS challenge work: the
-    video requests now want a proof-of-origin token). Ways on: a token
-    provider plugin, the owner's browser cookies, or frames the owner
-    downloads; the owner chooses.
-* ☐ AMD (Radeon 760M) and NVIDIA (RTX 4090), Vulkan.
-* ☐ **Pop-in on first sight** (01-research, "First sight of a pipeline"):
+    game (WasabiGalaxy's creator, intro and mission 1). AyaAnnyGaming's
+    60-part playthrough is available as public storyboards and through
+    the creator's Dailymotion mirror. Selected clips from the mirror
+    provided a direct reference for the Large Spire courtyard, Nova
+    Interior Area 1 and Fildia's bridge sequence. See `02-baseline.md`.
+* ☑ AMD (Radeon 760M) and NVIDIA (RTX 4090), Vulkan. The 4090 ran Japanese
+  1.05 with `double-buffer` in Gran Water Rig 2 at 1× through 4× and in
+  Steel Wastelands 1, Ancient City 1, Flame Highlands 2, Large Spire 1
+  and Nova Interior at 2×. The field HUD rendered at each scale, and
+  movement or combat was captured beyond spawn in all six areas. Field
+  samples settled at 30–31 FPS with zero NativeCPU escapes and zero
+  native-to-JIT calls. The Nova Interior party cleared three Emergency
+  Codes and crossed two encounter barriers with Izuna, Sail and Lutina.
+  A level-100 fixture then reached the exit and entered Area 2. All
+  three companions rendered in the Gigadion arena, and the player could
+  move and attack after the load.
+* ◐ **Pop-in on first sight** (01-research, "First sight of a pipeline"):
   objects whose pipeline is new are skipped until it compiles in the
   background, so a cutscene seen once can show a character missing. Nova
   is story-heavy. Decided (D8): a draw waits up to 250 ms for its
   pipeline, from a budget, then is skipped as before (fork `a8d5e811`,
-  this game's profile only). Done for the opening; watch cutscenes new to
-  a play-through for anything still missing.
-* ☐ Rock walls near Steel Wastelands 1's start drawn as loose blocks,
-  with "Unhandled load using texture buffer" in the log: that error is
-  gone since fork `026ee57a`, and the same spot looks the same as before
-  (layered dark slabs; likely the game's own look). Settle with the
-  reference frames.
+  this game's profile only). An empty-cache replay at story step `1010010`
+  recorded the first cuts with Lutina and the player visible on entry.
+  Empty-cache replays captured Fildia's bridge evacuation. Playing the
+  preceding movie from `6030050` gave a 0.77-second fade-in, close to the
+  Vita video's 0.70 seconds. Direct loads at `6030060` faded in faster.
+  An empty-cache replay at `7210020` captured the Grand Act 2 ruins
+  cutscene with both actors visible across the sampled cuts. The wide
+  shot matches the Vita storyboard. Other first-view checkpoints remain
+  open.
+* ☑ Rock walls near Steel Wastelands 1's start: the texture-buffer load
+  error is gone since fork `026ee57a`. Both mappings draw the same dark,
+  stepped layers. A Vita recording shows the same shapes near spawn
+  (`02-baseline.md`).
 
 **Exit:** a sweep of all areas and the character creator matches upstream
 Vita3K's correct output (or hardware footage) at scale 1 and 2.

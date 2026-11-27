@@ -514,6 +514,43 @@ copied out with `sceGxmTransferCopy` as `RAW128` (`0x657eaa60`,
   screenshots can come back black for a while (likely the RDP window
   minimized); the `frame:` capture keeps working.
 
+### Quest weather in the rendering sweep (2026-11-26)
+
+The quest registry selects a weather pattern. The Gran Water Rig 2 quest
+`55210` uses pattern `201`, and the Ancient City 1 quest `80100` uses
+`601`. The base game's `param_quest_weather.csv` and `weather_random.csv`
+have four choices for each pattern. `param_weather.csv` assigns rain and
+sandstorm effects to two choices in each group. A copied save, matching
+spawn and matching camera can therefore give different weather across
+launches. The warm Ancient City 2× repeat shows rain and blue-grey haze.
+The exact active weather IDs in the comparison captures are unverified.
+The 1.05 patch archive replaces `weather_property.csv` and
+`weather_sky.csv`, while `weather_random.csv` is in the base archive.
+Rewriting the two patterns' choices in a disposable base archive still
+produced a dry Ancient City spawn. The source of the initial weather
+remains open. The two mappings' closest dry captures at 1× and 2× match
+in foreground and distant terrain (`02-baseline.md`).
+
+Read tracing confirms both tables are loaded at boot. In an unmodified
+Ancient City 1 run, the game read `eff_map_wea_shine06.axs` and its
+animation at area entry, then read the rain pair exactly 320 seconds
+later. The region-6 weather rows map these effects to the clear and rain
+types. Comparable external-host runs did not load either effect in
+their sampled windows. Gran Water Rig loaded the equivalent clear
+effect `eff_map_wea_shine02.axs` in one `external-host` run and the rain
+pair in a `double-buffer` repeat. A test archive with all candidates
+set to rain and `300,20` shortened to `005,01` still loaded the sandstorm
+assets and did not load the rain assets during a 20-second Ancient City
+sample. The effect reads distinguish these presets when they occur.
+Selecting the initial preset deterministically remains open.
+
+Unmodified replays have since logged the clear effect under both
+mappings for each quest. Gran Water Rig loaded `shine02`, and Ancient
+City loaded `shine06`. At 1× the Gran Water Rig pair has identical near
+terrain and a 1.094-point mean RGB difference in the distant crop at
+the 20-second checkpoint. The file-read trace identifies the common
+effect. The render comparison still depends on camera and capture time.
+
 ## Other ports (2026-11-26)
 
 [aggc01/phantasy-star-nova-recomp](https://github.com/aggc01/phantasy-star-nova-recomp)

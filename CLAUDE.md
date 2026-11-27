@@ -65,9 +65,9 @@ notes, kept in a private repo.
   re-nova.exe start|run|title|close` (`-X utf8`: the game's window titles
   are Japanese and v3kdrive's print fails on cp1252 without it).
   `--dump-elfs <seconds>` writes the modules to `re-nova/elfdumps/`.
-- Debug switch: `RENOVA_MEMORY_MAPPING=external-host` (environment) picks
-  another memory mapping than the front end's `double-buffer`; with it the
-  player character isn't drawn black (02-baseline).
+- Debug switch: `RENOVA_MEMORY_MAPPING=external-host` (environment) overrides
+  `[display] memory_mapping` for one run. The default is `double-buffer`
+  after the Phase 4 texture and rendering checks (02-baseline).
 - In the game: Start skips the opening movie, Select the New Game story
   movie. Circle confirms, Cross cancels or closes. At the title the game
   shows a PSO2 bonus dialog (Cross closes it) and at New Game asks to

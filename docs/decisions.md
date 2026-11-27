@@ -65,7 +65,7 @@ and touches every game on the fork.
 shared code there is and deserves its own resolution and a check of all
 four games, not a corner of Phase 1.
 
-## D6 — Re:NOVA draws with `external-host` until Phase 4 (accepted, 2026-11-25)
+## D6 — Re:NOVA draws with `external-host` until Phase 4 (accepted, 2026-11-25; superseded by D9)
 
 With the front end's `double-buffer` memory mapping the player character
 is drawn black (the community's most reported bug, reproduced);
@@ -110,4 +110,16 @@ warm cache draws.
 **Rejected:** background compilation alone (the pop-in); waiting without
 a limit (a load's burst of new pipelines would freeze the picture).
 Changing the default for every game: ss-delta and utakata keep theirs.
+
+## D9 — Re:NOVA defaults to `double-buffer` (2026-11-27; supersedes D6)
+
+Immediate surface sync now copies GPU results into guest memory under
+`double-buffer`. The Cast composite also uses the correct texture loads
+and texture-buffer indices. The creator and representative field tests
+at 1× and 2× support using `double-buffer` as the default. The late-area
+bloom discrepancy was in shader translation and reproduced across the
+two mappings. See `02-baseline.md` for the reference comparisons.
+
+An explicit `[display] memory_mapping` choice in an existing INI takes
+precedence over the new default.
 
