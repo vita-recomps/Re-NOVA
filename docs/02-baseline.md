@@ -440,8 +440,8 @@ not name individual shots. [Vita3K compatibility issue #224](https://github.com/
 | --- | --- | --- |
 | Creator and player textures | The corrected Vulkan build rendered the race gallery, base preview and confirmed male Cast on Radeon at 1× and RTX 4090 at 2×. Sega's Vita creator screenshot shows the same armour and grey/orange palette. The player renders in the hub and in all six area types. | Other creator choices were outside this preset check. |
 | Hub and HUD | Both mappings render the hub at 1× and 2×. The 4090 compares the field HUD, update notices, Quest Gate, item list and equipment panels at 2×, 3× and 4×. | Continue completed at all three scales. DPI-aware captures show the complete save dialogs at 4×. |
-| Field terrain and effects | Current 1× and 2× captures of all six representative area types have stock Vulkan or Vita references. The Nova Interior corridor's rock glow cycles at both scales and in stock Vulkan. Air Dogios's blue-violet rings agree with Vita by visual comparison at 1× and 2×. The 1× Emergency Code beam also agrees. | Check the remaining combat trail types. |
-| Cutscenes | Cold-cache opening shots show Lutina and the player. Fildia's bridge evacuation from its movie lead-in has a fade duration close to the Vita recording. | Check the remaining first-view scenes and the other port's reported trouble spots. |
+| Field terrain and effects | Current 1× and 2× captures of all six representative area types have stock Vulkan or Vita references. The Nova Interior corridor's rock glow cycles at both scales and in stock Vulkan. Air Dogios's blue-violet rings agree with Vita by visual comparison at 1× and 2×. The 1× Emergency Code beam also agrees. Steel Wastelands combat shows continuous weapon arcs and discrete impact effects at both scales. | See the Steel Wastelands samples below. |
+| Cutscenes | Empty-cache replays cover the opening, Fildia's bridge evacuation, the Grand Act 2 ruins and Raven's opening and post-battle ending. The matched Vita shots show the same actors, occlusion and effects, allowing for the different player character. | See the first-view comparisons below. The bridge fade was checked from its movie lead-in. |
 
 The creator comparisons are `build/phase4/creator-vulkan-1x-2x.jpg` and
 `build/phase4/creator-cast-vita-1x-2x.jpg`.
@@ -525,8 +525,7 @@ The creator comparisons are `build/phase4/creator-vulkan-1x-2x.jpg` and
   loading into the scene. The player and Lutina are visible on the first
   frame of their first shot, and the player's first close-up has its
   textures. Later checkpoints show all three characters in the dialogue.
-  The capture covers the opening cuts. Later cuts and other story scenes
-  still need continuous first-view coverage. The local timeline is
+  The local opening timeline is
   `build/phase4/cold-opening-20261126-203553/first-view-timeline.jpg`.
 * A copied `sweep-hub` save at `6030060` reached Fildia's bridge
   evacuation scene at 1× from an empty shader cache. The 510-frame
@@ -722,8 +721,7 @@ Three empty-cache replays on the current build tested copied saves at
 with and without the table's `SF_Quest90040_Clear` flag. The lead-in
 fixture had that flag and Normal rank A for quest 90040. All three loads
 went to Storage in the hub. The record of the lead-in attempt is under
-`build/phase4/exit-cold-final-lead-in-*`. The finale still needs a route
-that enters from the quest and captures the reported first-view shot.
+`build/phase4/exit-cold-final-lead-in-*`.
 
 Two further fixtures exposed only Fulfilling the Mission and The
 Planet's Future on the Nova Interior Quest Gate tab. A rank on
@@ -761,7 +759,7 @@ gold highlights in the same places. The 1× controller reached the
 first playable fight and targeted Rave Hufte and Gran Device before
 its deadline. The 2× controller captured the opening scene and arena
 entry. Both runs shut down with zero NativeCPU escapes and
-native-to-JIT calls. The post-battle sequence remains unverified.
+native-to-JIT calls.
 See `build/phase4/exit-final-vh-quest-radeon-20261127-153425/` and
 `build/phase4/exit-final-raven-opening-matched.jpg` for six matched
 shots across the two scales.
@@ -773,8 +771,7 @@ loaded successfully and displayed the hub's update notice.
 Adding only the 90040 Very Hard rank to the first fixture also exposed
 Normal and Hard at the Gate. On Normal at 1×, the 4090 passed the
 first form, then reached the taller ring platforms and the level-29
-Raven target. Its controller timed out during that phase. The
-post-battle sequence still needs a completed combat replay.
+Raven target. Its controller timed out during that phase.
 See `build/phase4/exit-final-normal-4090/`.
 
 The 4090 replayed that route on the build with fork `20a21cfd`.
@@ -782,10 +779,50 @@ The party disabled the lower flank targets and reached the stationary
 level-29 Raven target above them. At the center disk, interacting
 changed the active ring from blue to orange. The replay ended at
 the arena deadline with zero NativeCPU escapes and native-to-JIT
-calls. The finishing hit and the ending scene remain unverified.
+calls.
 See `build/phase4/exit-final-normal-transfer-finish-4090/` and
 `build/phase4/vita-late-references/raven-forms/aya60-battle-detail.jpg`.
 [Final battle and ending on Vita](https://www.youtube.com/watch?v=8VVhpYRP-CY&t=89s)
+
+A separate Ranger fixture reached the fight and displayed the selected
+rifle. The rifle stayed idle during the fire attempts. The same
+controller moved the character left at 2,897 HP throughout that movement
+and captured both unarmed and spear attacks after changing slots.
+That run reached the upper-ring phase and shut down with zero NativeCPU
+escapes and native-to-JIT calls. The controls and weapon selections are
+in `build/phase4/exit-transfer-ranger-equipped-4090/`.
+
+The Vita playthrough shows the lifts at the center and right of the arena
+and the third lift to Raven's pedestal. A level-150 Hunter fixture with
+Tarnada took that route on the 4090 at 1×. The player landed a 279-damage
+hit on the last target, followed by the white fade into the ending. The
+final strike is in `build/phase4/exit-transfer-vita-route-4090/last-strike-result.png`.
+[Final lifts and strike on Vita](https://www.dailymotion.com/video/x2ii7b3?start=105)
+
+A second cold-cache 4090 run on fork `20a21cfd` used a copy of the same
+Hunter fixture at 1× with `double-buffer` and default generated mipmaps.
+The timed inputs missed the third lift. A live correction moved onto the
+visible blue lift cue and interacted, then the player defeated Raven with
+the recorder already running. The captures follow the awakening, the
+orb strike, the golden sequence and the later pedestal scene. The replay
+reached the ending movie and credits, then closed with zero NativeCPU
+escapes and native-to-JIT calls. The test restored and hash-checked its
+original save, executable, settings and cache. The extended recording
+has a gap late in the epilogue before the ending movie.
+
+Compared frames immediately after representative cuts with Vita footage.
+Juno and the party were present at the cuts to the first group shot, the
+reverse angle under the red orb and the later group shots around the
+pedestal and among the falling rocks. The awakening and pedestal fades
+show the model as soon as the scene becomes visible. The party blocking
+and Juno's glow agree in those shots. The footage uses a different player
+character and cuts from the orb strike to the loading screen before the
+later pedestal scene. The intermediate golden sequence was inspected on
+Re:NOVA. The local comparisons are `first-view-vita-comparison.jpg` and
+`continuation/late-first-view-vita-comparison.jpg` under
+`build/phase4/exit-transfer-ending-capture-4090/`.
+[Vita awakening and orb scene](https://www.dailymotion.com/video/x2ii7b3?start=143)
+· [Vita pedestal scene](https://www.dailymotion.com/video/x2ii7b3?start=232)
 
 The 4090 replay with a level-150 fixture and the default renderer
 settings passed Air Dogios. The objective asks the party to survive
@@ -949,6 +986,24 @@ NativeCPU escapes and native-to-JIT calls. See
 `build/phase4/exit-transfer-creator-1x-4090/` and
 `build/phase4/exit-transfer-creator-2x-4090/`.
 [Sega's Vita creator reference](https://psnova.sega.jp/chara/create/)
+
+#### Steel Wastelands combat effects
+
+The other port's report identifies Steel Wastelands fights, with
+particle strips joining separate effects into orange panels and
+yellow-white wedges. Re:NOVA replayed the first Steel Wastelands fight
+from a copied save on Radeon at 1× and 2× with fork `20a21cfd`.
+Each run recorded two sequences of 185 frames under `double-buffer`
+with default generated mipmaps. The attacks show smooth pale-green
+sword arcs and blue circular effects at both scales. At 2× the first
+fight also shows the gold impact sparks and damage numbers. The Vita
+recording of Steel Wastelands at 05:16–05:20 shows discrete gold and
+blue impact effects. The compared views have different camera angles,
+characters and weather. Both runs shut down with zero NativeCPU
+escapes and native-to-JIT calls. See `build/phase4/desert-vita-dense.jpg`
+and the contact sheets under `build/phase4/desert-combat-transfer-*`.
+[Vita fight](https://www.dailymotion.com/video/x2dsf39?start=316)
+· [Other port's report](https://github.com/aggc01/phantasy-star-nova-recomp/blob/psnova/docs/psnova/picture-faults.md#orange-striped-panels-yellow-white-wedges-and-beams-2026-11-20-fixed-in-game_hostexe-1103)
 
 #### Lutina's opening close-ups
 
