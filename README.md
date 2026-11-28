@@ -8,10 +8,19 @@ of time to native code and runs inside a fork of the Vita3K emulator, in a
 single-game executable, `re-nova.exe`.
 
 **Status:** Phase 4 rendering verification is complete and Phase 5 PC
-features are next. Update 1.05 runs on NativeCPU, including the first
+features are in progress. Update 1.05 runs on NativeCPU, including the first
 story quest from start to finish. The six-area rendering sweep and Cast
 creator passed at 1× and 2×. See [the roadmap](docs/03-plan.md) and
 [baseline results](docs/02-baseline.md).
+
+## Confirm button
+
+Open Re:NOVA Settings → Game → Confirm button, or set
+`[game] confirm_button = cross` in `re-nova.ini`. Circle is the default.
+Restart Re:NOVA to apply the change to both the game and Vita dialogs.
+Cross requires the rebuilt 1.05 eboot module.
+The Cross layout swaps Circle and Cross actions during gameplay too.
+In-game button prompts still show the original icons.
 
 ## Credits
 

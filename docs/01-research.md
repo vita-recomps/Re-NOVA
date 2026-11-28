@@ -316,6 +316,7 @@ vita-headers `e66ebe90`; outputs in `generated/inventory/`):
 | Display queue add | `0x81aa9392` |
 | Pad read (`sceCtrlReadBufferPositive2`); peek | `0x81592100`; `0x81b1ca18` |
 | **Pad conversion** to the game's internal, Xbox-style buttons, one place for menus and combat alike: each Vita button is tested (`ands r1, r4, #mask`) and its internal bit set: Cross `0x4000` → A `0x1000` (test at `0x81b1cb80`), Circle `0x2000` → B `0x2000`, the confirm button (test at `0x81b1cb94`), Square `0x8000` → X `0x4000`, Triangle `0x1000` → Y `0x8000` | `0x81b1cb00`–`0x81b1cbd0` (found by SynthSy's `button_swap.py`, checked here) |
+| The Cross layout exchanges the two physical bits in the pad mask before Nova converts it. The profile sets the same enter-button assignment for Vita common dialogs after verifying the native module. | Pad mask load at `0x81b1cade`. AOT feature `confirm_button`. |
 | Touch and gestures | `0x81a24fa8`–`0x81a2565e` |
 | Sound: NGS system update, its audio-out port | `0x819f7ec6`, `0x819f7e5c` |
 | Movies: `sceAvPlayerInit`, its audio port | `0x81367016`, `0x813675da` |

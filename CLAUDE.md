@@ -68,10 +68,12 @@ notes, kept in a private repo.
 - Debug switch: `RENOVA_MEMORY_MAPPING=external-host` (environment) overrides
   `[display] memory_mapping` for one run. The default is `double-buffer`
   after the Phase 4 texture and rendering checks (02-baseline).
-- In the game: Start skips the opening movie, Select the New Game story
-  movie. Circle confirms, Cross cancels or closes. At the title the game
-  shows a PSO2 bonus dialog (Cross closes it) and at New Game asks to
-  import a demo save (No is the default; Circle).
+- In the game: Start skips the opening movie and Select skips the New
+  Game story movie. Circle confirms and Cross cancels by default.
+  `[game] confirm_button = cross` reverses those roles in Nova and
+  Vita dialogs on the next launch. At the title the game shows a PSO2
+  bonus dialog, and at New Game it asks to import a demo save (No is
+  the default).
 - `extracted/dump/` holds the dump as zipped: its `app/` and `patch/` files
   are **encrypted** (only `rePatch/` is plain). Use Vita3K's installed
   copies, or `extracted/decrypted-1.05/` for the original 1.05 patch and
