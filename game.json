@@ -22,6 +22,8 @@
     "libsceavplayer": "fw_libsceavplayer"
   },
   "load_bases": {},
-  "recomp_overrides": {},
+  "recomp_overrides": {
+    "eboot": "overrides/eboot.json"
+  },
   "dump_seconds": 45
 }

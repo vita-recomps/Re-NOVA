@@ -1,0 +1,33 @@
+{
+  "_comment": "Camera timing in the PCSG00351 1.05 eboot. The camera uses elapsed vblanks for both acceleration and angular displacement, but clamps the elapsed time to [2, 6]. At 60 FPS, allow one vblank. Keep the original clamp at 30 FPS.",
+  "features": ["camera_vblank_step"],
+  "prelude": [
+    "namespace armrecomp {",
+    "inline float nova_camera_min_vblanks() {",
+    "    // Same frame clock and rate field as the Re:NOVA profile.",
+    "    const uint32_t clock = rd32(0x82474314u);",
+    "    return clock && rd32(clock + 0xccu) == 60 ? 1.0f : 2.0f;",
+    "}",
+    "}"
+  ],
+  "overrides": [
+    {
+      "address": "811152cc",
+      "insn": "vmov.f32 s2, #2.000000e+00",
+      "code": ["ctx->vfp.f[2] = nova_camera_min_vblanks();"],
+      "why": "Minimum elapsed vblanks for camera update 0x81115290"
+    },
+    {
+      "address": "816c55cc",
+      "insn": "vmov.f32 s2, #2.000000e+00",
+      "code": ["ctx->vfp.f[2] = nova_camera_min_vblanks();"],
+      "why": "Minimum elapsed vblanks for camera update 0x816c5580"
+    },
+    {
+      "address": "8188389a",
+      "insn": "vmov.f32 s2, #2.000000e+00",
+      "code": ["ctx->vfp.f[2] = nova_camera_min_vblanks();"],
+      "why": "Minimum elapsed vblanks for camera update 0x8188385e"
+    }
+  ]
+}
