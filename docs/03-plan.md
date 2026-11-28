@@ -746,9 +746,16 @@ ending check passed on the same build.
   The sword swing, jump, movement distance and sampled enemy leaps kept
   comparable timing. The camera override allows a one-vblank update at
   60 FPS. Matched 250 ms stick inputs produced the same yaw and pitch at
-  60 FPS and restored 30 FPS in Gran Water Rig 2. Early combo and
-  jump-cancel outcomes varied across repeats. Check more input windows
-  before treating the mode as stable.
+  60 FPS and restored 30 FPS in Gran Water Rig 2. The Sword and Partizan
+  both chained and jump-cancelled after confirmed hits at 30 and 60.
+  The grounded Sword opener now compensates for the earlier follow-up
+  update at 60 FPS. In the guest-tick 30 → 60 → 30 replay, successful
+  400 ms taps started the second swing 28 vblanks after the first at
+  both rates. The original Just Attack marker ran at +12 in every
+  block, and all three produced Just Attack when the follow-up was
+  timed about 443 ms from the first swing. Results at a fixed 450 ms
+  tap interval varied with the input poll phase. The earliest
+  hit-confirmed cancel remains unmeasured.
 * ☐ **Confirm button**: Circle (as in Japan) or Cross. The game
   hard-codes Circle and ignores the system setting. The conversion is
   known (01-research, "Pad conversion"): swapping the masks of the Cross
