@@ -7,8 +7,11 @@ same way as its siblings [ss-delta](https://github.com/vita-recomps/ss-delta)
 of time to native code and runs inside a fork of the Vita3K emulator, in a
 single-game executable, `re-nova.exe`.
 
-**Status:** Phase 0 (workspace and baseline). Nothing playable yet. See
-[docs/03-plan.md](docs/03-plan.md).
+**Status:** Phase 4 rendering verification is complete and Phase 5 PC
+features are next. Update 1.05 runs on NativeCPU, including the first
+story quest from start to finish. The six-area rendering sweep and Cast
+creator passed at 1× and 2×. See [the roadmap](docs/03-plan.md) and
+[baseline results](docs/02-baseline.md).
 
 ## Credits
 
