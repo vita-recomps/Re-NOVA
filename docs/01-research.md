@@ -308,7 +308,10 @@ vita-headers `e66ebe90`; outputs in `generated/inventory/`):
 |---|---|
 | GXM init: `displayQueueMaxPendingCount = 2`, display callback `0x81aa9413`, callback data 0x18 bytes | `0x81a24ab4` (the value upstream's `fc9fadfc` started honouring: the boot hang) |
 | Display callback: `sceDisplaySetFrameBuf`, **one** `sceDisplayWaitVblankStart` per frame | `0x81aa9412` |
-| Vblank thread: registers a vblank callback, loops on `sceDisplayWaitVblankStartCB` until a quit flag (`0x8249d110`); the frame cap is a vblank count the main loop waits on (**to pin down**, Phase 5's 60 FPS) | `0x81a2480c` |
+| Vblank thread: registers a vblank callback, loops on `sceDisplayWaitVblankStartCB` until a quit flag (`0x8249d110`) | `0x81a2480c` |
+| Frame limiter: when the caller supplies zero vblanks, waits `60 / rate` using the value at `*(0x82474314) + 0xcc`. Startup writes 30 and sets the physics step at `0x82474334` to `1/31`. The Phase 5 prototype tests 60 with a step of `0.016`. | Limiter `0x81a24692`, startup store `0x8178c5f4` |
+| Camera input updates clamp the elapsed vblanks to 2–6 before applying acceleration and integrating yaw and pitch. The Phase 5 eboot override lowers the minimum to one vblank while the limiter is set to 60. | Minimum constants at `0x811152cc`, `0x816c55cc`, and `0x8188389a` |
+| Field render pass: 480×272 logical target with 4× MSAA, a 960×544 colour surface and colour downscaling disabled. Vulkan doubles each dimension for the sample layout and applies the resolution multiplier. | Gran Water Rig 2, 1× and 2× scene traces (`02-baseline.md`) |
 | Display queue add | `0x81aa9392` |
 | Pad read (`sceCtrlReadBufferPositive2`); peek | `0x81592100`; `0x81b1ca18` |
 | **Pad conversion** to the game's internal, Xbox-style buttons, one place for menus and combat alike: each Vita button is tested (`ands r1, r4, #mask`) and its internal bit set: Cross `0x4000` → A `0x1000` (test at `0x81b1cb80`), Circle `0x2000` → B `0x2000`, the confirm button (test at `0x81b1cb94`), Square `0x8000` → X `0x4000`, Triangle `0x1000` → Y `0x8000` | `0x81b1cb00`–`0x81b1cbd0` (found by SynthSy's `button_swap.py`, checked here) |

@@ -1032,3 +1032,178 @@ player hair corruption described in 01-research. The player in the
 hardware footage uses a different preset. See
 `build/phase4/exit-lutina-three-way.jpg`.
 [Crash site on Vita](https://www.dailymotion.com/video/x2dsf39?start=48)
+
+## Phase 5 — Frame-rate prototype (2026-11-28)
+
+The Nova profile on fork `cf59ae49` exposes an experimental 60 FPS
+setting. Tests used Radeon 760M Vulkan, the active Windows console
+display, `double-buffer`, and default generated mipmaps. The two 1×
+runs used copies of `sweep-hub`. Each measured three windows from the
+same quest spawn, starting with the INI key absent, switching to 60 in
+Display settings, then switching back to 30.
+
+| Quest | Initial 30 mode | 60 mode | Restored 30 mode | Median / p95 at 60 |
+| --- | ---: | ---: | ---: | ---: |
+| Gran Water Rig 2 | 30.4 FPS | 59.6 FPS | 30.5 FPS | 16.69 / 18.25 ms |
+| Flame Highlands 2 | 30.4 FPS | 59.8 FPS | 30.4 FPS | 16.67 / 17.42 ms |
+
+The log confirms a physics step of `0.016` at 60 and `1/31` after
+returning to 30. Both quests accepted movement after the switch and
+exited with zero escapes and native-to-JIT calls. Flame Highlands held
+30–31 FPS in the initial 30 mode, compared with 20–22 FPS in the Phase 4
+controls. A separate build started during the final restored-30 window
+for Flame Highlands, after the initial 30 and 60 windows had finished.
+
+With 60 selected in the INI from startup, Gran Water Rig 2 at 2× averaged
+59.6 FPS (16.68 ms median, 18.81 ms p95) and exited with zero escapes and
+native-to-JIT calls. Frame captures from the two scales were 960×544 and
+1920×1088. The field's GXM scene uses a 480×272 logical target with 4×
+MSAA and a 960×544 colour surface with downscaling disabled. Vulkan
+accounts for that sample layout and applies the selected resolution scale
+to both the colour and depth surfaces.
+
+The 60 FPS replay of `phase4-fildia-lead-in` reached the exterior movie
+and exited with zero escapes and native-to-JIT calls. Four matched cuts
+span about 39 seconds in both this replay and the Phase 4 30 FPS control.
+In the same centre crop, the final fade to black measured about 0.46 s
+at 60 and 0.41 s at 30. The exterior movie faded in over about 1.49 s in
+both recordings. The black interval between the fades measured 1.88 s
+at 60 and 2.80 s in the earlier control. The cause of that difference is
+unverified. The 60 FPS capture sampled the rendered image at 8 Hz.
+
+### Gameplay animation timing
+
+At the Gran Water Rig 2 spawn, a copied `sweep-hub` save replayed the
+same 100 ms Square and Cross inputs at 30, 60 and restored 30 FPS. The
+60 FPS renderer window averaged 60.0 FPS during the action captures.
+The capture sampled the rendered image at about 30 Hz. The sword
+measurement follows two blade positions during the drawn-weapon swing.
+The jump measurement starts at input and ends at the return toward the
+ready stance after landing.
+
+| Measurement | Initial 30 | 60 | Restored 30 |
+| --- | ---: | ---: | ---: |
+| Sword swing landmarks, 2 trials per mode | 0.46–0.47 s | 0.46–0.50 s | 0.46–0.47 s |
+| Jump to recovery, 3 / 3 / 2 trials | 0.76–0.86 s | 0.77–0.78 s | 0.79–0.80 s |
+
+The first sword input in each mode starts with the weapon sheathed, so
+the table uses the next two. The last restored-30 jump had a capture
+stall and was excluded. The timings support parity for these sampled
+actions. NativeCPU logged zero escapes and
+native-to-JIT calls. Captures are under `build/phase5/gameplay-speed/`.
+
+### Movement, camera, and input windows
+
+Separate 30 and 60 FPS launches reached the same Gran Water Rig 2 spawn
+on copies of `sweep-hub`. A 1.50 s forward input moved the minimap outline
+by 10.90 and 10.77 pixels after settling. A 250 ms right-stick input at
+30% deflection moved a matched rock feature by 40 and 94 screen pixels
+respectively. A second feature moved 30 and 70 pixels. The camera turn
+was about 2.3× larger at 60 FPS in this test. The input timestamps were
+recorded by the capture driver. With two repeats per block in one
+30 → 60 → 30 session, matched features shifted 32–48 pixels in the
+30 FPS blocks and 74–92 pixels at 60. These runs preceded the camera
+timing fix below.
+
+With the sword drawn and no enemy in reach, a second Square tap after
+0.375 s chained at 60 FPS. At 30 FPS the first swing finished alone.
+At 0.25 s neither run chained. Both chained at 0.50, 0.625, 0.75, 0.875
+and 1.00 s. A Cross tap after 0.25 s cancelled into a jump at 30 FPS.
+At 60 FPS the swing continued. Both runs jumped at 0.375 s and each
+later tested delay. These are sampled delays, with about 42 ms between
+captures. In the 30 → 60 → 30 repeat, the 0.375 s Square input chained
+in 0/3, 1/3 and 0/2 readable attempts. The 0.25 s jump cancel worked in
+2/3, 3/3 and 2/2 readable attempts. A nearby rock obscured the last
+restored-30 attempt for each action. The repeat gives different outcomes
+at the same rates, so the observations do not establish a fixed shift
+in either window. The tests cover an empty swing with this sword and
+leave hit-confirmed cancels and other weapons open. The runs exited without
+NativeCPU escapes or native-to-JIT calls. See `build/phase5/clean-30/`
+`build/phase5/clean-60/`, and `build/phase5/timing-boundaries/`.
+
+### Camera timing after the fix
+
+The 1.05 camera updates use elapsed vblanks for both angular acceleration
+and displacement. They used to clamp the elapsed time to at least two
+vblanks even when the frame limiter waited for one. The eboot override
+lowers the camera minimum to one vblank at 60 FPS and uses the stock
+minimum of two at 30. Selecting 60 FPS requires a verified eboot module
+with this override. An older module stayed at 30 FPS and logged the
+reason when launched with a 60 FPS request.
+
+At the Gran Water Rig 2 spawn on a copy of `sweep-hub`, the driver
+replayed right-stick pulses in a single 30 → 60 → 30 session. The
+measured rates were 30.00, 59.94, and 30.00 FPS. The guest frame clock
+read two, one, and two vblanks respectively. The turn angles below were
+read from the field camera object after each pulse settled. Each row is
+two 250 ms pulses at 30% deflection per rate.
+
+| Right-stick input | Initial 30 | 60 | Restored 30 |
+| --- | ---: | ---: | ---: |
+| Horizontal + | 2.11–2.46° | 2.46° | 2.46° |
+| Horizontal − | 2.95–3.44° | 3.44° | 3.44° |
+| Vertical + | 1.16–1.35° | 1.35° | 1.35° |
+| Vertical − | 1.62–1.89° | 1.89° | 1.89° |
+
+The 60 FPS angles matched the restored 30 FPS angles in all eight
+250 ms trials to 0.01°. The 400 ms pulses at 50% deflection differed by
+at most 1.20° across rates. All pulses were within 0.6 ms of the requested
+duration. The run exited with zero NativeCPU escapes and native-to-JIT
+calls. Captures and guest reads are under `build/phase5/camera-fixed/`.
+
+Before publishing Vita3K `f062d6f1`, both sibling executables were rebuilt
+and run one at a time with copied saves. ss-delta reached the title,
+Stage Select and a quest. Shinobido 2 loaded the hub and entered the
+first mission. Field samples averaged 55.3 and 30.4 FPS respectively.
+Both ran on NativeCPU with zero critical errors. ss-delta used the same
+`libult` escape sites as the preceding fork build, and its generated
+default INI was byte-identical. Logs are under
+`build/sibling-check/fps-checkpoint/`.
+
+### Enemy attack timing
+
+Separate 30 and 60 FPS launches loaded copies of `sweep-hub` and entered
+Steel Wastelands 1 through the Quest Gate. In the first G-Krahda encounter,
+two comparable leaps went from visible takeoff to damage in about
+0.31–0.38 s at 30 FPS and 0.31 s at 60 FPS. The capture sampled at 16 Hz.
+The party-free approach and two idle recording windows produced 11 HP
+decreases at 30 and 10 at 60 over about 38 seconds of recorded gameplay.
+The timing of individual hits varied as the enemies moved. Both runs
+exited with zero NativeCPU escapes and native-to-JIT calls. Captures are
+under `build/phase5/battle-30/` and `build/phase5/battle-60/`.
+
+### Comparison with the other port's timing reports
+
+The field input probes read the guest's vblank counter at `0x8249d100`
+over about 57 seconds per mode. It advanced at 59.98 Hz in the initial
+30 FPS block, 59.97 Hz in the 60 FPS block, and 59.31 Hz in the restored
+30 FPS block. The 60 FPS block included a 1.09-second rendering hitch
+during capture, while the guest clock kept its expected average rate.
+The sustained Windows polling penalty described by the other port would
+prevent the steady 16.7 ms frame times measured in the earlier 60 FPS
+field samples. The guest callback still increments once per invocation,
+so this check covers the tested runs. The Phase 5 bridge replay above
+also checks the reported fast captain-scene fade.
+[Other port's timing notes](https://github.com/aggc01/phantasy-star-nova-recomp/blob/psnova/docs/psnova/frame-rate.md)
+
+The other port's long-session report places its slowdown after about
+2 h 25 min in the save list and a load of a Force Lv6 save into the
+Steel Giants mission.
+It also records a separate slowdown in open planet fields. Its fresh
+ten-minute field probe ran above 20 FPS. The original run used 4× on an
+RTX 5060 Ti and the cause remains unresolved in the report.
+[Long-session investigation](https://github.com/aggc01/phantasy-star-nova-recomp/blob/psnova/docs/psnova/fps-investigation-2026-11-22.md)
+
+#### Aged save-list replay
+
+Re:NOVA ran the 60 FPS prototype in one process for 2 h 25 min in the
+save list, then loaded a copy of `sweep-hub` and entered Steel Wastelands 1
+at 1× on Radeon 760M. The save dialog averaged 29.58 FPS. After loading,
+the field spawn averaged 59.75 FPS over two minutes, and the first
+G-Krahda encounter averaged 59.90 FPS over five minutes. The respective
+95th-percentile frame times were 18.68 and 18.76 ms. The slowest 10-second
+field window averaged 57.47 FPS and every sampled field frame was under
+100 ms. The field capture showed incoming damage from the encounter.
+The game shut down with zero NativeCPU escapes and native-to-JIT calls.
+This replay used a different save, render scale and GPU from the original
+report. Its logs are under `build/phase5/aged-field-60/`.

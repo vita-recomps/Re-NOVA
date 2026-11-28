@@ -467,9 +467,9 @@ usual frame rates.
   queue (2 pending), the display callback, the vblank thread, pad read and
   **the pad conversion** (Cross/Circle tests), touch and gestures, NGS
   sound and its port, movies (AvPlayer + libscemp4), saves (SceAppUtil),
-  the add-on probes, the save format. libsmart/libface: never loaded, no
-  camera import. Left: the exact frame cap (the vblank count the main
-  loop waits on), the 3D render target size, ad hoc calls.
+  the add-on probes, the save format, the frame limiter and the field
+  render target. libsmart/libface: never loaded, no camera import. Left:
+  ad hoc calls.
 * ☐ `tools/xref.py` from utakata, with Shift-JIS/UTF-8 string decoding.
 * ☐ **Debug menu?** At run time, find whether and when the "DebugLobby"
   scene is created (its constructor `0x8132e5e6`, one caller), what the
@@ -720,11 +720,13 @@ sweep at 1× and 2×. `02-baseline.md` records the reference comparisons
 and the 1× Flame Highlands timing control. The cold-cache post-battle
 ending check passed on the same build.
 
-## Phase 5 — PC features (M) ☐
+## Phase 5 — PC features (M) ◐
 
-* ☐ Resolution scale; full-resolution 3D if the game draws below native
-  (ss-delta D13's approach).
-* ☐ 60 fps option if the frame pacing allows it (ss-delta D16's approach,
+* ☑ Resolution scale. `[display] scale` applies to the field render pass.
+  The 480×272 logical target uses 4× MSAA with a 960×544 colour surface.
+  Vulkan applies the sample layout and resolution multiplier. Gran Water
+  Rig 2 produced 960×544 and 1920×1088 rendered frames at 1× and 2×.
+* ◐ 60 fps option if the frame pacing allows it (ss-delta D16's approach,
   overrides per D30 for code that assumes 30). The game is built for it
   (01-research, "Other ports"; the other port runs it): the limiter waits
   `60 / fps` vblanks with `fps` at `*(0x82474314) + 0xcc`, written 30 once
@@ -736,6 +738,17 @@ ending check passed on the same build.
   `sceKernelDelayThreadCB`, so host sleep precision matters; fades and
   cutscene timing at 60 (the captain's death scene); the 30 fps mode
   stays exactly as now.
+  The prototype exposes `[display] frame_rate` in the INI and the Display
+  settings menu. The default is 30. Selecting 60 applies the paired clock
+  and physics settings after 1.05 initializes them and the runtime verifies
+  an eboot module with the camera timing override. Returning to 30
+  restores both values. See `02-baseline.md` for the timing runs.
+  The sword swing, jump, movement distance and sampled enemy leaps kept
+  comparable timing. The camera override allows a one-vblank update at
+  60 FPS. Matched 250 ms stick inputs produced the same yaw and pitch at
+  60 FPS and restored 30 FPS in Gran Water Rig 2. Early combo and
+  jump-cancel outcomes varied across repeats. Check more input windows
+  before treating the mode as stable.
 * ☐ **Confirm button**: Circle (as in Japan) or Cross. The game
   hard-codes Circle and ignores the system setting. The conversion is
   known (01-research, "Pad conversion"): swapping the masks of the Cross
@@ -798,6 +811,9 @@ loads, and the game plays at the chosen scale and frame rate.
   **2-hour session into the planet fields at 60 fps**: the other port
   falls to 8–16 fps there after a long session (cause unknown); watch the
   log's hitches and the frame rate over time.
+  The Phase 5 aged save-list replay reached Steel Wastelands 1 after
+  2 h 25 min and averaged 59.90 FPS in the first encounter. See
+  `02-baseline.md`. The active playthrough is still pending.
 * ☐ Each finding sorted by the triage rule: port bug, Vita3K bug, or patch
   bug (patch bugs go to the owner to report to Arks-Layer).
 
