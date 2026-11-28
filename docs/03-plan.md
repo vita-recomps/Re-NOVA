@@ -756,18 +756,15 @@ ending check passed on the same build.
   timed about 443 ms from the first swing. Results at a fixed 450 ms
   tap interval varied with the input poll phase. The earliest
   hit-confirmed cancel remains unmeasured.
-* ☐ **Confirm button**: Circle (as in Japan) or Cross. The game
-  hard-codes Circle and ignores the system setting. The conversion is
-  known (01-research, "Pad conversion"): swapping the masks of the Cross
-  and Circle tests at `0x81b1cb80`/`0x81b1cb94` makes Cross confirm.
-  SynthSy's `button_swap.py` patched those bytes inside the SELF file and
-  "kept crashing the game" (2026-11-25; probably file offsets that don't
-  hold, the segments being compressed); we do it as a recompiler override
-  (ss-delta D30), the game's files untouched, a runtime setting choosing
-  the layout. System dialogs follow the system parameter, which the same
-  setting sets. Button icons stay Japanese unless we also swap their
-  textures (later). SynthSy is happy for a working version to be shared
-  back.
+* ☑ **Confirm button**. Settings → Game → Confirm button writes
+  `[game] confirm_button` in the INI. Circle is the default and the
+  setting applies after restart. The Cross layout swaps the physical
+  Circle and Cross bits at Nova's pad conversion load, so their gameplay
+  actions swap too. Vita dialogs follow the same choice. An older eboot
+  uses Circle for both. In-game prompts keep the original icons.
+  SynthSy found the pad conversion in the original game. The 1.05
+  recompiler override and verification are recorded in the research
+  and baseline notes.
 * ☐ Controls: controller and keyboard. Run as a PS TV (the game supports
   it: L2/R2, L3/R3, R3 free aim), so the extra buttons work natively;
   front/rear touch mapping only for what the PS TV mode still needs.

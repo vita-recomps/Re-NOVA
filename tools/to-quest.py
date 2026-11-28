@@ -17,11 +17,12 @@ usage: python -X utf8 -I tools/to-quest.py <folder with re-nova.exe> [--shots DI
        python -I tools/to-quest.py --which <screenshot>              (name the screens it matches)
 
 The references are screenshots of the game, so they live in the ignored build/screens/ folder.
-Buttons: Circle confirms and advances the game's own dialogue and choices; Cross closes help panels
-and confirms the system dialogs (Vita3K's enter button is Cross); Select skips the story movie.
+The route uses the confirm layout logged by Re:NOVA. With an older build or upstream Vita3K, it
+uses Circle for the game's menus and Cross for Vita system dialogs. Select skips the story movie.
 """
 import importlib.util
 import os
+import re
 import subprocess
 import sys
 import time
@@ -130,6 +131,21 @@ class Run:
         self.n = 0
         os.makedirs(shots, exist_ok=True)
 
+    def buttons(self):
+        """Return the physical game confirm, game cancel and Vita dialog confirm buttons."""
+        if self.exe.lower() == 're-nova.exe':
+            path = os.path.join(self.folder, 're-nova', 'vita3k.log')
+            try:
+                with open(path, encoding='utf-8', errors='replace') as log:
+                    layouts = re.findall(r'confirm_button: (Circle|Cross)\s*$', log.read(), re.MULTILINE)
+            except FileNotFoundError:
+                layouts = []
+            if layouts:
+                confirm = layouts[-1].lower()
+                cancel = 'circle' if confirm == 'cross' else 'cross'
+                return confirm, cancel, confirm
+        return 'circle', 'cross', 'cross'
+
     def press(self, steps):
         result = subprocess.run([sys.executable, '-X', 'utf8', '-I', DRIVE,
                                  self.folder, '--exe', self.exe, 'run', steps, os.devnull],
@@ -171,10 +187,9 @@ class Run:
                  f'{self.shots}/{self.n:03d}-timeout.png)')
 
     def advance(self, until, timeout):
-        """help panel -> Cross, loading -> wait; anything else (dialogue, cutscenes, the game's
-        own choices, whose default is taken) -> Circle, and Select now and then for story movies.
-        The dialogue box is translucent, so it isn't recognised: it simply gets Circle. Stops when
-        the screen is `until`."""
+        """Dismiss help panels with cancel, wait for loading, and press confirm to advance dialogue
+        and choices. Select skips story movies. Stop when the screen is `until`."""
+        confirm, cancel, _ = self.buttons()
         start, idle = time.monotonic(), 0
         while True:
             img, seen = self.look()
@@ -187,11 +202,11 @@ class Run:
             if elapsed >= timeout:
                 break
             if 'radio' in seen:
-                self.press('circle,wait 400')
+                self.press(f'{confirm},wait 400')
                 idle = 0
             elif 'panel' in seen or 'notice' in seen:
                 self.keep(img, 'panel')
-                self.press('cross,wait 800')
+                self.press(f'{cancel},wait 800')
                 idle = 0
             elif 'loading' in seen:
                 time.sleep(1)
@@ -199,7 +214,7 @@ class Run:
                 idle += 1
                 if idle % 10 == 0:
                     self.keep(img, 'other')
-                self.press('select' if idle % 12 == 0 else 'circle')
+                self.press('select' if idle % 12 == 0 else confirm)
         self.keep(img, 'timeout')
         sys.exit(f'to-quest: no {until} after {timeout} s (the screen matches {seen or "nothing known"})')
 
@@ -255,6 +270,7 @@ class Run:
         time.sleep(0.6)
 
     def quest_gate(self, until, timeout):
+        confirm, cancel, _ = self.buttons()
         tabs, quest_list = QUEST_ROUTES[until]
         self.advance('field', timeout)
         self.face_quest_gate()
@@ -263,20 +279,20 @@ class Run:
         state = self.wait_for('rig_help', 35, also=('rig_map', 'rig_base'),
                               nudge='hold:ls_right:260,hold:ls_up:500', every=6, nudge_on='field')
         if state == 'rig_help':
-            self.press('cross')
+            self.press(cancel)
             state = self.wait_for('rig_map', 20, also=('rig_base',))
         if state != 'rig_base':
-            self.press('circle')
+            self.press(confirm)
             self.wait_for('rig_base', 15)
         self.press(',wait 650,'.join(['r'] * tabs))
         self.wait_for(quest_list, 20)
-        self.press('circle')
+        self.press(confirm)
         self.wait_for('rig_difficulty', 20)
-        self.press('circle')
+        self.press(confirm)
         self.wait_for('rig_party', 20)
-        self.press('down,circle')
+        self.press(f'down,{confirm}')
         self.wait_for('rig_confirm', 20)
-        self.press('circle')
+        self.press(confirm)
         self.advance(until, timeout)
 
 
@@ -328,15 +344,16 @@ def main():
         seen = run.wait_for('title', 150, nudge='start', every=6, also=('load_list',))
     if until == 'title':
         return
+    confirm, _, dialog_confirm = run.buttons()
     if seen != 'load_list':
         # the menu's cursor rests on Continue when a save exists
         time.sleep(1)
-        run.wait_for('load_list', 60, nudge='circle', every=6, nudge_on='title')
-    run.press('cross')                          # slot 1
+        run.wait_for('load_list', 60, nudge=confirm, every=6, nudge_on='title')
+    run.press(dialog_confirm)                  # slot 1
     run.wait_for('load_confirm', 15)
-    run.press('right,wait 500,cross')          # Yes
+    run.press(f'right,wait 500,{dialog_confirm}')  # Yes
     run.wait_for('load_done', 30)
-    run.press('cross')
+    run.press(dialog_confirm)
     if until in QUEST_ROUTES:
         run.quest_gate(until, timeout)
     else:

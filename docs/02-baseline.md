@@ -1328,3 +1328,27 @@ field window averaged 57.47 FPS and every sampled field frame was under
 The game shut down with zero NativeCPU escapes and native-to-JIT calls.
 This replay used a different save, render scale and GPU from the original
 report. Its logs are under `build/phase5/aged-field-60/`.
+
+### Circle and Cross confirm
+
+On Windows with update 1.05 and a copy of `sweep-hub`, Circle and Cross
+each opened Nova's title options and the opposite button backed out.
+Each layout opened the Vita Load dialog, cancelled it, reopened it,
+selected the save slot, confirmed the load, and reached the hub.
+Both sessions exited with zero NativeCPU escapes and native-to-JIT calls.
+
+The first launch used the Circle default. Settings → Game → Confirm
+button saved `confirm_button = cross` and displayed the restart
+notice. The second launch read the persisted choice and used Cross
+in both menus. A separate startup with the preceding eboot module and
+Cross still selected logged the fallback to Circle.
+
+The reruns and screenshots are under `build/phase5/confirm-circle-final/`,
+`build/phase5/confirm-cross-final/`, and
+`build/phase5/confirm-old-module-final/`.
+
+The rebuilt sibling frontends passed their NativeCPU smoke checks.
+ss-delta reached Stage Select and entered a quest. Shinobido 2 reached
+the hub and entered its first mission. ss-delta kept its existing
+`libult` escape sites and its default INI was byte-identical. The logs
+and captures are under `build/sibling-check/confirm-startup/`.

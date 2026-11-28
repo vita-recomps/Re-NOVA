@@ -1,8 +1,12 @@
 {
-  "_comment": "60 FPS timing in the PCSG00351 1.05 eboot. Allow single-vblank camera steps and align the grounded Sword opener's follow-up attack with the 30 FPS cadence.",
-  "features": ["camera_vblank_step", "sword_combo_release"],
+  "_comment": "PCSG00351 1.05 eboot overrides for 60 FPS timing and the Circle/Cross layout.",
+  "features": ["camera_vblank_step", "sword_combo_release", "confirm_button"],
   "prelude": [
     "namespace armrecomp {",
+    "inline bool nova_cross_confirms(const GuestContext *ctx) {",
+    "    // AOT_HOST_CONFIRM_CROSS, supplied by the front end before guest threads start.",
+    "    return (ctx->reserved & 1u) != 0;",
+    "}",
     "inline bool nova_60_fps() {",
     "    // Same frame clock and rate field as the Re:NOVA profile.",
     "    const uint32_t clock = rd32(0x82474314u);",
@@ -43,6 +47,20 @@
       "insn": "vmov.f32 s2, #2.000000e+00",
       "code": ["ctx->vfp.f[2] = nova_camera_min_vblanks();"],
       "why": "Minimum elapsed vblanks for camera update 0x8188385e"
+    },
+    {
+      "address": "81b1cade",
+      "insn": "ldr r4, [sp, #8]",
+      "code": [
+        "{",
+        "    const uint32_t buttons = rd32(ctx->r[13] + 8u);",
+        "    constexpr uint32_t circle = 0x2000u, cross = 0x4000u;",
+        "    ctx->r[4] = nova_cross_confirms(ctx)",
+        "        ? (buttons & ~(circle | cross)) | ((buttons & circle) << 1) | ((buttons & cross) >> 1)",
+        "        : buttons;",
+        "}"
+      ],
+      "why": "Swap the Circle and Cross bits as Nova loads the input mask for its internal button conversion"
     },
     {
       "address": "81c5d97e",
