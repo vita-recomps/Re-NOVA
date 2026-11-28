@@ -1160,6 +1160,127 @@ Both ran on NativeCPU with zero critical errors. ss-delta used the same
 default INI was byte-identical. Logs are under
 `build/sibling-check/fps-checkpoint/`.
 
+### Sword and Partizan combo and jump-cancel timing
+
+Re:NOVA `200a2df` replayed the Sword and Partizan from fresh copies of
+`sweep-hub` in Gran Water Rig 2, on Hard with the player alone. Whiff
+trials stayed near the spawn. Hit trials used the level-38 enemies in
+the first encounter. Each attempt used an 80 ms normal attack tap
+followed by an 80 ms attack or jump tap at the scheduled delay. The
+driver recorded input times and sampled the rendered frames at 24 Hz.
+Across the primary trial groups, measured rates were 29.96–30.00 and
+59.32–59.99 FPS. The largest measured difference between the scheduled
+and submitted follow-up delays was 2.51 ms.
+
+For a confirmed hit, the opening attack showed a damage number or impact
+flash before the follow-up input. A combo had a distinct second swing
+and the timed chains also showed the blue confirmation flash. A jump
+cancel had visible airtime during the opening attack's recovery. Trials
+where the first attack missed, the player staggered, or the follow-up
+was obscured were excluded from the confirmed-hit comparison.
+
+| Weapon and opening attack | Matched observations at 30 and 60 FPS |
+| --- | --- |
+| Sword whiff | No second attack at 200 or 250 ms. Timed chain at 550 ms. Jump cancel failed at 200 ms and worked at 250 and 375 ms. The 375 ms combo is covered by the repeat below. |
+| Sword hit | Timed chains at 560, 660, and 760 ms. A 760 ms jump input cancelled recovery after contact. |
+| Partizan whiff | Timed chains at 375 and 550 ms. Jump cancel already worked at the earliest tested delay of 200 ms. |
+| Partizan hit | Timed chains at 560 and 660 ms. A 560 ms jump input cancelled recovery after contact. |
+
+In a same-spawn 60 → 30 → 60 replay of the Sword whiff, a 350 ms
+follow-up produced no second swing in three tries at each tested rate.
+At 375 ms, the three blocks produced 1/6, 0/6 and 3/6 second swings.
+At 400 ms, the first two blocks produced 3/3 at 60 FPS and 0/3 at 30 FPS.
+The early continuations used the ordinary follow-up swing.
+
+An independent 30 → 60 → 30 session measured 30.00, 59.94 and 30.00 FPS
+and reproduced the earlier Sword input window. The 400 ms follow-up
+chained in 1/3, 3/3 and 1/3 attempts respectively. Across the two
+switching sessions, that delay chained in **6/6 at 60 FPS and 2/9 at
+30 FPS**. At 425 ms all three blocks of the independent session chained
+in 3/3 tries. At 450 ms the timed blue flash was visible in 3/3 attempts
+at 60 FPS. The five 30 FPS attempts used the ordinary follow-up swing.
+At 550 ms both rates produced the timed chain in the primary trials.
+
+The observed hit timings cover successful continuations after contact.
+The earliest hit-confirmed cancel and the end of each window remain
+unmeasured. All three sessions exited with zero NativeCPU escapes and
+zero native-to-JIT calls. Captures and input timestamps are under
+`build/phase5/combat-windows-30/`, `build/phase5/combat-windows-60/`, and
+`build/phase5/combat-edge-repeat/`.
+
+#### First Sword timing prototype
+
+The first eboot override moved the grounded Sword opener's attack release
+and Just Attack marker one guest vblank later at 60 FPS. The original 30 FPS
+timing is the reference. The reruns used the same solo quest and 80 ms
+attack taps as above, switching rates live from the Display menu.
+
+In the longer rerun, 400 ms follow-ups chained in 4/8 attempts in the
+initial 30 FPS block and 3/6 in the clean part of the 60 FPS block.
+Repeated Sword swings moved the character into range of the first enemy
+encounter, so those later trials were excluded and the replay was
+repeated with fewer swings from a fresh copy of the save.
+
+The shorter replay stayed clear of enemies. The three blocks measured
+30.00, 59.82 and 29.93 FPS. The largest input delay error was 2.12 ms.
+
+| Follow-up delay | Initial 30 FPS | 60 FPS | Restored 30 FPS |
+| --- | ---: | ---: | ---: |
+| 375 ms | 0/1 | 0/1 | 0/1 |
+| 387.5 ms | 1/1 | 0/1 | 0/1 |
+| 400 ms | 1/4 | 3/4 | 1/4 |
+| 412.5 ms | 1/1 | 1/1 | 0/1 |
+| 425 ms | 1/1 | 1/1 | 1/1 |
+| 450 ms | 1/1 | 1/1 | 1/1 |
+| 550 ms | 1/1 | 1/1 | 1/1 |
+
+Across the clean trials in both reruns, 400 ms follow-ups chained in
+6/16 attempts at 30 FPS and 6/10 at 60 FPS. That delay falls in the
+transition region at both rates. These samples leave the exact acceptance
+rate at the boundary unresolved. At 450 ms the shorter replay showed the
+Just Attack flash in both 30 FPS blocks and an ordinary chain at 60 FPS.
+At 550 ms all three blocks showed the flash. Both reruns closed with zero
+NativeCPU escapes and native-to-JIT calls. Captures and input timestamps
+are under `build/phase5/sword-edge-fixed/` and
+`build/phase5/sword-edge-verify/`.
+
+#### Guest-tick Sword replay
+
+A diagnostic replay logged the first Sword action, guest Square reads,
+and the Just Attack marker callback. In the first prototype, every
+successful 400 ms follow-up started the second swing 28 guest vblanks
+after the first at both rates. The marker callback ran 12 vblanks after
+the first swing in typical 30 FPS trials and 13 at 60 FPS. Removing the
+marker adjustment keeps the one-frame attack-lock correction and lets
+the game schedule its original marker.
+
+The revised `sword_combo_release` build ran a 30 → 60 → 30 replay on a
+fresh copy of the same solo quest. The three blocks averaged 30.00,
+59.80 and 29.54 FPS. The fixed-delay trials used 80 ms taps at several
+phases of the guest controller poll. The largest error in the submitted
+tap intervals was 0.61 ms.
+
+| Follow-up | Initial 30 FPS | 60 FPS | Restored 30 FPS |
+| --- | ---: | ---: | ---: |
+| 400 ms between taps, second swing | 2/3 | 3/3 | 2/3 |
+| 450 ms between taps, Just Attack | 2/3 | 3/3 | 1/3 |
+| About 425 ms from the first swing, Just Attack | 0/1 | 0/1 | 1/1 |
+| About 443 ms from the first swing, Just Attack | 1/1 | 1/1 | 1/1 |
+| 550 ms between taps, Just Attack | 1/1 | 1/1 | 1/1 |
+
+Every successful 400 ms trial started the second swing 28 guest vblanks
+after the first. The Just Attack marker callback ran at +12 in every
+block. All 450 ms trials chained. Their actual interval from the first
+swing to the follow-up submission varied with the input poll phase.
+The restored 30 FPS control at 425 ms showed Just Attack in a trial
+with a 271 ms rendering hitch before the opener. The 443 ms control
+showed Just Attack in all three blocks. The replay closed with zero
+NativeCPU escapes and native-to-JIT calls.
+
+The capture is in `build/phase5/sword-edge-release-retry/` and the
+guest events in `build/phase5/sword-tick-trace-build/release-retry.txt`.
+The production eboot was regenerated and rebuilt without the probes.
+
 ### Enemy attack timing
 
 Separate 30 and 60 FPS launches loaded copies of `sweep-hub` and entered

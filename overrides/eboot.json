@@ -1,12 +1,27 @@
 {
-  "_comment": "Camera timing in the PCSG00351 1.05 eboot. The camera uses elapsed vblanks for both acceleration and angular displacement, but clamps the elapsed time to [2, 6]. At 60 FPS, allow one vblank. Keep the original clamp at 30 FPS.",
-  "features": ["camera_vblank_step"],
+  "_comment": "60 FPS timing in the PCSG00351 1.05 eboot. Allow single-vblank camera steps and align the grounded Sword opener's follow-up attack with the 30 FPS cadence.",
+  "features": ["camera_vblank_step", "sword_combo_release"],
   "prelude": [
     "namespace armrecomp {",
-    "inline float nova_camera_min_vblanks() {",
+    "inline bool nova_60_fps() {",
     "    // Same frame clock and rate field as the Re:NOVA profile.",
     "    const uint32_t clock = rd32(0x82474314u);",
-    "    return clock && rd32(clock + 0xccu) == 60 ? 1.0f : 2.0f;",
+    "    return clock && rd32(clock + 0xccu) == 60;",
+    "}",
+    "inline float nova_camera_min_vblanks() {",
+    "    return nova_60_fps() ? 1.0f : 2.0f;",
+    "}",
+    "inline bool nova_sword_combo_at_60(uint32_t owner) {",
+    "    constexpr char action_name[] = \"AttackSwordLand01\";",
+    "    // The grounded action owner holds its name and length at +0x154 and +0x164.",
+    "    if (!nova_60_fps() || !owner || rd32(owner) != 0x82418860u ||",
+    "        rd32(owner + 0x164u) != sizeof(action_name) - 1) return false;",
+    "    const uint32_t name = rd32(owner + 0x154u);",
+    "    if (!name) return false;",
+    "    for (uint32_t i = 0; i < sizeof(action_name) - 1; ++i) {",
+    "        if (rd8(name + i) != action_name[i]) return false;",
+    "    }",
+    "    return true;",
     "}",
     "}"
   ],
@@ -28,6 +43,16 @@
       "insn": "vmov.f32 s2, #2.000000e+00",
       "code": ["ctx->vfp.f[2] = nova_camera_min_vblanks();"],
       "why": "Minimum elapsed vblanks for camera update 0x8188385e"
+    },
+    {
+      "address": "81c5d97e",
+      "insn": "vldr s16, [r0, #0x38]",
+      "code": [
+        "ctx->vfp.s[16] = rd32(ctx->r[0] + 0x38u);",
+        "if (ctx->vfp.f[16] == 32.0f && rd16(ctx->r[0] + 0x30u) == 1u &&",
+        "    nova_sword_combo_at_60(rd32(ctx->r[13] + 0x7cu))) ctx->vfp.f[16] += 1.0f;"
+      ],
+      "why": "Hold the Sword opener's attack lock for one extra action frame at 60 FPS because the next input can be consumed one vblank sooner"
     }
   ]
 }
