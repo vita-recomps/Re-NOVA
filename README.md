@@ -22,6 +22,14 @@ Cross requires the rebuilt 1.05 eboot module.
 The Cross layout swaps Circle and Cross actions during gameplay too.
 In-game button prompts still show the original icons.
 
+## Mouse camera
+
+Press Tab or middle-click to capture the cursor and aim with the mouse.
+Press either again or press Esc to release it. Use Settings → Mouse to
+adjust sensitivity, invert vertical input, or turn the mouse camera off.
+With `[controls] pstv_mode = true` in `re-nova.ini`, press R3 on a
+controller to toggle Nova's free aim mode.
+
 ## Credits
 
 * **[Arks-Layer](https://github.com/Arks-Layer/PSNovaTranslations)**: the

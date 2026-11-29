@@ -1352,3 +1352,39 @@ ss-delta reached Stage Select and entered a quest. Shinobido 2 reached
 the hub and entered its first mission. ss-delta kept its existing
 `libult` escape sites and its default INI was byte-identical. The logs
 and captures are under `build/sibling-check/confirm-startup/`.
+
+### Mouse camera
+
+The shared frontend turns captured mouse motion into Nova's right-stick
+input. At default in-game camera sensitivity, the field camera ignores
+the first quarter of stick travel and caps rotation at 200°/s horizontally
+and 110°/s vertically. Nova's free aim uses its own lower turning speed.
+
+On Windows, the 1.05 build entered Gran Water Rig 2 Hard from a copy of
+`sweep-hub` with PS TV controls enabled. The test sent relative mouse
+counts into the shared frontend and used an SDL virtual controller to
+toggle R3. Each 30 → 60 → 30 FPS block included normal camera and free
+aim. The orange reticle identified free aim in the captures. The test
+found the active camera object afresh for each view and measured its
+yaw and pitch in the game.
+
+The table uses the median of four sweeps per direction at each rate.
+Right sweeps sent 240 counts and down sweeps sent 160 counts, both in
+20 packets over roughly 380 ms.
+
+| Camera | Sweep | Initial 30 FPS | 60 FPS | Restored 30 FPS |
+| --- | --- | ---: | ---: | ---: |
+| Normal | Right | 10.82° | 11.45° | 10.92° |
+| Normal | Down | 6.90° | 7.66° | 7.51° |
+| R3 free aim | Right | 4.00° | 4.11° | 4.11° |
+| R3 free aim | Down | 2.66° | 2.75° | 2.59° |
+
+Left, up, and diagonal inputs moved the expected axes in all three
+blocks, and idle checks showed no drift. Across the four cardinal
+directions, the largest change in a median sweep from either 30 FPS
+block to 60 FPS was 0.77° in normal view and 0.23° in free aim.
+Isolated 20-count nudges varied more in proportion to their size.
+The runtime exited with zero NativeCPU escapes and native-to-JIT calls.
+The generated INI enabled the mouse camera by default. Captures and logs
+are under `build/phase5/mouse-aim-verified/`. The owner also reported that
+the mouse camera worked well in a hands-on Windows test.

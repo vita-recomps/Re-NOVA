@@ -768,6 +768,13 @@ ending check passed on the same build.
 * ☐ Controls: controller and keyboard. Run as a PS TV (the game supports
   it: L2/R2, L3/R3, R3 free aim), so the extra buttons work natively;
   front/rear touch mapping only for what the PS TV mode still needs.
+* ☑ **Mouse camera**. Nova uses the shared frontend's relative mouse input
+  and Settings → Mouse. Tab or middle-click captures the cursor. R3
+  switches to the game's free aim with PS TV controls enabled. The
+  mouse drives the native camera through the same right-stick input path
+  in both views. A Windows 30 → 60 → 30 FPS replay covered both views.
+  The owner also confirmed the mouse camera in a hands-on test. See the
+  baseline for the measured turns.
 * ☐ Saves: import/export (a decrypted Vita save, made with or without the
   EN patch), with backups; `tools/novasave.py` for test saves (see "Saves"
   above). Check whether a save made without the patch loads with it
