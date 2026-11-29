@@ -1353,6 +1353,50 @@ the hub and entered its first mission. ss-delta kept its existing
 `libult` escape sites and its default INI was byte-identical. The logs
 and captures are under `build/sibling-check/confirm-startup/`.
 
+### PS TV controller and keyboard
+
+The Windows 1.05 build loaded a copy of `sweep-hub` and entered Gran
+Water Rig 2 at 30 FPS with `[controls] pstv_mode = true`. The test used
+the frontend's SDL virtual gamepad and held Windows keyboard events.
+A diagnostic build recorded the guest's controller reads.
+
+| Input | Verified response |
+| --- | --- |
+| L2 or U | Nova read `0x0100` in `sceCtrlReadBufferPositive2`. The cursor advanced in the item palette. |
+| R2 or O | Nova read `0x0200` in `sceCtrlReadBufferPositive2`. R2 highlighted the selected item. O consumed one healing item when the player was wounded. |
+| L3 | Nova read `0x0002`. Repeated presses cycled the area map between expanded, hidden, and minimap views. |
+| R3 | Nova read `0x0004`. Two presses turned the over-the-shoulder aim and orange reticle on and off. |
+| WASD and IJKL | All eight keys drove the expected left- or right-stick axis. Movement and camera motion were visible. |
+| Q/E, Z/X/C/V, arrows, Return | The expected shoulder, face, directional, and Start bits reached both pad reads. The field captures showed the attack, jump, and weapon palette. |
+
+The basic `sceCtrlPeekBufferPositive` read returned the standard
+shoulder and face inputs. Nova received L2, R2, L3, and R3 through
+`sceCtrlReadBufferPositive2`. Front touch on the minimap also changed
+the map. The base keyboard layout offers L2/R2 on U/O.
+
+The Steel Wastelands 1 follow-up recorded the R2 press during a hit
+and the O press after recovery. The O capture shows the healing
+animation and the item count dropping from 10 to 9. A completed use
+initiated by the virtual controller's R2 remains unverified. Both
+runs exited with zero NativeCPU escapes and native-to-JIT calls.
+Captures and logs are under `build/phase5/pstv-controls-30/` and
+`build/phase5/pstv-steel-heal-final/`.
+
+The keyboard follow-up used the Windows 1.05 build in Steel Wastelands 1
+with PS TV controls enabled. F and the configured alternate G both
+produced the L3 bit and cycled the map. H toggled free aim with no `r3`
+entry in the existing INI. The Controls page rebound R3 to B and wrote
+`r3 = B` to `[keyboard]`. B drove the new binding immediately. Windows
+Right Shift produced and released Select (`0x0001`) in both pad reads.
+Left Shift left Select clear.
+
+In a separate Steel Wastelands 1 run, a physical Xbox Series X
+controller's RT reached `sceCtrlReadBufferPositive2` as R2 (`0x0200`).
+The healing item count dropped from 10 to 9 and HP rose from 1,640 to
+1,688. The player confirmed the heal. Keyboard and physical-controller
+captures are under `build/phase5/physical-controller-and-ini/` and
+`build/phase5/physical-controller-heal-final/`.
+
 ### Mouse camera
 
 The shared frontend turns captured mouse motion into Nova's right-stick
@@ -1388,3 +1432,20 @@ The runtime exited with zero NativeCPU escapes and native-to-JIT calls.
 The generated INI enabled the mouse camera by default. Captures and logs
 are under `build/phase5/mouse-aim-verified/`. The owner also reported that
 the mouse camera worked well in a hands-on Windows test.
+
+### INI settings round-trip
+
+The Windows production executable generated `re-nova.ini` with
+`--write-ini`. The checked defaults included 1× scale, 30 FPS,
+double-buffer memory mapping, Circle confirm, PS TV controls off, F and
+H for L3 and R3, Right Shift for Select, and the mouse camera on.
+
+The same executable booted from a shorter existing INI with relative
+`vita_fs`, Cross confirm, PS TV mode, a second L3 key, and custom mouse
+sensitivity. The Controls page wrote `r3 = B`, and Display switched
+from 30 to 60 and back to 30 FPS. Both selections appeared in the game
+log and persisted to the INI. The three live changes preserved the
+other settings and the existing comment. The test install's original
+INI was restored after closing the game. The generated file and the
+round-trip captures are under `build/phase5/keyboard-check-bin/` and
+`build/phase5/ini-roundtrip-final/`.

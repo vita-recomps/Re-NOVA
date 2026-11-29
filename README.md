@@ -27,8 +27,10 @@ In-game button prompts still show the original icons.
 Press Tab or middle-click to capture the cursor and aim with the mouse.
 Press either again or press Esc to release it. Use Settings → Mouse to
 adjust sensitivity, invert vertical input, or turn the mouse camera off.
-With `[controls] pstv_mode = true` in `re-nova.ini`, press R3 on a
-controller to toggle Nova's free aim mode.
+With `[controls] pstv_mode = true` in `re-nova.ini`, **F** (L3) cycles the
+area map and **H** (R3) toggles free aim. The corresponding controller
+buttons do the same. Change the keys in Settings → Controls or under
+`[keyboard]` in `re-nova.ini`.
 
 ## Credits
 
