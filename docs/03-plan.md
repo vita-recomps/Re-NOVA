@@ -765,9 +765,14 @@ ending check passed on the same build.
   SynthSy found the pad conversion in the original game. The 1.05
   recompiler override and verification are recorded in the research
   and baseline notes.
-* ☐ Controls: controller and keyboard. Run as a PS TV (the game supports
-  it: L2/R2, L3/R3, R3 free aim), so the extra buttons work natively;
-  front/rear touch mapping only for what the PS TV mode still needs.
+* ◐ **Controls**. `[controls] pstv_mode = true` verified at 30 FPS with an
+  SDL virtual gamepad and a physical Xbox Series X controller. L2 moves
+  the item cursor, and R2 consumed a healing item on the physical pad.
+  F (L3) cycles the map and H (R3) toggles free aim. Both keys are
+  configurable, and Right Shift reaches the guest as Select. The keyboard
+  replay also covered WASD, IJKL, Q/E, C/X/Z/V, arrows, Return, and U/O.
+  A front minimap tap changed the map. Other front and rear touch actions
+  still need coverage. See the baseline.
 * ☑ **Mouse camera**. Nova uses the shared frontend's relative mouse input
   and Settings → Mouse. Tab or middle-click captures the cursor. R3
   switches to the game's free aim with PS TV controls enabled. The
@@ -800,7 +805,11 @@ ending check passed on the same build.
   Vita3K reads as they are: checked with all 25, 2026-11-25); the English
   patch already holds their translated text. Left: receive the items and
   play an add-on quest of each kind from a save far enough in.
-* ☐ `<id>.ini` layout, `recomplauncher.json` (inputs: the dump; **the
+* ☑ **INI layout**. Verified the generated defaults, startup from an
+  existing INI, and live Controls and Display changes. The settings
+  menu preserved the custom bindings, mouse sensitivity, and an existing
+  comment through a 30 → 60 → 30 FPS round-trip. See the baseline.
+* ☐ `recomplauncher.json` (inputs: the dump; **the
   English patch zip from arks-layer.com, strongly recommended**; the
   cutscene CPK, optional). Labels point to Arks-Layer's page; nothing of
   theirs ships with the port.
