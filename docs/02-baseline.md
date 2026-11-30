@@ -203,6 +203,13 @@ That run used the files from `extracted/dump/`, which are the dump's
   camera, even though the game had loaded the hub. The route now locates
   the label and makes short camera corrections before walking into the
   gate. Each run loaded a copied save and checked the source hashes.
+* The Phase 2 closeout replay ran `to-quest.py --until water_rig` from boot
+  on Windows with the copied `sweep-hub` save and the English patch.
+  Continue, the hub, the Quest Gate and the Gran Water Rig 2 spawn took
+  154 seconds end to end. The field inputs sampled 30–31 FPS on Radeon
+  760M Vulkan at 1×. NativeCPU reported zero escapes and zero native-to-JIT
+  calls. The isolated test slot was restored and checked by hash.
+  Captures and the log are under `build/phase2-gate-smoke/`.
 * On Radeon 760M Vulkan at 1×, both mappings reached the spawn and sampled
   30–31 FPS for five seconds. Two static foreground terrain crops were
   pixel-identical between mappings. The captures show the player, minimap,
