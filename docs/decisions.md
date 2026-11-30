@@ -123,3 +123,10 @@ two mappings. See `02-baseline.md` for the reference comparisons.
 An explicit `[display] memory_mapping` choice in an existing INI takes
 precedence over the new default.
 
+## D10 — RecompLauncher integration follows the first public release (accepted, 2026-11-28)
+
+Schedule RecompLauncher integration and `recomplauncher.json` after
+Re:NOVA's first public release. The first release uses the standalone
+setup planned in Phase 8. Phase 5 settings verification uses
+`re-nova.ini`.
+
