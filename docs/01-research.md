@@ -223,9 +223,12 @@ a function, without a full inventory).
   check returning 0 (read with `memdump`). Both conditions already hold in
   a normal session, so this case must simply not run at the title: it
   belongs to a later moment, and "DebugLobby" may be a leftover name for a
-  scene the released game uses (the hub?). **Unresolved**: Phase 2 checks
-  at run time whether, when and from where the DebugLobby constructor
-  runs, and what the Develop Menu scene is.
+  scene the released game uses (possibly the hub).
+* **Retail entry points remain unverified.** The Develop Menu routine at
+  `0x81913e64` is called at `0x819143e8` from the six-state dispatcher at
+  `0x8191408e`, which reads the scene state at object offset `+0x20`.
+  Keep the story-point saves and Quest Gate routes for Phase 7. A runtime
+  probe of either menu can wait until those routes leave a coverage gap.
 * **A confirmed way to jump around instead:** `event_boot_parameter.csv`
   (base and 1.05) is the whole story as a chain of numbered steps (each a
   movie, cutscene, event script, quest, tutorial message or chapter card,
@@ -322,6 +325,30 @@ vita-headers `e66ebe90`; outputs in `generated/inventory/`):
 | Movies: `sceAvPlayerInit`, its audio port | `0x81367016`, `0x813675da` |
 | Saves: `sceAppUtilSaveData*` (slot search, mount, save, remove) | `0x81423cdc`–`0x81425422` |
 | Add-on probes (`addcont0:` `stat_file`) | at boot (02-baseline) |
+
+### Ad hoc multiplayer calls (eboot 1.05)
+
+Verified against the import inventory and disassembly of the relocated 1.05
+eboot (`docs/hashes.md`). Addresses are Thumb instruction addresses.
+
+| Game path | Wrappers and import call sites |
+|---|---|
+| Initialize networking and register for ad hoc events | Session initializer `0x81b17c8e` calls the refcounted NET wrapper `0x81a25664`. It loads `SCE_SYSMODULE_NET` at `0x81a25684`, then calls `sceNetInit` at `0x81a256ae` with a 128 KiB buffer and `sceNetCtlInit` at `0x81a256b6`. The session registers its callback with `sceNetCtlAdhocRegisterCallback` at `0x81b17ca6`. |
+| Connect through the Network Check dialog | Caller `0x81976fe0` enters `0x81b181aa`, which calls `sceNetCheckDialogInit` at `0x81b18232` with mode 1 (`SCE_NETCHECK_DIALOG_MODE_ADHOC_CONN`). The game calls `sceCommonDialogUpdate` at `0x81b18694` and `sceNetCheckDialogGetStatus` at `0x81b186b6`. |
+| Read the result and local address | Caller `0x81976efa` enters `0x81b17eaa`. It checks `sceNetCheckDialogGetResult` at `0x81b17f74` and reads the local IPv4 address via `sceNetCtlAdhocGetInAddr` at `0x81b17f86`. The abort and term calls are at `0x81b17f4c` and `0x81b180be`. |
+| Open the game socket | Caller `0x81977002` passes virtual port 5 to `0x81b18366`. The wrapper calls `sceNetSocket` at `0x81b183a6` with `AF_INET` and `SCE_NET_SOCK_DGRAM_P2P`, then binds the local address at `0x81b1840c` with guest port 3658 and virtual port 5. |
+| Enumerate peers | Wrapper `0x81b18452` counts and fills the peer list through `sceNetCtlAdhocGetPeerList` at `0x81b18482` and `0x81b184ae`. Callers at `0x81977b0a` and `0x81977b48` read the count and copy the peer IPv4 addresses. |
+| Send and receive game traffic | Packet pump `0x8197b960` calls the send and receive routines at `0x8197ba82` and `0x8197ba8a`. The import calls are `sceNetSendto` at `0x81ffd96e` and `sceNetRecvfrom` at `0x81ffd3ee`. The receive uses `SCE_NET_MSG_DONTWAIT`. |
+| Tear down the session | The full cleanup path unregisters the ad hoc callback at `0x81b17d80`, shuts down and closes the socket at `0x81b17db2` and `0x81b17db8`, and calls `sceNetCtlAdhocDisconnect` at `0x81b17dd2`. The refcounted NET release calls `sceNetCtlTerm` and `sceNetTerm` at `0x81a2571e` and `0x81a25722` before unloading the module. |
+
+The eboot imports no `sceNetCtlAdhocConnect` or direct AdhocMatching/RUDP
+entry points. Vita3K's `SceCommonDialog` handler already wakes the
+`SceNetCtl` discovery worker for mode 1, and its `SceNet` P2P socket owns
+the guest-to-host port mapping. Nova's profile still needs the
+`multiplayer` opt-in for `--player N`. Phase 6 needs live traces of dialog
+completion, bind, peer enumeration and traffic before the four-player
+loopback and LAN acceptance runs. The shared runtime logs P2P datagrams
+with `VITA3K_NET_TRACE=1`.
 
 ## Recompiler coverage (Phase 3, 2026-11-25)
 

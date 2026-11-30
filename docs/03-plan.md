@@ -451,7 +451,7 @@ code reached the first quest on the JIT, driven by `v3kdrive.py` with
 `text:` for the name; ss-delta and utakata played on native code at their
 usual frame rates.
 
-## Phase 2 — Inventory and game knowledge (S) ◐
+## Phase 2 — Inventory and game knowledge (S) ☑
 
 * ☑ `velf`/`imix`/inventory/recompile probe on 1.05's eboot, libc, libfios2
   (`libult`, `libsmart`, `libface` never load: not needed); untranslatable
@@ -463,29 +463,28 @@ usual frame rates.
   folder holds only the two CPKs (no eboot or module), 26,586 files against
   1.05's 8,133 (text, the add-ons' text, textures). D3's hypothesis holds:
   a new patch build never needs a rebuild of the native code.
-* ◐ Located (01-research, "Where things are"): GXM init and the display
+* ☑ Located (01-research, "Where things are"): GXM init and the display
   queue (2 pending), the display callback, the vblank thread, pad read and
   **the pad conversion** (Cross/Circle tests), touch and gestures, NGS
   sound and its port, movies (AvPlayer + libscemp4), saves (SceAppUtil),
   the add-on probes, the save format, the frame limiter and the field
-  render target. libsmart/libface: never loaded, no camera import. Left:
-  ad hoc calls.
-* ☐ `tools/xref.py` from utakata, with Shift-JIS/UTF-8 string decoding.
-* ☐ **Debug menu?** At run time, find whether and when the "DebugLobby"
-  scene is created (its constructor `0x8132e5e6`, one caller), what the
-  "Develop Menu" scene (`0x81913e64`) is and how it is reached; if either
-  is a usable menu, a front-end setting opens it (as ss-delta's
-  `BootSequence`). Meanwhile, test saves for any story point come from
-  `event_boot_parameter.csv`'s step numbers with SuperNova's CLI
-  (01-research, "Debug features").
-* ◐ `tools/to-quest.py`: boot → Continue → save slot → loaded, then
-  through dialogue, help panels and loading until the field HUD,
-  recognising each screen (references under `build/screens/`, from the
-  English UI). It reaches the hub from `build/saves/hub-lv3/` (the update
-  notices closed on the way, 86 s). Left: hub → quest counter → a quest.
+  render target. The inventory has no camera import, and libsmart and
+  libface were absent from the runtime module logs.
+* ☑ Located ad hoc init, the Network Check dialog, peer discovery, P2P
+  bind and packet traffic in the 1.05 eboot. See [call sites and the
+  Vita3K handoff](01-research.md#ad-hoc-multiplayer-calls-eboot-105).
+* ☑ `tools/to-quest.py` drives Continue → save slot → hub → Quest Gate →
+  field HUD. The copied `build/saves/sweep-hub/` fixture supports
+  `--until water_rig`, `flame_highlands`, `ancient_city`, `large_spire`
+  and `nova_interior`. The baseline records the field checks.
+* **Deferred:** add Shift-JIS string search if the existing
+  `tools/strrefs.py` and `tools/callers.py` leave a gap. Revisit runtime
+  entry into DebugLobby or Develop Menu if Phase 7 needs a shortcut beyond
+  the copied story-point fixtures (01-research, "Debug features").
 
-**Exit:** every module inventoried, the patch's nature settled, the
-locations above recorded, and a script that reaches gameplay unattended.
+**Exit met.** The loaded modules are inventoried, the patch's nature is
+settled, the locations are recorded, and the driver reaches gameplay
+unattended.
 
 ## Phase 3 — Native code (M) ☑
 
@@ -565,7 +564,6 @@ baseline's speed and look.
     saves for each area type and chapter made with SuperNova's CLI or
     `tools/novasave.py` from `event_boot_parameter.csv`'s steps (R8). The
     other port had no way past hand play: "no route to the ruins found".
-    The DebugLobby check (Phase 2) could replace much of this.
   * **Routes**: a save fixture (copied per run, hashed before and after,
     the owner's saves never touched), the steps to a place (`to-quest.py`
     recognising screens, not inputs keyed to frame numbers, which drift
@@ -830,6 +828,10 @@ game plays at the chosen scale and frame rate.
 
 * ☐ Reuse ss-delta's Phase 10 (ad hoc via Vita3K, 127.0.0.N, `--player N`,
   LAN). Online (PSN) modes are out of scope: their servers are gone.
+* ☐ Trace the [1.05 call path](01-research.md#ad-hoc-multiplayer-calls-eboot-105)
+  on two peers. Check ad hoc Network Check dialog completion, local bind
+  on guest port 3658 and virtual port 5, peer enumeration, and packet
+  traffic before the four-player loopback and LAN tests.
 
 **Exit:** a 4-player quest across copies on one PC and across two PCs.
 
