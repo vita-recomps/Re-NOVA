@@ -409,9 +409,9 @@ Touches the shared fork and recompiler kit. **The owner OKed this
   that carries `rePatch/` beside `app/`/`patch/` was installed as the mod
   alone (the game never went in); it now installs the content, then the
   mod (fork `repatch.cpp` `holds_game_content`).
-* ◐ The exe names the English patch it finds, in the log (by size: 1.0,
-  the 2024 build, none, or unknown). The on-screen notice comes with the
-  settings menu work (Phase 5).
+* ☑ The exe identifies the patch archive by size and reports its build
+  and source in the log and under Settings → Game → Mods (rePatch).
+  The status describes the archive selected at launch.
 * ☑ `v3kdrive.py` picks up `re-nova.exe` (kit `9f35fd0`, local).
 * ☐ Bring the fork's `games` branch up to date with upstream (it lacks
   everything after 2026-10-09: the display-queue fix and much kernel
@@ -735,14 +735,19 @@ ending check passed on the same build.
   live-switchable from the per-frame task `0x81a7756c`. Then check: the
   vblank callback `0x81a24874` adds 1 whatever the notify count (a late
   host vblank loses game time); the game polls with 200 µs
-  `sceKernelDelayThreadCB`, so host sleep precision matters; fades and
-  cutscene timing at 60 (the captain's death scene); the 30 fps mode
-  stays exactly as now.
+  `sceKernelDelayThreadCB`, so host sleep precision matters.
   The prototype exposes `[display] frame_rate` in the INI and the Display
   settings menu. The default is 30. Selecting 60 applies the paired clock
   and physics settings after 1.05 initializes them and the runtime verifies
   an eboot module with the camera timing override. Returning to 30
   restores both values. See `02-baseline.md` for the timing runs.
+  The matched captain cutscene replay compared the movie lead-in,
+  bridge, and exterior transition. Bridge shots and fade durations were
+  comparable. The in-engine bridge rendered at about 30 FPS with either
+  setting. At 60 FPS the first black hold was 5.56 s shorter, matching
+  the difference between lead-in player teardown and bridge render-target
+  setup. The exterior hold was 0.80 s shorter, mostly before the exterior
+  player initialized. See `02-baseline.md` for the log comparison.
   The sword swing, jump, movement distance and sampled enemy leaps kept
   comparable timing. The camera override allows a one-vblank update at
   60 FPS. Matched 250 ms stick inputs produced the same yaw and pitch at
@@ -754,8 +759,12 @@ ending check passed on the same build.
   both rates. The original Just Attack marker ran at +12 in every
   block, and all three produced Just Attack when the follow-up was
   timed about 443 ms from the first swing. Results at a fixed 450 ms
-  tap interval varied with the input poll phase. The earliest
-  hit-confirmed cancel remains unmeasured.
+  tap interval varied with the input poll phase. Matched post-hit
+  jump cancels put an upper bound of 760 ms for Sword and 560 ms for
+  Partizan, measured from the opening input. The earliest accepted
+  input remains unmeasured. Keep 60 FPS experimental, with 30 as the
+  default. Stable sign-off still needs the active Phase 7 playthrough
+  and cutscene audio timing checks.
 * ☑ **Confirm button**. Settings → Game → Confirm button writes
   `[game] confirm_button` in the INI. Circle is the default and the
   setting applies after restart. The Cross layout swaps the physical
@@ -765,14 +774,17 @@ ending check passed on the same build.
   SynthSy found the pad conversion in the original game. The 1.05
   recompiler override and verification are recorded in the research
   and baseline notes.
-* ◐ **Controls**. `[controls] pstv_mode = true` verified at 30 FPS with an
+* ☑ **Controls**. `[controls] pstv_mode = true` verified at 30 FPS with an
   SDL virtual gamepad and a physical Xbox Series X controller. L2 moves
   the item cursor, and R2 consumed a healing item on the physical pad.
   F (L3) cycles the map and H (R3) toggles free aim. Both keys are
   configurable, and Right Shift reaches the guest as Select. The keyboard
   replay also covered WASD, IJKL, Q/E, C/X/Z/V, arrows, Return, and U/O.
-  A front minimap tap changed the map. Other front and rear touch actions
-  still need coverage. See the baseline.
+  Front touch changed the map, opened and closed the main menu, toggled
+  free aim, and used a sub-palette healing item. Nova's manual lists
+  those four front actions. Rear clicks over the same regions had no
+  gameplay effect in the field. Keep `pstv_mode = false` by default for
+  the Vita layout and its direct sub-palette access. See the baseline.
 * ☑ **Mouse camera**. Nova uses the shared frontend's relative mouse input
   and Settings → Mouse. Tab or middle-click captures the cursor. R3
   switches to the game's free aim with PS TV controls enabled. The
@@ -780,10 +792,10 @@ ending check passed on the same build.
   in both views. A Windows 30 → 60 → 30 FPS replay covered both views.
   The owner also confirmed the mouse camera in a hands-on test. See the
   baseline for the measured turns.
-* ☐ Saves: import/export (a decrypted Vita save, made with or without the
-  EN patch), with backups; `tools/novasave.py` for test saves (see "Saves"
-  above). Check whether a save made without the patch loads with it
-  (expected, since the patch is data).
+* ☐ **Save import/export** is deferred until a decrypted Vita save is
+  available. When resumed, check both directions with backups and test
+  whether a save made without the English patch loads with it. See "Saves"
+  above for the planned test tooling.
   * Slot records: a real Vita keeps every save slot's record (the title,
     subtitle, details, icon and time the Load dialog shows) in one file,
     `sce_sys/sdslot.dat`; Vita3K keeps one `SlotParam_<N>.bin` per slot.
@@ -797,25 +809,22 @@ ending check passed on the same build.
     a Vita. Written in our front end, credited. Only if Phase 2 shows the
     game uses SceAppUtil save slots. Offering it to the siblings is the
     owner's call.
-* ☐ Add-ons: **the player's own add-on files are needed** (01-research,
+* ◐ Add-ons. **The player's own add-on files are needed** (01-research,
   "Add-ons": unlike Soul Sacrifice Delta, the game and 1.05 don't carry
   the add-on quests' definitions or the add-on items' table rows). The
   installer takes add-on (addcont) dumps as utakata's does, including
   plain decrypted folders (`<id>/<id>.cpk` + `sce_sys/param.sfo`, which
-  Vita3K reads as they are: checked with all 25, 2026-11-25); the English
-  patch already holds their translated text. Left: receive the items and
-  play an add-on quest of each kind from a save far enough in.
+  Vita3K reads as they are). The Windows run opened all 25 archives,
+  claimed and saved all seven item sets, and entered Gran Energy Rush
+  solo on Normal. Paid side-story and fixed-level DLC challenge entry
+  remain open. See `02-baseline.md` for the late-save fixture checks.
 * ☑ **INI layout**. Verified the generated defaults, startup from an
   existing INI, and live Controls and Display changes. The settings
   menu preserved the custom bindings, mouse sensitivity, and an existing
   comment through a 30 → 60 → 30 FPS round-trip. See the baseline.
-* ☐ `recomplauncher.json` (inputs: the dump; **the
-  English patch zip from arks-layer.com, strongly recommended**; the
-  cutscene CPK, optional). Labels point to Arks-Layer's page; nothing of
-  theirs ships with the port.
 
-**Exit:** the settings work from the ini and the launcher, a hardware save
-loads, and the game plays at the chosen scale and frame rate.
+**Exit:** the settings work from the INI, a hardware save loads, and the
+game plays at the chosen scale and frame rate.
 
 ## Phase 6 — Ad hoc multiplayer (M) ☐
 
@@ -848,6 +857,13 @@ loads, and the game plays at the chosen scale and frame rate.
   current build from Arks-Layer's page rather than a fixed file name.
 * ☐ Linux (Steam Deck), macOS (note the write-protect fault in #224),
   Android, iOS, each following ss-delta's phases 11–15.
+
+## After the first public release
+
+* ☐ **RecompLauncher integration** (D10). Add `recomplauncher.json` with
+  inputs for the player's dump, the strongly recommended English patch
+  zip, and the optional cutscene CPK. Point players to Arks-Layer's page
+  for the patch and cutscene files.
 
 ---
 

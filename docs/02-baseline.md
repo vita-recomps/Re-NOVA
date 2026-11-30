@@ -1071,6 +1071,44 @@ both recordings. The black interval between the fades measured 1.88 s
 at 60 and 2.80 s in the earlier control. The cause of that difference is
 unverified. The 60 FPS capture sampled the rendered image at 8 Hz.
 
+#### Matched captain cutscene replay
+
+The same Windows 1.05 build replayed a fresh copy of the `6030050`
+movie lead-in at each frame-rate setting, with the same 1× Vulkan
+settings. Both runs reached the exterior movie. The bridge scene
+rendered at about 30 FPS in both runs. The lead-in and exterior movies
+rendered at about 30 FPS with 30 selected and 60 FPS with 60 selected.
+
+| Visual timing | 30 FPS setting | 60 FPS setting |
+| --- | ---: | ---: |
+| Black screen after the lead-in movie | 15.88 s | 10.32 s |
+| Fade in to the bridge | 0.72 s | 0.70 s |
+| Final bridge fade to black | 0.41 s | 0.41 s |
+| Black screen before the exterior movie | 2.78 s | 1.98 s |
+| Fade in to the exterior movie | 1.50 s | 1.48 s |
+
+The four matched interior shots lined up within 0.15 seconds after
+aligning the first bridge shot. The matching exterior movie shot appeared
+0.83 seconds earlier with 60 selected. The difference corresponds to the
+shorter black-screen hold. The cause of the hold differences is unverified.
+
+The timings use centre-crop luminance from 8–20 Hz screenshot samples.
+Black was a mean luminance of 1 or lower on a 0–255 scale. Both runs
+exited with zero NativeCPU escapes and native-to-JIT calls. Captures,
+luminance samples, renderer frame times, and logs are in
+`build/phase5/captain-30-vs-60-30/` and `build/phase5/captain-30-vs-60-60/`.
+
+Correlating the screenshot timestamps with runtime logs bounds the first
+hold. The lead-in's SceAvPlayer lifetime was 34.70 s at 30 FPS and
+34.53 s at 60 FPS. From its unload to the first bridge render-target
+creation, the game took 11.34 s at 30 and 5.77 s at 60. That 5.57 s
+difference accounts for the measured 5.56 s difference in black-screen
+time. For the second hold, the first black sample preceded exterior
+SceAvPlayer initialization by about 2.04 s at 30 and 1.27 s at 60.
+The remaining black samples extended about 0.7 s past initialization
+at both rates. The guest code responsible for the delays and audio
+timing remain unverified.
+
 ### Gameplay animation timing
 
 At the Gran Water Rig 2 spawn, a copied `sweep-hub` save replayed the
@@ -1449,3 +1487,69 @@ other settings and the existing comment. The test install's original
 INI was restored after closing the game. The generated file and the
 round-trip captures are under `build/phase5/keyboard-check-bin/` and
 `build/phase5/ini-roundtrip-final/`.
+
+### Front and rear touch (2026-11-30)
+
+The bundled Vita manual's Basic Controls section lists four front
+actions. In Gran Energy Rush at 30 FPS with PS TV mode off, front
+touch at (100, 510) opened and closed the main menu. Touch at
+(478, 405) toggled the orange free-aim reticle and shoulder view on
+and off. Touch at (929, 190) used the healing item in the sub-palette.
+Its count dropped from 10 to 9, and HP rose from 1,665 to 1,687 under
+attack. These positions use the 960×544 game view. The earlier
+minimap test covers the fourth action.
+
+With mouse capture released, right clicks over the menu, aim, item
+and minimap regions produced no corresponding action. A left click
+on the same item slot used another heal, taking the count from 9 to 8.
+The manual lists no rear-panel gameplay action. The game's shared
+touch routine can select either Vita port at `0x81a2508e`, so the
+negative test is limited to the documented field controls.
+Keep PS TV mode off by default. It remains available for the
+verified button mappings. Captures are under `build/phase5-signoff/`.
+
+### English patch notice (2026-11-30)
+
+Settings → Game → Mods (rePatch) displays the build and source of the
+archive selected at launch. Re:NOVA checks the file size after the
+frontend applies rePatch so the notice uses its actual read override.
+On the rebuilt Windows executable the menu and log both identified
+Arks-Layer 1.0 (v1.0.1 download) from rePatch. Turning mods off left the
+current launch's notice in place until restart. The next launch
+reported Japanese from the installed game in both the menu and log.
+See `patch-repatch-menu.png`, `patch-toggle-pending.png` and
+`patch-disabled-menu.png` under `build/phase5-signoff/`.
+
+### Installed add-ons (2026-11-30)
+
+The Windows NativeCPU build loaded a copy of
+`build/saves/phase4-final-after-quest` at 30 FPS with all 25 owner-dumped
+add-ons installed. The runtime opened all 18 quest and all seven item
+archives. At Storage → Receive DLC, the save claimed the Edge, Reimi,
+Lenneth, Vashyron, Zephyr, Reanbell and Riela sets. Each showed as
+received after its grant, and occupied Item Pack slots rose from 12
+to 24. Nova saved the inventory to the copied slot after returning
+from Gran Energy Rush. The saved inventory also counted 24 items.
+
+Gran Energy Rush (`DQST000000000001`) started solo on Normal. The
+Steel Wastelands 4 field spawned level-25 enemies and ran the
+timed objective. The same session returned to base and shut down
+with zero NativeCPU escapes or native-to-JIT calls.
+
+The local finale fixture had story progress `9040060` and lacked
+`SF_GameEnd`. A separate copy advanced to `9090090` with the game-clear
+flag and exposed more extra quests. A further copy added the challenge
+quest IDs and relevant story flags, Hunter level 150, and the Super
+Hard and Extra Hard flags. It still exposed the same six entries on
+the Additional Quests tab, which the English patch labels Steel
+Wastelands 4. The Japanese archive showed the same six entries on the
+same fixture. The visible Steel Wasteland Time Attack comes from update
+quest `201910`. The four installed DLC challenge quests and the paid
+side-story episodes were unavailable in the tested fixtures.
+
+Sega lists the free Makia prologue as the prerequisite for either
+paid episode 1. A naturally progressed save with a paid episode and
+a DLC challenge visible is needed for the remaining entry checks.
+[Sega's add-on quest list](https://psnova.sega.jp/dlc/quest/)
+
+Evidence is under `build/phase5-signoff/`.
