@@ -78,9 +78,9 @@ class FakeDriver:
                     writer.writerow((f'{i * self.sample_step:.1f}', f'chunk-{self.done}',
                                      self.fps, self.ms, 960, 544))
         for step in steps.split(','):
-            if step.startswith('shot:') and not self.skip_shots:
+            if step.startswith('frame:') and not self.skip_shots:
                 content = b'identical' if self.same_shots else f'shot-{self.done}'.encode('utf-8')
-                with open(step[5:], 'wb') as handle:
+                with open(step[6:], 'wb') as handle:
                     handle.write(content)
         self.done += 1
         return 0, self.output
@@ -115,7 +115,7 @@ class TestEstimate(unittest.TestCase):
         self.assertAlmostEqual(field_session.estimate_steps(['hold:ls_up+ls_right:1500']), 1.65)
         self.assertAlmostEqual(field_session.estimate_steps(['square*3']), 1.35)
         self.assertAlmostEqual(field_session.estimate_steps(['l']), 0.45)
-        self.assertAlmostEqual(field_session.estimate_steps(['shot:x.png']), 0.5)
+        self.assertAlmostEqual(field_session.estimate_steps(['frame:x.png']), 0.5)
         self.assertAlmostEqual(field_session.estimate_steps(['mark:run-around']), 0.0)
 
 
@@ -138,7 +138,7 @@ class TestChunkSteps(unittest.TestCase):
     def test_screenshot_goes_after_the_label(self):
         steps = field_session.chunk_steps(2, 12.0, 'C:\\out\\shots\\0000.png')
         self.assertEqual(steps[0], 'mark:attack')
-        self.assertEqual(steps[1], 'shot:C:\\out\\shots\\0000.png')
+        self.assertEqual(steps[1], 'frame:C:\\out\\shots\\0000.png')
         self.assertIn('square*3', steps)
 
     def test_movement_camera_and_gameplay_inputs_all_appear(self):
@@ -306,9 +306,9 @@ class TestSoak(unittest.TestCase):
         soak = self.make(shot_every=10.0)
         self.assertEqual(soak.run(), 0)
         self.assertEqual(soak.screenshots, 3)
-        self.assertIn('shot:', self.driver.chunk_steps[0])
-        self.assertIn('shot:', self.driver.chunk_steps[1])
-        self.assertIn('shot:', self.driver.chunk_steps[2])
+        self.assertIn('frame:', self.driver.chunk_steps[0])
+        self.assertIn('frame:', self.driver.chunk_steps[1])
+        self.assertIn('frame:', self.driver.chunk_steps[2])
 
     def test_close_only_with_the_flag(self):
         self.assertEqual(self.make(close=True).run(), 0)

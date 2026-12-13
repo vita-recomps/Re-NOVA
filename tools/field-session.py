@@ -87,7 +87,7 @@ def estimate_steps(steps):
             total += int(step.split(':')[2]) / 1000.0 + 0.15
         elif step.startswith('wait '):
             total += int(step.split()[1]) / 1000.0
-        elif step.startswith('shot:'):
+        elif step.startswith('frame:'):
             total += 0.5
         elif not step.startswith('mark:'):
             _, _, count = step.partition('*')
@@ -100,7 +100,7 @@ def chunk_steps(index, chunk, shot_path=None):
     name, segments = MOVES[index % len(MOVES)]
     steps = [f'mark:{name}']
     if shot_path:
-        steps.append(f'shot:{shot_path}')
+        steps.append(f'frame:{shot_path}')
     total = estimate_steps(steps)
     for spec, seconds in segments:
         if spec.startswith('hold:'):
