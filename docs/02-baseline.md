@@ -1655,3 +1655,37 @@ Searching for Comrades on Normal with both players at the Quest Gate.
 Check for the guest's Depart prompt after Start Quest, entry into Steel
 Wastelands 1 on each PC and visible player movement in both directions.
 Keep both `vita3k.log` files.
+
+## Windows and Android LAN (2026-12-13)
+
+The Windows host and Thor Android arm64 guest ran PCSG00351 1.05 on
+NativeCPU at 30 FPS with separate copies of the room-unlocked save.
+The guest's character was renamed Thor. USB carried setup and test
+input. The games used LAN discovery without configured peers.
+
+The first host picked a virtual interface because its commented-out
+adapter setting resolved to index zero. With `adapter = auto` active by
+default (Vita3K `e31d3e24`), the host selected Wi-Fi and appeared in the
+guest's list. The guest ran the first debug APK, before the default
+changed. Both players entered the Quest Gate, the host started Searching
+for Comrades on Normal and the guest confirmed Depart.
+
+Both entered Steel Wastelands. Player movement replicated both ways,
+combat chains appeared on both screens and the guest waited at the last
+area until the host arrived. Both cleared the quest, advanced to The
+Demon Above Us and received rank B (175/300), 75 Gran Energy, 540 EXP,
+two Dendritic Materials and five Gran Pieces. Both saved and returned to
+Delta Valiant Exploration Base with the party intact. Neither log
+reported a native escape or a native-to-JIT call.
+
+The Thor used Turnip T23 and a staged filesystem with the optional
+English patch. The on-device build generated nine modules in 25.4 minutes
+including compilation and installation. This run did not exercise the
+initial file picker or the translation download.
+
+An in-place upgrade of the debug package from version code 1 to 2
+added the same adapter default as the Windows host and a 25-minute
+setup estimate. SHA-256 hashes matched for all nine compiled modules,
+the build record and four save files. Normal launcher startup skipped
+recompilation and Continue loaded Thor at the base with the post-quest
+Bridge summons. The full LAN run preceded the Android upgrade.

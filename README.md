@@ -1,11 +1,11 @@
 # Re:NOVA
 
-A PC port of **Phantasy Star Nova** (PS Vita, 2014, Japan only), built the
+A Windows and Android port of **Phantasy Star Nova** (PS Vita, 2014, Japan only), built the
 same way as its siblings [ss-delta](https://github.com/vita-recomps/ss-delta)
 (Soul Sacrifice Delta) and [utakata](https://github.com/vita-recomps/utakata)
 (Shinobido 2): the game's own code is recompiled ahead
 of time to native code and runs inside a fork of the Vita3K emulator, in a
-single-game executable, `re-nova.exe`.
+single-game executable on Windows or a standalone app on Android.
 
 **Status:** Phase 4 rendering verification is complete. Phase 5 PC
 features and Phase 6 ad hoc multiplayer are in progress. Update 1.05 runs
@@ -13,6 +13,9 @@ on NativeCPU, including the first
 story quest from start to finish. The six-area rendering sweep and Cast
 creator passed at 1× and 2×. See [the roadmap](docs/03-plan.md) and
 [baseline results](docs/02-baseline.md).
+
+The [Android arm64 build](docs/android.md) compiles your copy of update
+1.05 on the device. The first build took about 25 minutes on a Thor.
 
 ## Confirm button
 
@@ -50,8 +53,11 @@ guest confirms Depart when the quest details appear. The host sees
   player needs a save of their own that can reach the Multiplayer Room.
   Use `re-nova-player<N>.ini` to override settings for that copy, including
   `[multiplayer] gamepad = 1` through `4` to assign a controller.
-* **LAN (untested across PCs).** Set `[multiplayer] network = lan` and use player 1 on each
-  computer. The default adapter is `auto`. Set `adapter` to select a
+* **LAN.** A Windows host and an Android guest completed Searching for
+  Comrades together. Two Windows PCs remain untested. Set
+  `[multiplayer] network = lan` on Windows and use player 1 on each
+  device. Android uses LAN by default. The default adapter is `auto`.
+  Set `adapter` to select a
   network interface or `peers` to provide host addresses on a network
   without broadcasts.
 
