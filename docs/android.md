@@ -1,0 +1,49 @@
+# Android arm64
+
+Re:NOVA targets Android 9 or later on 64-bit ARM with Vulkan 1.1.
+The standalone APK includes the frontend and the tools to compile the
+player's own PCSG00351 1.05 installation on the device. It contains no
+game, firmware, native game modules or translation. The optional English
+patch and movie archive are available from [Arks-Layer](https://arks-layer.com/nova.html).
+
+## Developer build
+
+Use a recursive checkout with the pinned Vita3K and vita-recomp-kit
+submodules. For the native build use Linux with CMake, Ninja, a host
+C++ compiler and Android NDK r29. Packaging uses Python 3.12, JDK 21,
+Android SDK platform 35, build tools 35 and the fork's Gradle wrapper.
+Set `ANDROID_HOME` and `JAVA_HOME` for the SDK and JDK.
+
+```sh
+python3 -I tools/build-android.py --ndk "$ANDROID_HOME/ndk/29.0.14206865"
+adb install -r build/android/re-nova-debug.apk
+```
+
+The debug package is `io.github.vitarecomps.renova.debug`. Its saves
+and settings are separate from the release package
+`io.github.vitarecomps.renova`. Use `--package io.github.vitarecomps.renova.debug`
+with the kit's `android.py push` when targeting a debug install.
+
+For a split build, first build the native target on Linux.
+
+```sh
+cmake -S third_party/vita3k -B build/android/native -G Ninja \
+  -DPython3_EXECUTABLE="$(command -v python3.12)" \
+  -DCMAKE_TOOLCHAIN_FILE="$NDK/build/cmake/android.toolchain.cmake" \
+  -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=28 -DCMAKE_BUILD_TYPE=RelWithDebInfo \
+  -DVITA3K_GAMES_ONLY=ON -DUSE_DISCORD_RICH_PRESENCE=OFF
+cmake --build build/android/native --target re-nova -j4
+```
+
+Pass `--native-bin` pointing to the resulting `bin` folder on the
+packaging host. It must contain `libre-nova.so` and the four driver
+hook libraries. Use the same source revision on both hosts.
+The kit downloads the pinned build tools into `build/android/downloads`.
+Use `--tools` only to reuse the same checkout's prepared toolchain.
+Regenerate it whenever the kit, build inputs or toolchain lock changes.
+
+For a signed build add `--release --version <version> --code <integer>`
+and set the Gradle signing environment (`ANDROID_KEYSTORE`,
+`ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` and optionally
+`ANDROID_KEY_PASSWORD`). Increase the version code for each release.
+Verify signing and test an upgrade before distribution.

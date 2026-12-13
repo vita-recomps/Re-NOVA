@@ -844,8 +844,8 @@ game plays at the chosen scale and frame rate.
 * ☑ Recheck the early story quest launches. Searching for Comrades passed
   with two and four players and Seeking Gran Crystal passed with two.
   See the [Phase 6 baseline](02-baseline.md#ad-hoc-multiplayer-phase-6-2026-11-30).
-* ☐ Repeat the proven quest with one player per PC on a LAN, then test
-  four players across two PCs.
+* ☐ Repeat Searching for Comrades on a LAN with a Windows host and an
+  Android guest. Then test two Windows PCs and four players across two PCs.
 * ☐ Recheck the repeated overhead name seen with cloned saves.
 
 **Exit:** a 4-player quest across copies on one PC and across two PCs.
@@ -865,15 +865,21 @@ game plays at the chosen scale and frame rate.
 
 **Exit:** the story completes on NativeCPU with no port-side blocker.
 
-## Phase 8 — Release and platforms (M, then L per platform) ☐
+## Phase 8 — Release and platforms (M, then L per platform) ◐
+
+The first public release targets **Windows and Android arm64**. Start the
+Android build and cross-platform LAN checks before the campaign pass.
 
 * ☐ `make-dist.py` / setup from the dump, offline install, README with the
   Arks-Layer credit first, `dist-readme.txt`. The setup downloads the
   English patch (and the cutscene CPK) from arks-layer.com with the credit
   and link shown, or takes the player's own copy, or none (D7). Find the
   current build from Arks-Layer's page rather than a fixed file name.
-* ☐ Linux (Steam Deck), macOS (note the write-protect fault in #224),
-  Android, iOS, each following ss-delta's phases 11–15.
+* ◐ [Android](android.md). Build the standalone APK, verify the on-device
+  toolchain with PCSG00351 1.05, then test cold setup, gameplay, save
+  persistence, the optional English patch and a save-preserving upgrade.
+* ☐ Linux (Steam Deck), macOS (note the write-protect fault in #224)
+  and iOS, following ss-delta's platform work.
 
 ## After the first public release
 
