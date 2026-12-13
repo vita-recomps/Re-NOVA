@@ -17,6 +17,28 @@ creator passed at 1× and 2×. See [the roadmap](docs/03-plan.md) and
 The [Android arm64 build](docs/android.md) compiles your copy of update
 1.05 on the device. The first build took about 25 minutes on a Thor.
 
+## Windows setup
+
+Extract the complete Windows ZIP into a writable folder and run
+`re-nova.exe`. Select your own PCSG00351 game dump and update 1.05.
+Setup can import a combined ZIP or separate folders. Add any optional
+add-ons before starting the build. Keep the installed folder private.
+
+* **English** — Select **Download patch + movies** to get the current
+  translation directly from [Arks-Layer](https://arks-layer.com/nova.html),
+  or choose **Local files** for a patch ZIP or CPK and optional cutscene CPK.
+* **Japanese** — The initial default disables all rePatch overrides.
+  Existing mod files stay on disk.
+* **Offline** — Put both firmware files (`PSVUPDAT.PUP` and
+  `PSP2UPDAT.PUP`) in an `offline` folder next to the executable. Choose
+  Japanese or provide local English files. Setup downloads missing
+  firmware from Sony.
+
+Run `re-nova.exe --install` to change the language or add content later.
+Before updating, close the game and back up `fs` and `re-nova.ini`.
+Extract the new package into the same folder and run the executable again.
+See the [Windows build and test guide](docs/windows.md) for developer steps.
+
 ## Confirm button
 
 Open Re:NOVA Settings → Game → Confirm button, or set
