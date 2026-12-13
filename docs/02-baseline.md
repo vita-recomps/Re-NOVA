@@ -1689,3 +1689,56 @@ setup estimate. SHA-256 hashes matched for all nine compiled modules,
 the build record and four save files. Normal launcher startup skipped
 recompilation and Continue loaded Thor at the base with the post-quest
 Bridge summons. The full LAN run preceded the Android upgrade.
+
+## Windows installer and opening campaign
+
+Tested December 13–14, 2026.
+
+The Windows ZIP was built from the Re:NOVA frontend at Vita3K
+`f6d5c4e2` and the kit at `028b62d`. Its setup includes the compiler
+and embedded Python. The ZIP passed the payload checks and a CRC read
+of every entry. The setup window opened with Japanese selected. Its
+download control passed the UI check. The actual installs used the
+bundled interpreter and setup CLI.
+
+* An isolated first build used the encrypted PCSG00351 ZIP with its
+  licence and update, local firmware PUPs and the local English patch.
+  The importer recognized 1.05 after decryption and generated all nine
+  native modules (39,704 functions in eboot, no fallback functions).
+  Setup took about 27 minutes on this PC. A base-only 1.00 dump and an
+  update-only folder both failed before firmware download.
+* Unpacking the new ZIP over that earlier trial, running the updater
+  and repeating the original import each kept the nine DLLs, INI and
+  four copied save files byte-identical. The native manifests matched.
+  Local patch and movie selection worked. Japanese mode disabled
+  rePatch and loaded the copied character at the base with Japanese UI.
+* The packaged downloader found the v1.1.0 patch and cutscenes on
+  Arks-Layer's page. The log identified the new patch at launch. A
+  fresh Hunter completed character creation, saved, played the subtitled
+  opening, cleared all four training lessons and finished the first
+  field quest at rank B (174/300), reaching level 3. Some scenes were
+  skipped. The game used NativeCPU and reported zero escapes and zero
+  native-to-JIT calls over 34,125,626,297 native instructions.
+* Installing 25 plain add-ons after the first quest preserved the same
+  14 files. After restart the game opened all 25 archives and loaded
+  the new character at the base. The first Bridge briefing and tutorials
+  unlocked the Multiplayer Room through normal play. The saved unlock
+  reloaded on the next launch.
+* The first solo attempt at Searching for Comrades ended in an
+  incapacitation and return to base. Adding Lutina through Party Members
+  and retrying cleared the quest on Normal at rank A (229/300, 792 EXP).
+  The character reached level 5 and saved at The Demon Above Us.
+  After a restart with all 25 add-ons, the Bridge briefing directed
+  the character to Sharon at the lab. She unlocked Seeking of Gran
+  Crystals. A further restart confirmed it was selectable under the
+  shorter English name Seeking Gran Crystal in Steel Wastelands 1.
+  The quest and briefing sessions logged 18,634,248,526 and
+  7,069,603,887 native instructions respectively, both with zero
+  escapes and zero native-to-JIT calls.
+
+The English patch still shows Japanese text under the English headings
+of the 1.02, 1.03 and 1.05 update notices. This matches the earlier
+translation finding in the Vita3K comparison. The Windows session had
+no audio output device. Audio sync and dropout checks remain open.
+The short 60 FPS attempt was stopped and 30 FPS with VSync restored.
+It does not count toward the two-hour active field test.

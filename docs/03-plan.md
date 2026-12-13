@@ -851,16 +851,22 @@ game plays at the chosen scale and frame rate.
 
 **Exit:** a 4-player quest across copies on one PC and across two PCs.
 
-## Phase 7 — Compatibility pass and playthrough (L) ☐
+## Phase 7 — Compatibility pass and playthrough (L) ◐
 
-* ☐ Story playthrough on native code with the EN patch, in saves at each
+* ☑ [Packaged Windows opening](02-baseline.md#windows-installer-and-opening-campaign).
+  New Game through training, Steel Wastelands 1, the base, the first
+  Bridge briefing and the Multiplayer Room unlock. Reloaded both base saves,
+  cleared Searching for Comrades and reloaded The Demon Above Us at level 5.
+  Verified Seeking Gran Crystal at the Quest Gate after a further restart.
+* ◐ Story playthrough on native code with the EN patch, in saves at each
   chapter, long sessions (audio dropout check as in utakata). Include a
   **2-hour session into the planet fields at 60 fps**: the other port
   falls to 8–16 fps there after a long session (cause unknown); watch the
   log's hitches and the frame rate over time.
   The Phase 5 aged save-list replay reached Steel Wastelands 1 after
   2 h 25 min and averaged 59.90 FPS in the first encounter. See
-  `02-baseline.md`. The active playthrough is still pending.
+  `02-baseline.md`. Defer the active 60 FPS run to a local display session
+  with working audio. Keep 30 FPS as the default.
 * ☐ Each finding sorted by the triage rule: port bug, Vita3K bug, or patch
   bug (patch bugs go to the owner to report to Arks-Layer).
 
@@ -870,11 +876,9 @@ game plays at the chosen scale and frame rate.
 
 The first public release targets **Windows and Android arm64**.
 
-* ☐ `make-dist.py` / setup from the dump, offline install, README with the
-  Arks-Layer credit first, `dist-readme.txt`. The setup downloads the
-  English patch (and the cutscene CPK) from arks-layer.com with the credit
-  and link shown, or takes the player's own copy, or none (D7). Find the
-  current build from Arks-Layer's page rather than a fixed file name.
+* ☑ [Windows setup](windows.md) with the kit's `make-setup.py`, offline
+  firmware, on-PC compilation, add-on import, language selection (D7),
+  upgrade and reinstall checks. Keep `make-dist.py` for private tests.
 * ☑ [Android debug APK](android.md). Verified on-device compilation of
   PCSG00351 1.05, English gameplay and save reload after an in-place upgrade.
 * ☐ Test a signed Android release from a clean install through the file
