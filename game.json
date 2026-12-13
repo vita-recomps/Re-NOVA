@@ -1,6 +1,7 @@
 {
-  "_comment": "Read by third_party/recomp/tools (install-game.py, make-dist.py; see gameproject.py). Preliminary (Phase 0): 'modules' lists what a 45 s --dump-elfs run loaded; libult, libsmart and libface (bundled) are added once a longer dump shows when they load. libscemp4 loads at a different address per movie (01-research), which Phase 3 settles.",
+  "_comment": "Desktop and Android setup share the nine native modules and the 1.05 eboot override. See docs/01-research.md for module coverage.",
   "id": "re-nova",
+  "android_package": "io.github.vitarecomps.renova",
   "name": "Phantasy Star Nova",
   "title_id": "PCSG00351",
   "eboot_sha256": {
