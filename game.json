@@ -2,6 +2,7 @@
   "_comment": "Desktop and Android setup share the nine native modules and the 1.05 eboot override. See docs/01-research.md for module coverage.",
   "id": "re-nova",
   "android_package": "io.github.vitarecomps.renova",
+  "android_build_minutes": 25,
   "name": "Phantasy Star Nova",
   "title_id": "PCSG00351",
   "eboot_sha256": {
