@@ -49,12 +49,14 @@ The dump's own copies of these (`app/`, `patch/`) are encrypted.
 | Build | Date | Size | SHA-1 |
 |---|---|---|---|
 | "formal 1.0 release" = arks-layer.com's `Nova EN Patch v1.0.1.zip` (the reference, D3; MD5 `69ffafa966fd6932775c60c5d84f3b3d`, both hashes as published in the GBATemp thread) | 2026-11-12 (zip dated 11-13) | 233,072,176 | `af1f1669bc8471ce80669baa6cc2f7c67d637d08` |
+| Arks-Layer direct download v1.1.0 | fetched 2026-12-13 | 239,715,792 | `b5977b1693e99d4d3c17de48d5c545d2889a4dbe` |
 | the dump's | 2024-08-26 | 232,657,896 | `8e8625076e556ad53a86dc882cc380bc635aa358` |
 | beta (Discord) | 2026-10-24 | 231,492,320 | `72cc638392dd72ee190b81face67b5e5888d74f6` |
 | beta (Discord) | 2026-10-24 | 170,634,536 | `0b745c96e5643356fad4861dab72d78da8441944` |
 
 English cutscenes (`NOVA_FileList_Vita_movie.cpk`, 2022 hard-subbed build):
-395,276,064 bytes, CRC32 `5dee36d9` (the dump's copy).
+395,276,064 bytes, CRC32 `5dee36d9` (the dump's copy). The direct download
+on 2026-12-13 was 395,276,064 bytes, SHA-1 `ce6f017f8902b247ebec38840bb34270d7916bca`.
 
 ## Add-ons (plain dumps, `<id>/<id>.cpk`)
 
