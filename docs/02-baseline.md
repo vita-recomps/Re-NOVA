@@ -1560,3 +1560,98 @@ a DLC challenge visible is needed for the remaining entry checks.
 [Sega's add-on quest list](https://psnova.sega.jp/dlc/quest/)
 
 Evidence is under `build/phase5-signoff/`.
+
+## Ad hoc multiplayer (Phase 6, 2026-11-30)
+
+The late-story `sweep-hub` fixture only offered the Bridge at the ship
+entrance. A copy seeded at step `1010081` played Fildia's first Bridge
+briefing, the following Lutina scene and the tutorials. The in-game
+Multiplayer Room tutorial appeared, and the save at step `1020040`
+offered Multiplayer Room at the ship entrance and the Bridge doorway.
+The test checkpoint is under `build/phase6/room-unlocked/`.
+
+Two Windows NativeCPU copies at 30 FPS used Vita users `00` and `01`
+and addresses `127.0.0.1` and `127.0.0.2`. Both Network Check dialogs
+started the NetCtl discovery loop, both received 80-byte advertisements
+from the other copy, and both bound host UDP 3663. On refresh, Peer2's
+list showed Nova. Traces show the 24-byte request and 76-byte response
+on the game socket, then packets in both directions after joining.
+Both games reached the same room with Nova and Peer2 in the party HUD.
+The local logs, port listings and captures are under
+`build/phase6/loopback/captures/`.
+
+After the two-player check, four Windows copies used addresses
+`127.0.0.1` through `127.0.0.4` with all four game sockets bound to UDP
+3663. The three guests discovered and joined Nova's party. Each copy
+showed the other three characters in its party HUD. A sample of all
+four logs in the room showed sends and receives between every pair.
+
+The first four-player Searching for Comrades attempt ended at the
+Quest Gate. The host reported that other players were waiting at the
+final retry. The saved guest screens show the state before that retry.
+Earlier two-player attempts at Searching for Comrades and Seeking Gran
+Crystal also ended at the gate. Their saved guest screens predate the
+host's Start Quest input. UDP 3663 traffic continued in these sessions.
+These captures establish that the party remained connected. The retest
+below captures the guest's state after Start Quest.
+
+Large Spire Reaching The Heavens on Hard launched with two players from
+a copied save at step `9090090`. Both players entered the Quest Gate
+before the host pressed Start Quest. The guest then received the quest
+details and selected Depart. Both loaded Large Spire 1, Area 1. Moving
+each player independently was visible in the other player's window.
+Both logs reported zero NativeCPU escapes and zero native-to-JIT calls.
+See `coop/late-start.jpg`, `coop/late-play.jpg`,
+`coop/late-host-motion.jpg` and `coop/late-two-p1.log` /
+`coop/late-two-p2.log` under the captures folder.
+
+A retest on the same NativeCPU build launched both earlier quests on
+Normal with two players. Searching for Comrades used the original
+`room-unlocked` checkpoint with a distinct name on the guest's copy.
+The host confirmed the difficulty and waited for the Party Members /
+Start Quest menu to settle with the guest already at the Quest Gate.
+The guest received Depart and both players loaded the quest. The guest
+also saw the host move in the field. For Seeking Gran Crystal, the only
+other change to the checkpoint was the story step `2040010`. The guest
+entered the gate after the host pressed Start Quest, received Depart,
+and both players loaded into the field. See `coop/stall-early-area.jpg`,
+`coop/stall-early-approach.jpg` and `coop/stall-crystal-area.jpg`.
+The edited `2040010` fixture from the earlier experiment also launched
+Seeking Gran Crystal with the host pressing Start Quest about half a
+second after confirming the difficulty. See `coop/stall-seeded-area.jpg`.
+
+The original Searching for Comrades checkpoint also launched on Normal
+with four players after the host spent about 8½ minutes at the Quest
+Gate. All three guests received Depart after Start Quest. The host
+continued to display “Other players are not ready yet” while the first
+two guests had already confirmed and the fourth player was still
+waiting for input. After the last Depart, all four entered Steel
+Wastelands 1 and the other peers saw player 4 walk away from spawn.
+See `coop/stall-four-aging-start.jpg`, `coop/stall-four-last-ready.jpg`,
+`coop/stall-four-comrades-area.jpg`, and `coop/stall-four-comrades-motion.jpg`.
+The earlier stall had no confirmed reproduction in these retests,
+which used the same executable as the archived attempts.
+
+Large Spire Reaching The Heavens launched on Hard with all four loopback peers using
+copies of the late-story checkpoint. Each guest received the quest
+details and confirmed Depart. All four reached Area 1, and all three
+other windows showed player 4 walking away from the spawn point. Party
+HUD entries had distinct names. In the host's field view, all three
+remote avatars carried the same overhead name, `Peer4`. Retest that
+label with independently created characters before attributing it to the
+port. See `coop/four-depart.jpg`, `coop/four-late-instance.jpg`, and
+`coop/four-late-motion.jpg` under the captures folder. The field trace
+shows traffic in both directions for every pair on UDP 3663
+(`coop/late-four-field-packets.txt`). All four logs reported zero
+NativeCPU escapes and zero native-to-JIT calls.
+
+For the first two-PC test, use the same 1.05 NativeCPU build at 30 FPS
+and a copy of the `1020040` checkpoint on each PC. The local fixture is
+under `build/phase6/room-unlocked/`. Use one player 1 process per
+machine with `[multiplayer] network = lan` and `adapter = auto` on the
+same LAN. Set `[debug] net_trace = true` on both copies to record discovery
+and game traffic. Refresh the guest's list, join Nova and repeat
+Searching for Comrades on Normal with both players at the Quest Gate.
+Check for the guest's Depart prompt after Start Quest, entry into Steel
+Wastelands 1 on each PC and visible player movement in both directions.
+Keep both `vita3k.log` files.

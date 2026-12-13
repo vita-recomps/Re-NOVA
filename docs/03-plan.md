@@ -824,14 +824,29 @@ ending check passed on the same build.
 **Exit:** the settings work from the INI, a hardware save loads, and the
 game plays at the chosen scale and frame rate.
 
-## Phase 6 — Ad hoc multiplayer (M) ☐
+## Phase 6 — Ad hoc multiplayer (M) ◐
 
-* ☐ Reuse ss-delta's Phase 10 (ad hoc via Vita3K, 127.0.0.N, `--player N`,
-  LAN). Online (PSN) modes are out of scope: their servers are gone.
-* ☐ Trace the [1.05 call path](01-research.md#ad-hoc-multiplayer-calls-eboot-105)
-  on two peers. Check ad hoc Network Check dialog completion, local bind
-  on guest port 3658 and virtual port 5, peer enumeration, and packet
-  traffic before the four-player loopback and LAN tests.
+* ☑ Reuse ss-delta's Phase 10 (ad hoc via Vita3K, 127.0.0.N, `--player N`,
+  LAN). Re:NOVA's profile enables per-player saves, settings and logs
+  and exposes local and LAN settings.
+* ☑ Trace the [1.05 call path](01-research.md#ad-hoc-multiplayer-calls-eboot-105)
+  on two peers. Windows loopback passed Network Check, bound both game
+  sockets to host UDP 3663 (guest port 3658 and virtual port 5), and
+  exchanged discovery and game datagrams. The host appeared in the
+  guest's refreshed party list.
+* ☑ Form a four-player party on Windows loopback. All four bound their
+  own UDP 3663 socket, showed the full party and sent and received game
+  datagrams with every other peer.
+* ☑ Launch a two-player quest on Windows loopback. Both peers entered
+  Large Spire Reaching The Heavens on Hard and saw each other move.
+* ☑ Launch the same quest with four Windows loopback peers. All four
+  reached Area 1, with player 4's movement visible on the other copies.
+* ☑ Recheck the early story quest launches. Searching for Comrades passed
+  with two and four players and Seeking Gran Crystal passed with two.
+  See the [Phase 6 baseline](02-baseline.md#ad-hoc-multiplayer-phase-6-2026-11-30).
+* ☐ Repeat the proven quest with one player per PC on a LAN, then test
+  four players across two PCs.
+* ☐ Recheck the repeated overhead name seen with cloned saves.
 
 **Exit:** a 4-player quest across copies on one PC and across two PCs.
 

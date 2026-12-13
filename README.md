@@ -7,8 +7,9 @@ same way as its siblings [ss-delta](https://github.com/vita-recomps/ss-delta)
 of time to native code and runs inside a fork of the Vita3K emulator, in a
 single-game executable, `re-nova.exe`.
 
-**Status:** Phase 4 rendering verification is complete and Phase 5 PC
-features are in progress. Update 1.05 runs on NativeCPU, including the first
+**Status:** Phase 4 rendering verification is complete. Phase 5 PC
+features and Phase 6 ad hoc multiplayer are in progress. Update 1.05 runs
+on NativeCPU, including the first
 story quest from start to finish. The six-area rendering sweep and Cast
 creator passed at 1× and 2×. See [the roadmap](docs/03-plan.md) and
 [baseline results](docs/02-baseline.md).
@@ -31,6 +32,28 @@ With `[controls] pstv_mode = true` in `re-nova.ini`, **F** (L3) cycles the
 area map and **H** (R3) toggles free aim. The corresponding controller
 buttons do the same. Change the keys in Settings → Controls or under
 `[keyboard]` in `re-nova.ini`.
+
+## Ad hoc multiplayer
+
+After Fildia's first briefing on the Bridge, finish the following
+tutorials to unlock the Multiplayer Room at the ship entrance. Use its
+Multiplayer Counter to form or join a party. The joining player presses
+Start to refresh the list. Once the party forms, everyone enters the
+Quest Gate. The host chooses the quest and presses Start Quest, and each
+guest confirms Depart when the quest details appear. The host sees
+“Other players are not ready yet” while guests are confirming.
+
+* **Same PC.** Set `[multiplayer] network = local` in `re-nova.ini`. This
+  is the Windows default. Start `re-nova.exe` for player 1, then use
+  `re-nova.exe --player 2`, `--player 3` or `--player 4` for additional
+  players. Each copy uses its own Vita user, save and log. Each additional
+  player needs a save of their own that can reach the Multiplayer Room.
+  Use `re-nova-player<N>.ini` to override settings for that copy, including
+  `[multiplayer] gamepad = 1` through `4` to assign a controller.
+* **LAN (untested across PCs).** Set `[multiplayer] network = lan` and use player 1 on each
+  computer. The default adapter is `auto`. Set `adapter` to select a
+  network interface or `peers` to provide host addresses on a network
+  without broadcasts.
 
 ## Credits
 

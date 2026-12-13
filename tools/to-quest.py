@@ -4,7 +4,7 @@ Each step presses a button only when the screen shows what that step expects (a 
 matched against a screenshot), so loading times and menu timing don't matter.
 
 usage: python -X utf8 -I tools/to-quest.py <folder with re-nova.exe> [--shots DIR] [--from-title]
-           [--until DESTINATION] [--timeout S] [--exe NAME]
+           [--until DESTINATION] [--timeout S] [--exe NAME] [--player N]
          (the game must already be started: v3kdrive.py <folder> --exe re-nova.exe start)
          default: boot -> title -> Continue -> slot 1 -> loaded -> advance until the field HUD
          --until wastelands: wait for the Steel Wastelands 1 spawn minimap and the field HUD
@@ -126,15 +126,19 @@ def which(img):
 
 
 class Run:
-    def __init__(self, folder, shots, exe):
+    def __init__(self, folder, shots, exe, player=1):
         self.folder, self.shots, self.exe = folder, shots, exe
+        self.player = player
         self.n = 0
         os.makedirs(shots, exist_ok=True)
 
     def buttons(self):
         """Return the physical game confirm, game cancel and Vita dialog confirm buttons."""
         if self.exe.lower() == 're-nova.exe':
-            path = os.path.join(self.folder, 're-nova', 'vita3k.log')
+            path = os.path.join(self.folder, 're-nova')
+            if self.player > 1:
+                path = os.path.join(path, f'player{self.player}')
+            path = os.path.join(path, 'vita3k.log')
             try:
                 with open(path, encoding='utf-8', errors='replace') as log:
                     layouts = re.findall(r'confirm_button: (Circle|Cross)\s*$', log.read(), re.MULTILINE)
@@ -148,7 +152,8 @@ class Run:
 
     def press(self, steps):
         result = subprocess.run([sys.executable, '-X', 'utf8', '-I', DRIVE,
-                                 self.folder, '--exe', self.exe, 'run', steps, os.devnull],
+                                 self.folder, '--exe', self.exe, '--player', str(self.player),
+                                 'run', steps, os.devnull],
                                 capture_output=True, text=True)
         if result.returncode:
             sys.exit(f'to-quest: the driver failed: {(result.stdout + result.stderr).strip()}')
@@ -247,6 +252,7 @@ class Run:
         driver = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(driver)
         driver.ROOT = self.folder
+        driver.PLAYER = self.player
         driver.select_frontend(self.folder, self.exe, None)
         hwnd, _ = driver.game_window()
         if not hwnd:
@@ -318,7 +324,13 @@ def main():
     def opt(name, default):
         return args[args.index(name) + 1] if name in args else default
 
-    run = Run(folder, opt('--shots', os.path.join('build', 'to-quest')), opt('--exe', 're-nova.exe'))
+    player = opt('--player', '1')
+    if player not in ('1', '2', '3', '4'):
+        sys.exit('to-quest: --player must be 1, 2, 3 or 4')
+    shots = os.path.join('build', 'to-quest')
+    if player != '1':
+        shots = os.path.join(shots, f'player{player}')
+    run = Run(folder, opt('--shots', shots), opt('--exe', 're-nova.exe'), int(player))
     until = opt('--until', 'field')
     if until not in ('field', 'title', *FIELD_ROUTES):
         sys.exit(f'to-quest: unknown destination {until}')
