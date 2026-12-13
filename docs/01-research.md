@@ -344,11 +344,9 @@ eboot (`docs/hashes.md`). Addresses are Thumb instruction addresses.
 The eboot imports no `sceNetCtlAdhocConnect` or direct AdhocMatching/RUDP
 entry points. Vita3K's `SceCommonDialog` handler already wakes the
 `SceNetCtl` discovery worker for mode 1, and its `SceNet` P2P socket owns
-the guest-to-host port mapping. Nova's profile still needs the
-`multiplayer` opt-in for `--player N`. Phase 6 needs live traces of dialog
-completion, bind, peer enumeration and traffic before the four-player
-loopback and LAN acceptance runs. The shared runtime logs P2P datagrams
-with `VITA3K_NET_TRACE=1`.
+the guest-to-host port mapping. Nova's profile opts into `--player N`
+and uses ss-delta's loopback and LAN setup. The shared runtime logs P2P
+datagrams with `VITA3K_NET_TRACE=1`.
 
 ## Recompiler coverage (Phase 3, 2026-11-25)
 
