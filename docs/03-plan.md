@@ -863,13 +863,16 @@ neither that its unlock works nor that the quest can be completed.
   Bridge briefing and the Multiplayer Room unlock. Reloaded both base saves,
   cleared Searching for Comrades and reloaded The Demon Above Us at level 5.
   Verified Seeking Gran Crystal at the Quest Gate after a further restart.
-* ☐ Sample middle, late, final and postgame steps. Play consecutive
+* ☑ [Reusable edited saves](sweep.md) for the Bridge, final quest,
+  postgame and crew tutorial. Keep private inputs out of the repository.
+* ◐ Sample middle, late, final and postgame steps. Play consecutive
   objectives without intervening edits at several points. Check real-time
   and prerendered scenes, English and Japanese, and chapter transitions.
 * ◐ Enter every major biome, fight representative bosses including a
   Gigantes, and exercise each playable class and weapon category.
   [Level 60 Hunter under RDP](02-baseline.md#public-alpha-sweep-under-windows-rdp)
-  reached Nova Interior combat and Gran Water Rig 2. Neither quest was cleared.
+  reached Nova Interior combat and Gran Water Rig 2. The level 150
+  [final quest replay](sweep.md) reached the Gigantes fight with Lutina.
 * ☐ Exercise crafting, upgrades, facilities, crew and customization.
   Launch representative add-on quests. Record missing prerequisites.
 * ◐ Save from edited states, restart, reload and verify quest, inventory
@@ -877,7 +880,8 @@ neither that its unlock works nor that the quest can be completed.
   and compare with Vita3K before assigning a cause. Step `9090090`
   passed a save and reload after incapacitation and return to base.
 * ☐ Check midgame and late-game multiplayer between Windows and Android.
-* ☐ Run **two hours of active 60 FPS field play**. Track hitches and FPS
+* ☐ Owner's overnight run, deferred from the short sweep. Run **two hours
+  of active 60 FPS field play**. Track hitches and FPS
   over time. Check audio sync and dropouts with a working output device.
   The Phase 5 aged save list and short samples do not meet this target.
   Keep 30 FPS as the default.
