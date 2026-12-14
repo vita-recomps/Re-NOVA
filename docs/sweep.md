@@ -17,7 +17,7 @@ at `build/input/field` and the natural level 5 save after Sharon at
 python -I tools/sweep-save.py build/input/field build/fixtures/bridge --step 6030060
 python -I tools/sweep-save.py build/input/field build/fixtures/final --step 9040010 --hunter-level 150 --energy 5000000 --quest 90030:3:vh --quest 90040:3:vh
 python -I tools/sweep-save.py build/input/field build/fixtures/post --step 9090090 --hunter-level 150 --energy 5000000 --quest 90030:3:vh --quest 90040:3:vh --flag 501 --flag 521 --flag 404 --flag 686 --flag 687 --flag 690 --flag 691
-python -I tools/sweep-save.py build/input/sharon build/fixtures/crew --step 3000030 --energy 5000000 --hunter-level 60 --flag 685 --flag 687 --flag 688 --flag 689 --flag 226 --quest 20010:4 --quest 20020:4 --quest 20030:4 --quest 20040:4
+python -I tools/sweep-save.py build/input/sharon build/fixtures/crew --step 3000010 --energy 5000000 --hunter-level 60 --quest 20010:4 --quest 20020:4 --quest 20030:4 --quest 20040:4
 ```
 
 `--quest ID` adds a missing entry and preserves any existing ranks.
@@ -42,6 +42,22 @@ Arks-Layer v1.1.0, muted. All runs used the isolated Windows setup.
 | Post | Loaded the level 150 Hunter with 5,000,000 Gran Energy. Entered the Bridge. | A populated base and all postgame quests remain unverified. |
 
 These three sessions reported zero NativeCPU escapes and zero native-to-JIT calls.
+The first postgame and LAN runs used the superseded flag offset.
+Their field observations stand, but they do not establish which flags
+unlocked content. The commands here use the corrected story table.
+
+### Grand Act I
+
+Start at 3000010 and let the game initialize Grand Act I. At 3000030
+walk into the ship doorway and wait for the destination menu. Choose
+Cold Sleep Chamber and follow the tutorial to 3000042. At the counter,
+defrost all four section leaders and confirm the automatic save.
+The game awarded five Scape Dolls. Save at 3000045 and take the door to
+the Bridge. The next briefing returned the Hunter to base at 3200010.
+Talk to Sharon and spend 5,000 Gran Energy on research at the lab.
+The Pile and Buster tutorial played, the Pile was awarded and the save
+retained 4,995,000 Gran Energy. Crew Assignment was still disabled.
+No further edits were made between the chapter card and this save.
 
 ## Windows and Android LAN
 

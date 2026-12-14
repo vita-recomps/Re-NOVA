@@ -14,8 +14,8 @@ QUEST_OFFSET = 0x3FF54
 QUEST_COUNT_OFFSET = 0x408B4
 QUEST_CAPACITY = 300
 ENERGY_OFFSET = 0x4442C
-FLAGS_OFFSET = 0x8AC34
-FLAG_COUNT = 1344
+FLAGS_OFFSET = 0x3B23C
+FLAG_COUNT = (PROGRESS_OFFSET - FLAGS_OFFSET) * 8
 DIFFICULTIES = ("normal", "hard", "vh", "sh", "ex")
 
 
@@ -80,7 +80,7 @@ def apply_edits(data, count, progress=None, hunter_level=None, energy=None,
 
     for flag in flags:
         if not 0 <= flag < FLAG_COUNT:
-            raise ValueError("flag must be from 0 through 1343")
+            raise ValueError(f"flag must be from 0 through {FLAG_COUNT - 1}")
         data[FLAGS_OFFSET + flag // 8] |= 1 << (flag % 8)
     return data
 

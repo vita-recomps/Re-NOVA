@@ -266,16 +266,21 @@ code is in this project. Little-endian throughout.
 | `0x408B4` (264,372) | 4 | the quest list's count |
 | `0x408B8` (264,376) | 64 × 8 | Promise Orders: id (i32) and 4 status bytes (byte 1 > 0: completed) |
 | `0x4442C` (279,596) | 4 | Gran Energy (soft cap 100,000,000) |
-| `0x8AC34` (568,372) | 1,344 bits | **event flags**, one bit each (bit `i % 8` of byte `i / 8`); their names are the game's `event_flag.csv` rows (base data, 1.05's update and `patch_event_flag.csv`) |
+| `0x3B23C` | 4,096 bits | **story event flags** in 1.05, bit `i % 8` of byte `i // 8` using the numeric key from `event_flag.csv`. The table ends immediately before story progress. |
 
 * File size: 569,108 bytes for 1.05 (ours), 569,116 for 1.00. No checksum,
   no compression, no encryption at the game's level.
 * Story progress reads as chapter, part, step: 2020015 is chapter 2, part
   020, step 015; a quest's difficulty needs a minimum (`pass_progress`,
   column 16 of `*.quest_difficulty.csv`).
-* Event flags: the game's setter is at `0x814236C6` (index ÷ 32 = word, 42
-  words); rows 770–1169 of a second flag type are 16-bit words at
-  `0x8ABB4`. The story opens a quest by adding it with results 0
+* December 14 sweep correction. Across the four Grand Act I resaves,
+  story bits 236–239 appeared on entering Cold Sleep, 240 after
+  defrosting, 242–243 and 1506 after the Bridge, and 271–274 and 516
+  after lab research. These track the event table at `0x3B23C`.
+  The earlier 42-word candidate at `0x8AC34` stayed byte-identical.
+  Its relationship to the setter at `0x814236C6` and the words at
+  `0x8ABB4` remains a **hypothesis**. Do not use it to seed story flags.
+  The story opens a quest by adding it with results 0
   (`0x817A40B8`).
 * With the story step, the available quests and the event flags in one
   file, a test save for any point of the story is a matter of writing

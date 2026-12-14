@@ -1753,8 +1753,9 @@ and applied the 60 FPS patch. The release default remains 30 FPS.
 
 * Copied the Phase 6 edited level 60 Hunter at step `9090090`. This
   fixture extends the room unlock save with quest IDs 10020 and 20010
-  at rank 4, 20510 and 20520 at rank 0, and flags 685, 688, 689 and
-  1211–1215. It does not test the original unlock sequence.
+  at rank 4, 20510 and 20520 at rank 0. Its intended flag edits used
+  the old offset (see the [save correction](01-research.md#save-format-savedata0bin)).
+  It does not test the original unlock sequence.
 * Quest Gate → Quests → eight right tab changes → Nova Interior →
   Fulfilling the Mission. Entered solo, moved, attacked and triggered
   the four-enemy encounter. Incapacitation before the Gigantes returned
