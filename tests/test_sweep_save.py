@@ -84,7 +84,8 @@ class SweepSaveTests(unittest.TestCase):
         for kwargs, message in [
             ({"hunter_level": 0}, "hunter level"),
             ({"quests": [(1, 5, "normal")]}, "quest rank"),
-            ({"flags": [1344]}, "flag"),
+            ({"flags": [4096]}, "flag"),
+            ({"flags": [-1]}, "flag"),
         ]:
             with self.subTest(message=message), self.assertRaisesRegex(ValueError, message):
                 sweep_save.apply_edits(bytearray(data), count, **kwargs)
@@ -97,6 +98,16 @@ class SweepSaveTests(unittest.TestCase):
         self.assertEqual(sweep_save.parse_quest("42"), (42, None, "normal"))
         with self.assertRaises(argparse.ArgumentTypeError):
             sweep_save.parse_quest("42:4:unknown")
+
+    def test_story_bits_match_observed_thaw_and_research_offsets(self):
+        data, count = sweep_save.load_save(self.source)
+        expected = bytearray(data)
+        expected[0x3B25A] |= 1  # 240, section leaders
+        expected[0x3B27C] |= 16  # 516, Pile
+        expected[0x3B2F8] |= 4  # 1506, Grand Act I tutorial
+        expected[0x3B43B] |= 128
+        sweep_save.apply_edits(data, count, flags=[240, 516, 1506, 4095])
+        self.assertEqual(data, expected)
 
     def test_edit_preserves_ranks_at_other_difficulties(self):
         data, count = sweep_save.load_save(self.source)
