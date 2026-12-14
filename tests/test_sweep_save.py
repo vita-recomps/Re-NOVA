@@ -1,0 +1,110 @@
+"""Synthetic-only tests for tools/sweep-save.py; no private fixture data."""
+import importlib.util
+import argparse
+import struct
+import tempfile
+import unittest
+from pathlib import Path
+
+MODULE = Path(__file__).resolve().parents[1] / "tools" / "sweep-save.py"
+spec = importlib.util.spec_from_file_location("sweep_save", MODULE)
+sweep_save = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(sweep_save)
+
+
+class SweepSaveTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        root = Path(self.temp.name)
+        self.source = root / "fixture"
+        self.source.mkdir()
+        data = bytearray(sweep_save.SAVE_SIZE)
+        struct.pack_into("<I", data, 0, sweep_save.HEADER_SIZE)
+        struct.pack_into("<I", data, sweep_save.QUEST_COUNT_OFFSET, 1)
+        struct.pack_into("<II", data, sweep_save.QUEST_OFFSET, 10020, 4)
+        struct.pack_into("<I", data, sweep_save.HUNTER_LEVEL_OFFSET, 12)
+        data[sweep_save.FLAGS_OFFSET] = 0x80
+        (self.source / "savedata0.bin").write_bytes(data)
+        for name in sweep_save.FILES[1:]:
+            (self.source / name).write_bytes((name + " synthetic").encode())
+        self.original = {name: (self.source / name).read_bytes() for name in sweep_save.FILES}
+
+    def test_round_trip_edits_and_preserves_original(self):
+        dest = Path(self.temp.name) / "edited"
+        self.assertEqual(sweep_save.main([
+            str(self.source), str(dest), "--step", "9090090", "--hunter-level", "150",
+            "--energy", "12345", "--quest", "10020", "--quest", "20010:3",
+            "--flag", "1", "--flag", "1343",
+        ]), 0)
+        data = (dest / "savedata0.bin").read_bytes()
+        self.assertEqual(len(data), sweep_save.SAVE_SIZE)
+        self.assertEqual(struct.unpack_from("<I", data)[0] & 0xFFFFF, sweep_save.HEADER_SIZE)
+        self.assertEqual(struct.unpack_from("<I", data, sweep_save.PROGRESS_OFFSET)[0], 9090090)
+        self.assertEqual(struct.unpack_from("<I", data, sweep_save.HUNTER_LEVEL_OFFSET)[0], 150)
+        self.assertEqual(struct.unpack_from("<I", data, sweep_save.ENERGY_OFFSET)[0], 12345)
+        self.assertEqual(struct.unpack_from("<I", data, sweep_save.QUEST_COUNT_OFFSET)[0], 2)
+        self.assertEqual(struct.unpack_from("<II", data, sweep_save.QUEST_OFFSET), (10020, 4))
+        self.assertEqual(struct.unpack_from("<II", data, sweep_save.QUEST_OFFSET + 8), (20010, 3))
+        self.assertTrue(data[sweep_save.FLAGS_OFFSET] & 2)
+        self.assertTrue(data[sweep_save.FLAGS_OFFSET + 167] & 0x80)
+        for name in sweep_save.FILES:
+            self.assertEqual((self.source / name).read_bytes(), self.original[name])
+            self.assertTrue((dest / name).is_file())
+        self.assertEqual((dest / "system.bin").read_bytes(), self.original["system.bin"])
+
+    def test_refuses_existing_destination_without_mutation(self):
+        dest = Path(self.temp.name) / "occupied"
+        dest.mkdir()
+        marker = dest / "keep"
+        marker.write_text("keep")
+        with self.assertRaisesRegex(ValueError, "already exists"):
+            sweep_save.main([str(self.source), str(dest)])
+        self.assertEqual(marker.read_text(), "keep")
+
+    def test_refuses_invalid_source_saves(self):
+        (self.source / "savedata0.bin").write_bytes(b"short")
+        with self.assertRaisesRegex(ValueError, "exactly 569108"):
+            sweep_save.load_save(self.source)
+
+    def test_refuses_bad_header_and_corrupt_quest_count(self):
+        data = bytearray((self.source / "savedata0.bin").read_bytes())
+        struct.pack_into("<I", data, 0, 0)
+        (self.source / "savedata0.bin").write_bytes(data)
+        with self.assertRaisesRegex(ValueError, "header"):
+            sweep_save.load_save(self.source)
+        struct.pack_into("<I", data, 0, sweep_save.HEADER_SIZE)
+        struct.pack_into("<I", data, sweep_save.QUEST_COUNT_OFFSET, 301)
+        (self.source / "savedata0.bin").write_bytes(data)
+        with self.assertRaisesRegex(ValueError, "quest count"):
+            sweep_save.load_save(self.source)
+
+    def test_refuses_bad_edits_and_full_table(self):
+        data, count = sweep_save.load_save(self.source)
+        for kwargs, message in [
+            ({"hunter_level": 0}, "hunter level"),
+            ({"quests": [(1, 5, "normal")]}, "quest rank"),
+            ({"flags": [1344]}, "flag"),
+        ]:
+            with self.subTest(message=message), self.assertRaisesRegex(ValueError, message):
+                sweep_save.apply_edits(bytearray(data), count, **kwargs)
+        struct.pack_into("<I", data, sweep_save.QUEST_COUNT_OFFSET, 300)
+        with self.assertRaisesRegex(ValueError, "table is full"):
+            sweep_save.apply_edits(data, 300, quests=[(999999, 1, "normal")])
+
+    def test_parser_handles_integer_forms(self):
+        self.assertEqual(sweep_save.parse_quest("0x123:4"), (0x123, 4, "normal"))
+        self.assertEqual(sweep_save.parse_quest("42"), (42, None, "normal"))
+        with self.assertRaises(argparse.ArgumentTypeError):
+            sweep_save.parse_quest("42:4:unknown")
+
+    def test_edit_preserves_ranks_at_other_difficulties(self):
+        data, count = sweep_save.load_save(self.source)
+        edits = [sweep_save.parse_quest(s) for s in ("10020:3:vh", "10020:1:vh")]
+        sweep_save.apply_edits(data, count, quests=edits)
+        self.assertEqual(struct.unpack_from("<II", data, sweep_save.QUEST_OFFSET),
+                         (10020, 4 | (1 << 6)))
+
+
+if __name__ == "__main__":
+    unittest.main()
