@@ -195,6 +195,34 @@ zero escapes and zero native-to-JIT calls. The previously observed
 slowdown did not recur. Both background load and presentation mode
 changed, so the cause remains unconfirmed.
 
+### Two-hour field test, December 14–15, 2026
+
+Used the manually assigned Newman Hunter save above with Arks-Layer
+v1.1.0, experimental 60 FPS, 1× Vulkan and in-game audio at 10.
+Selected Limit of Tolerance in Flame Highlands 2 on Hard. The party
+screen and field showed a solo Hunter. After engaging level 50 Kopa
+Yeden, ran the following from the project root with the game open.
+
+```powershell
+python -X utf8 -I tools/field-session.py build/m4/sweep --duration 7260 --target 60 --chunk 10 --shot-every 30 --out build/m4/soak1
+```
+
+* The game stayed in the field through 704 movement, camera, attack
+  and jump sequences. All 242 scene captures differed. Spot checks
+  throughout showed the same area and quest HUD. The Hunter finished
+  with 2,582 of 2,793 HP. This tests sustained input and rendering in
+  one area. It does not cover continuous enemy combat or a quest clear.
+* 10,163 irregular window-title readings over 7,263.7 seconds averaged
+  59.68 FPS. Median 60, minimum 56, slowest ten-second window 59.1,
+  largest sampling gap 3.3 seconds. Each half-hour averaged about
+  59.7 FPS. The runtime logged a 339 ms hitch during field entry before
+  measurement and none over 100 ms during the loop. Normal shutdown
+  reported zero escapes and zero native-to-JIT calls.
+* The Windows audio session meter for the game returned nonzero peaks
+  on all 70,269 readings across 7,070 seconds. This checks for sustained
+  silence in the sampled interval. Short glitches, audible distortion
+  and dialogue timing remain unverified.
+
 ## Windows and Android LAN
 
 Use the field resave for the host and a separate named guest save from
