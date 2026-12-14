@@ -24,6 +24,7 @@ class SweepSaveTests(unittest.TestCase):
         struct.pack_into("<I", data, sweep_save.QUEST_COUNT_OFFSET, 1)
         struct.pack_into("<II", data, sweep_save.QUEST_OFFSET, 10020, 4)
         struct.pack_into("<I", data, sweep_save.HUNTER_LEVEL_OFFSET, 12)
+        struct.pack_into("<H", data, sweep_save.INVENTORY_COUNT_OFFSET - 2, 200)
         data[sweep_save.FLAGS_OFFSET] = 0x80
         struct.pack_into("<HH", data, sweep_save.STORAGE_META_OFFSET, 2000, 0)
         (self.source / "savedata0.bin").write_bytes(data)
@@ -149,6 +150,53 @@ class SweepSaveTests(unittest.TestCase):
         struct.pack_into("<HH", data, sweep_save.STORAGE_META_OFFSET, 1, 0)
         with self.assertRaisesRegex(ValueError, "no free record"):
             sweep_save.apply_edits(data, 1, materials=[(77, 2), (78, 1)])
+
+    def test_training_kit_sets_class_levels_and_grants_missing_weapons(self):
+        data, _ = sweep_save.load_save(self.source)
+        struct.pack_into("<IHHI", data, sweep_save.INVENTORY_OFFSET,
+                         100, 1, 1, 1 << 16)
+        struct.pack_into("<IHHI", data, sweep_save.INVENTORY_OFFSET + 2 * sweep_save.RECORD_SIZE,
+                         10698, 1, 3, 1 << 16)
+        struct.pack_into("<H", data, sweep_save.INVENTORY_COUNT_OFFSET, 2)
+        before = bytes(data)
+        sweep_save.apply_edits(data, 1, training_kit="force")
+        self.assertEqual(struct.unpack_from("<I", data, sweep_save.CLASS_OFFSET)[0], 3)
+        self.assertEqual([struct.unpack_from("<I", data, offset)[0]
+                          for offset in sweep_save.CLASS_LEVEL_OFFSETS], [150] * 4)
+        self.assertEqual(struct.unpack_from("<H", data, sweep_save.INVENTORY_COUNT_OFFSET)[0], 11)
+        # Nine categories were missing; append after the highest occupied slot.
+        for n, category in enumerate((5, 6, 8, 10, 11, 12, 13, 14, 15), 3):
+            record = sweep_save.INVENTORY_OFFSET + n * sweep_save.RECORD_SIZE
+            self.assertEqual(struct.unpack_from("<IHHI", data, record),
+                             (10700 + n - 3, 1, category, 1 << 16))
+            self.assertFalse(any(data[record + 12:record + sweep_save.RECORD_SIZE]))
+        self.assertEqual(bytes(data[sweep_save.INVENTORY_OFFSET:
+                                    sweep_save.INVENTORY_OFFSET + sweep_save.RECORD_SIZE]),
+                         before[sweep_save.INVENTORY_OFFSET:
+                                sweep_save.INVENTORY_OFFSET + sweep_save.RECORD_SIZE])
+
+    def test_training_kit_parser_and_refusals(self):
+        args = sweep_save.parse_args(["source", "dest", "--training-kit", "ranger"])
+        self.assertEqual(args.training_kit, "ranger")
+        with self.assertRaises(SystemExit):
+            sweep_save.parse_args(["source", "dest", "--training-kit", "invalid"])
+        data, _ = sweep_save.load_save(self.source)
+        struct.pack_into("<H", data, sweep_save.INVENTORY_COUNT_OFFSET, 1)
+        with self.assertRaisesRegex(ValueError, "inventory count metadata"):
+            sweep_save.apply_edits(data, 1, training_kit="hunter")
+
+    def test_training_kit_checks_capacity_uid_and_conflicts(self):
+        data, _ = sweep_save.load_save(self.source)
+        with self.assertRaisesRegex(ValueError, "Hunter level 150"):
+            sweep_save.apply_edits(data, 1, hunter_level=1, training_kit="hunter")
+        struct.pack_into("<H", data, sweep_save.INVENTORY_COUNT_OFFSET - 2, 10)
+        with self.assertRaisesRegex(ValueError, "no free record"):
+            sweep_save.add_training_kit(data, "ranger")
+        struct.pack_into("<H", data, sweep_save.INVENTORY_COUNT_OFFSET - 2, 200)
+        struct.pack_into("<I", data, sweep_save.STORAGE_OFFSET, 0xFFFFFFFF)
+        struct.pack_into("<H", data, sweep_save.STORAGE_META_OFFSET + 2, 1)
+        with self.assertRaisesRegex(ValueError, "fresh u32"):
+            sweep_save.add_training_kit(data, "ranger")
 
     def test_story_bits_match_observed_thaw_and_research_offsets(self):
         data, count = sweep_save.load_save(self.source)
