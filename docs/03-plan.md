@@ -761,7 +761,7 @@ ending check passed on the same build.
   jump cancels put an upper bound of 760 ms for Sword and 560 ms for
   Partizan, measured from the opening input. The earliest accepted
   input remains unmeasured. Keep 60 FPS experimental, with 30 as the
-  default. Stable sign-off still needs the active Phase 7 playthrough
+  default. Stable sign-off still needs the active Phase 7 field session
   and cutscene audio timing checks.
 * ☑ **Confirm button**. Settings → Game → Confirm button writes
   `[game] confirm_button` in the INI. Circle is the default and the
@@ -851,26 +851,42 @@ game plays at the chosen scale and frame rate.
 
 **Exit:** a 4-player quest across copies on one PC and across two PCs.
 
-## Phase 7 — Compatibility pass and playthrough (L) ◐
+## Phase 7 — Public alpha compatibility sweep (L) ◐
+
+Use disposable copies of known saves. Keep the originals, edited inputs
+and in-game resaves separate and private. Record the starting step, edits,
+build, language, route and observed result. A seeded menu entry proves
+neither that its unlock works nor that the quest can be completed.
 
 * ☑ [Packaged Windows opening](02-baseline.md#windows-installer-and-opening-campaign).
   New Game through training, Steel Wastelands 1, the base, the first
   Bridge briefing and the Multiplayer Room unlock. Reloaded both base saves,
   cleared Searching for Comrades and reloaded The Demon Above Us at level 5.
   Verified Seeking Gran Crystal at the Quest Gate after a further restart.
-* ◐ Story playthrough on native code with the EN patch, in saves at each
-  chapter, long sessions (audio dropout check as in utakata). Include a
-  **2-hour session into the planet fields at 60 fps**: the other port
-  falls to 8–16 fps there after a long session (cause unknown); watch the
-  log's hitches and the frame rate over time.
-  The Phase 5 aged save-list replay reached Steel Wastelands 1 after
-  2 h 25 min and averaged 59.90 FPS in the first encounter. See
-  `02-baseline.md`. Defer the active 60 FPS run to a local display session
-  with working audio. Keep 30 FPS as the default.
+* ☐ Sample middle, late, final and postgame steps. Play consecutive
+  objectives without intervening edits at several points. Check real-time
+  and prerendered scenes, English and Japanese, and chapter transitions.
+* ☐ Enter every major biome, fight representative bosses including a
+  Gigantes, and exercise each playable class and weapon category.
+* ☐ Exercise crafting, upgrades, facilities, crew and customization.
+  Launch representative add-on quests. Record missing prerequisites.
+* ☐ Save from edited states, restart, reload and verify quest, inventory
+  and character state. Repeat suspected blockers with a natural save
+  and compare with Vita3K before assigning a cause.
+* ☐ Check midgame and late-game multiplayer between Windows and Android.
+* ☐ Run **two hours of active 60 FPS field play**. Track hitches and FPS
+  over time. Check audio sync and dropouts with a working output device.
+  The Phase 5 aged save list and short samples do not meet this target.
+  Keep 30 FPS as the default.
 * ☐ Each finding sorted by the triage rule: port bug, Vita3K bug, or patch
   bug (patch bugs go to the owner to report to Arks-Layer).
 
-**Exit:** the story completes on NativeCPU with no port-side blocker.
+**Alpha exit:** representative coverage above on NativeCPU, stable Windows
+and Android builds, working cross-platform play, no known reproducible
+port-side progression blocker or save corruption. Publish known issues
+and coverage gaps with the alpha. Full sequential story completion,
+exhaustive side quests, rare combinations and wider hardware coverage
+continue with post-release playtesting.
 
 ## Phase 8 — Release and platforms (M, then L per platform) ◐
 
