@@ -866,13 +866,16 @@ neither that its unlock works nor that the quest can be completed.
 * ☐ Sample middle, late, final and postgame steps. Play consecutive
   objectives without intervening edits at several points. Check real-time
   and prerendered scenes, English and Japanese, and chapter transitions.
-* ☐ Enter every major biome, fight representative bosses including a
+* ◐ Enter every major biome, fight representative bosses including a
   Gigantes, and exercise each playable class and weapon category.
+  [Level 60 Hunter under RDP](02-baseline.md#public-alpha-sweep-under-windows-rdp)
+  reached Nova Interior combat and Gran Water Rig 2. Neither quest was cleared.
 * ☐ Exercise crafting, upgrades, facilities, crew and customization.
   Launch representative add-on quests. Record missing prerequisites.
-* ☐ Save from edited states, restart, reload and verify quest, inventory
+* ◐ Save from edited states, restart, reload and verify quest, inventory
   and character state. Repeat suspected blockers with a natural save
-  and compare with Vita3K before assigning a cause.
+  and compare with Vita3K before assigning a cause. Step `9090090`
+  passed a save and reload after incapacitation and return to base.
 * ☐ Check midgame and late-game multiplayer between Windows and Android.
 * ☐ Run **two hours of active 60 FPS field play**. Track hitches and FPS
   over time. Check audio sync and dropouts with a working output device.
