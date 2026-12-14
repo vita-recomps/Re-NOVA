@@ -1742,3 +1742,36 @@ translation finding in the Vita3K comparison. The Windows session had
 no audio output device. Audio sync and dropout checks remain open.
 The short 60 FPS attempt was stopped and 30 FPS with VSync restored.
 It does not count toward the two-hour active field test.
+
+## Public alpha sweep under Windows RDP
+
+December 14, 2026. Rebuilt the Windows frontend at Vita3K `6ac76a0b2`
+with the RDP change from `fba2b0e09`. Used the installed 1.05 modules
+and Arks-Layer v1.1.0 in a separate test folder at 1× Vulkan. The
+runtime logged Immediate presentation with VSync on in an RDP session
+and applied the 60 FPS patch. The release default remains 30 FPS.
+
+* Copied the Phase 6 edited level 60 Hunter at step `9090090`. This
+  fixture extends the room unlock save with quest IDs 10020 and 20010
+  at rank 4, 20510 and 20520 at rank 0, and flags 685, 688, 689 and
+  1211–1215. It does not test the original unlock sequence.
+* Quest Gate → Quests → eight right tab changes → Nova Interior →
+  Fulfilling the Mission. Entered solo, moved, attacked and triggered
+  the four-enemy encounter. Incapacitation before the Gigantes returned
+  the Hunter to base after confirmation. Boss and clear remain open.
+* Across three input sequences, 22 irregular window-title samples
+  ranged from 56 to 60 FPS (arithmetic mean 59.27). This clears the old
+  32 FPS ceiling in active gameplay. It measures the game locally,
+  not frames delivered to the remote client. The session logged
+  3,997,340,259 native instructions, zero escapes and zero native-to-JIT
+  calls. Audio was muted. Long-run stability and audio remain open.
+* A manual save retained the story step, Hunter level and EXP, the
+  inventory record bytes and all 15 original quest IDs and ranks.
+  The game added eight quest records.
+* After restarting, the level 60 Hunter loaded at the base with
+  1,688 HP. Quest Gate → Quests → three right tab changes → Gran Water
+  Rig 2 → Legs Creeping the Water Rig. Entered solo, moved and attacked.
+  The 19 movement and attack samples ranged from 56 to 60 FPS (mean
+  59.47). Loading is excluded from both samples. This run logged
+  2,341,527,583 native instructions, zero escapes and zero native-to-JIT
+  calls. The original level 5 campaign slot still matched its backup.
