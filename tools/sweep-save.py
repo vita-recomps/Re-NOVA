@@ -23,6 +23,11 @@ STORAGE_OFFSET = 0x2294
 STORAGE_RECORDS = 5000
 RECORD_SIZE = 44
 STORAGE_META_OFFSET = 0x37DF4
+INVENTORY_COUNT_OFFSET = 0x2292
+CLASS_OFFSET = 0x3A3F4
+CLASS_LEVEL_OFFSETS = (0x3B448, 0x3B450, 0x3B458, 0x3B460)
+TRAINING_CLASSES = {"hunter": 1, "ranger": 2, "force": 3, "buster": 4}
+BASIC_WEAPON_CATEGORIES = (1, 3, 5, 6, 8, 10, 11, 12, 13, 14, 15)
 
 
 def load_save(source):
@@ -45,7 +50,9 @@ def load_save(source):
 
 
 def apply_edits(data, count, progress=None, hunter_level=None, energy=None,
-                quests=(), flags=(), materials=()):
+                quests=(), flags=(), materials=(), training_kit=None):
+    if training_kit is not None and hunter_level not in (None, 150):
+        raise ValueError("training kit requires Hunter level 150")
     if progress is not None:
         if not 0 <= progress <= 0xFFFFFFFF:
             raise ValueError("step must be an unsigned 32-bit integer")
@@ -89,7 +96,62 @@ def apply_edits(data, count, progress=None, hunter_level=None, energy=None,
             raise ValueError(f"flag must be from 0 through {FLAG_COUNT - 1}")
         data[FLAGS_OFFSET + flag // 8] |= 1 << (flag % 8)
     add_materials(data, materials)
+    if training_kit is not None:
+        add_training_kit(data, training_kit)
     return data
+
+
+def add_training_kit(data, training_kit):
+    """Set all class levels and grant missing basic weapon-category records."""
+    if training_kit not in TRAINING_CLASSES:
+        raise ValueError("training kit must be hunter, ranger, force, or buster")
+    capacity, occupied = struct.unpack_from("<HH", data, STORAGE_META_OFFSET)
+    if not 1 <= capacity <= STORAGE_RECORDS or occupied > capacity:
+        raise ValueError("invalid storage capacity/occupied metadata")
+
+    limit, item_count = struct.unpack_from("<HH", data, INVENTORY_COUNT_OFFSET - 2)
+    if not 1 <= limit <= INVENTORY_RECORDS:
+        raise ValueError("invalid inventory capacity")
+    existing = set()
+    free = []
+    highest = -1
+    max_uid = 10699
+    for slot in range(limit):
+        offset = INVENTORY_OFFSET + slot * RECORD_SIZE
+        if not any(data[offset:offset + RECORD_SIZE]):
+            free.append(slot)
+            continue
+        highest = slot
+        uid, kind, category, index = struct.unpack_from("<IHH2xH", data, offset)
+        max_uid = max(max_uid, uid)
+        if kind == 1 and index == 1:
+            existing.add(category)
+    if item_count != limit - len(free):
+        raise ValueError("inventory count metadata does not match populated records")
+
+    populated = 0
+    for offset in range(STORAGE_OFFSET, STORAGE_META_OFFSET, RECORD_SIZE):
+        if any(data[offset:offset + RECORD_SIZE]):
+            populated += 1
+            max_uid = max(max_uid, struct.unpack_from("<I", data, offset)[0])
+    if populated != occupied:
+        raise ValueError("storage occupied metadata does not match populated records")
+
+    missing = [k for k in BASIC_WEAPON_CATEGORIES if k not in existing]
+    if len(free) < len(missing):
+        raise ValueError("inventory has no free record slots for training kit")
+    if max_uid + len(missing) > 0xFFFFFFFF:
+        raise ValueError("no fresh u32 item UIDs remain")
+
+    # Append first to preserve existing gaps unless the tail is full.
+    free.sort(key=lambda slot: slot <= highest)
+    for uid, (category, slot) in enumerate(zip(missing, free), max_uid + 1):
+        offset = INVENTORY_OFFSET + slot * RECORD_SIZE
+        struct.pack_into("<IHH2xH", data, offset, uid, 1, category, 1)
+    struct.pack_into("<H", data, INVENTORY_COUNT_OFFSET, item_count + len(missing))
+    struct.pack_into("<I", data, CLASS_OFFSET, TRAINING_CLASSES[training_kit])
+    for offset in CLASS_LEVEL_OFFSETS:
+        struct.pack_into("<I", data, offset, 150)
 
 
 def add_materials(data, materials):
@@ -181,6 +243,8 @@ def parse_args(argv=None):
     parser.add_argument("--material", action="append", type=parse_material,
                         default=[], metavar="INDEX:COUNT",
                         help="add a type-3/category-3 material to storage")
+    parser.add_argument("--training-kit", choices=tuple(TRAINING_CLASSES),
+                        help="set all class levels to 150 and add missing basic weapons")
     return parser.parse_args(argv)
 
 
@@ -188,7 +252,7 @@ def main(argv=None):
     args = parse_args(argv)
     data, count = load_save(args.source)
     data = apply_edits(data, count, args.step, args.hunter_level, args.energy,
-                       args.quest, args.flag, args.material)
+                       args.quest, args.flag, args.material, args.training_kit)
     dest = args.dest
     if dest.exists():
         raise ValueError("destination already exists; choose a new directory")
