@@ -59,6 +59,54 @@ The Pile and Buster tutorial played, the Pile was awarded and the save
 retained 4,995,000 Gran Energy. Crew Assignment was still disabled.
 No further edits were made between the chapter card and this save.
 
+### Ending and facilities
+
+Copy the in-game save after research to `build/input/research`. The
+following separate seed starts after the last battle. It sets the final
+quest clear bit without marking the ending scripts complete.
+
+```powershell
+python -I tools/sweep-save.py build/input/research build/fixtures/ending --step 9090090 --hunter-level 150 --energy 5000000 --quest 90030:3:vh --quest 90040:3:vh --quest 35010:4 --quest 35020:4 --quest 40010:4 --quest 70030 --quest 75100 --quest 90020 --flag 501 --flag 521 --flag 404 --flag 686 --flag 687 --flag 690 --flag 691 --flag 685 --flag 688 --flag 689 --flag 400 --flag 401 --flag 402 --flag 403 --flag 407 --flag 410 --flag 411 --flag 412 --flag 244 --flag 245 --flag 246 --flag 247 --flag 241 --flag 1330 --flag 1331 --flag 1332
+```
+
+The ending sequence reached the credits, epilogue and postgame welcome
+panel. Some scenes were skipped. An in-game save at the base retained
+9090090 and had cleared bit 521. This run began separately from the
+Raven combat test.
+
+After talking to Sharon, the lab offered facility development and
+placement. Developed a level 1 Class Counter and Search Team HQ for
+500 Gran Energy each. Placed and moved the Class Counter on the middle
+level (5/100 cost). The HQ remained in storage. At the counter the
+Hunter switched to Ranger, Force and Buster. Equipped the Pile in slot
+one and saved with 209 HP and 4,999,000 Gran Energy. Crew assignment
+and equipment crafting still need separate checks. Both the Grand Act I
+and ending runs logged zero escapes and zero native-to-JIT calls.
+
+### Japanese reload and DLC
+
+Restart with `--set game.repatch=false` on a copy of the Buster save.
+The Japanese base showed the equipped Pile, 209 HP and the deployed
+counter in the distance. Enter the Quest Gate, choose Quests and go
+one tab left from Base to Additional Quests. The list included challenge
+entries missing in the earlier [add-on checks](02-baseline.md).
+
+* Ancient City Time Attack (archive 27) offered four level 150 presets.
+  Ranger entered the field with 3,215 HP. Twin machineguns dealt damage
+  and built a four-hit chain against a level 120 target. Rifle fire was
+  inconclusive. A Scape Doll revived the Ranger, then a later return
+  restored the level 1 Buster and Pile at base.
+* Steel Wasteland Point Attack (archive 28) started as Force with 2,958
+  HP. The timer, score, rod animation, enemy targeting, incapacitation
+  and revival worked. Neither challenge was cleared. The other challenge
+  entries and paid story episodes still need launch checks.
+* The Japanese session logged zero escapes and zero native-to-JIT calls.
+  Force encounter samples dropped to 19–40 FPS with hitches over 100 ms.
+  During the return to base, four concurrent .NET processes accounted
+  for about nine cores. Immediate presentation was still active. Repeat
+  on an idle host before attributing the slowdown to the port. No
+  stability result is inferred from this run.
+
 ## Windows and Android LAN
 
 Use the field resave for the host and a separate named guest save from

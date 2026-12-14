@@ -873,8 +873,13 @@ neither that its unlock works nor that the quest can be completed.
   [Level 60 Hunter under RDP](02-baseline.md#public-alpha-sweep-under-windows-rdp)
   reached Nova Interior combat and Gran Water Rig 2. The level 150
   [final quest replay](sweep.md) reached the Gigantes fight with Lutina.
-* ☐ Exercise crafting, upgrades, facilities, crew and customization.
-  Launch representative add-on quests. Record missing prerequisites.
+* ◐ Exercise crafting, upgrades, facilities, crew and customization.
+  [Grand Act I and postgame](sweep.md#grand-act-i) covered the four
+  section leaders, lab research, facility development and placement,
+  all four class selections and equipment changes.
+* ☑ [Japanese DLC field entry](sweep.md#japanese-reload-and-dlc) with
+  Ranger in Ancient City Time Attack and Force in Steel Wasteland Point
+  Attack. Paid episode launches remain unverified.
 * ◐ Save from edited states, restart, reload and verify quest, inventory
   and character state. Repeat suspected blockers with a natural save
   and compare with Vita3K before assigning a cause. Step `9090090`
