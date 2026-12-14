@@ -254,8 +254,8 @@ code is in this project. Little-endian throughout.
 | `0x04` | 4 | unknown; the game doesn't check it |
 | `0x08` | 20 | character name, UTF-16, up to 10 characters |
 | `0x20` | 4 | play time, seconds |
-| `0x30` | 200 × 44 | inventory (item records; 44 bytes: uid, kind/category/index, flags, quantity, …); its count at `0x2290` |
-| `0x2294` | 5000 × 44 | storage; its count at `0x37DF4` |
+| `0x30` | 200 × 44 | inventory records, followed by two little-endian u16 values at `0x2290` (capacity, occupied count) |
+| `0x2294` | 5000 × 44 | storage record area, followed by the same pair at `0x37DF4`. The tested save showed 2,000 usable slots and one occupied slot. |
 | `0x3B43C` (242,748) | 4 | **story progress**: a step number of `event_boot_parameter.csv` (0 at character creation) |
 | `0x3B448` (242,760) | 4 × 8 | class level and EXP: Hunter, Ranger, Force, Buster |
 | `0x3B4E4` | 168 each | skill boards |

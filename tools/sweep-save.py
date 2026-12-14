@@ -17,6 +17,12 @@ ENERGY_OFFSET = 0x4442C
 FLAGS_OFFSET = 0x3B23C
 FLAG_COUNT = (PROGRESS_OFFSET - FLAGS_OFFSET) * 8
 DIFFICULTIES = ("normal", "hard", "vh", "sh", "ex")
+INVENTORY_OFFSET = 0x30
+INVENTORY_RECORDS = 200
+STORAGE_OFFSET = 0x2294
+STORAGE_RECORDS = 5000
+RECORD_SIZE = 44
+STORAGE_META_OFFSET = 0x37DF4
 
 
 def load_save(source):
@@ -39,7 +45,7 @@ def load_save(source):
 
 
 def apply_edits(data, count, progress=None, hunter_level=None, energy=None,
-                quests=(), flags=()):
+                quests=(), flags=(), materials=()):
     if progress is not None:
         if not 0 <= progress <= 0xFFFFFFFF:
             raise ValueError("step must be an unsigned 32-bit integer")
@@ -82,7 +88,56 @@ def apply_edits(data, count, progress=None, hunter_level=None, energy=None,
         if not 0 <= flag < FLAG_COUNT:
             raise ValueError(f"flag must be from 0 through {FLAG_COUNT - 1}")
         data[FLAGS_OFFSET + flag // 8] |= 1 << (flag % 8)
+    add_materials(data, materials)
     return data
+
+
+def add_materials(data, materials):
+    """Add type-3/category-3 materials into unused storage records."""
+    if not materials:
+        return
+    requested = set()
+    for index, quantity in materials:
+        if not 1 <= index <= 0xFFFF:
+            raise ValueError("material index must be a positive u16")
+        if not 1 <= quantity <= 99:
+            raise ValueError("material quantity must be from 1 through 99")
+        if index in requested:
+            raise ValueError("duplicate requested material index")
+        requested.add(index)
+
+    capacity, occupied = struct.unpack_from("<HH", data, STORAGE_META_OFFSET)
+    if not 1 <= capacity <= STORAGE_RECORDS or occupied > capacity:
+        raise ValueError("invalid storage capacity/occupied metadata")
+    # Occupied slots need not be contiguous after consuming items.
+    free = []
+    populated = 0
+    max_uid = 10000
+    for base, slots in ((INVENTORY_OFFSET, INVENTORY_RECORDS),
+                        (STORAGE_OFFSET, STORAGE_RECORDS)):
+        for slot in range(slots):
+            offset = base + slot * RECORD_SIZE
+            uid, kind, category, item_index = struct.unpack_from("<IHH2xH", data, offset)
+            max_uid = max(max_uid, uid)
+            if base == INVENTORY_OFFSET:
+                continue
+            if not any(data[offset:offset + RECORD_SIZE]):
+                if slot < capacity:
+                    free.append(offset)
+                continue
+            populated += 1
+            if kind == category == 3 and item_index in requested:
+                raise ValueError("requested material already exists in storage")
+    if populated != occupied:
+        raise ValueError("storage occupied metadata does not match populated records")
+    if len(materials) > min(capacity - occupied, len(free)):
+        raise ValueError("storage has no free record slots")
+    if max_uid + len(materials) > 0xFFFFFFFF:
+        raise ValueError("no fresh u32 item UIDs remain")
+
+    for uid, ((index, quantity), offset) in enumerate(zip(materials, free), max_uid + 1):
+        struct.pack_into("<IHH2xH2xH", data, offset, uid, 3, 3, index, quantity)
+    struct.pack_into("<H", data, STORAGE_META_OFFSET + 2, occupied + len(materials))
 
 
 def parse_quest(value):
@@ -100,6 +155,18 @@ def parse_quest(value):
     return quest_id, rank, difficulty or "normal"
 
 
+def parse_material(value):
+    try:
+        index_text, quantity_text = value.split(":", 1)
+        index = int(index_text, 0)
+        quantity = int(quantity_text, 0)
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError("material must be INDEX:COUNT") from exc
+    if not 1 <= index <= 0xFFFF or not 1 <= quantity <= 99:
+        raise argparse.ArgumentTypeError("material index must be positive u16 and count 1..99")
+    return index, quantity
+
+
 def parse_args(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path)
@@ -111,6 +178,9 @@ def parse_args(argv=None):
                         metavar="ID[:RANK[:DIFFICULTY]]",
                         help="0-4 for uncleared through S on normal (default), hard, vh, sh or ex")
     parser.add_argument("--flag", action="append", type=lambda value: int(value, 0), default=[])
+    parser.add_argument("--material", action="append", type=parse_material,
+                        default=[], metavar="INDEX:COUNT",
+                        help="add a type-3/category-3 material to storage")
     return parser.parse_args(argv)
 
 
@@ -118,7 +188,7 @@ def main(argv=None):
     args = parse_args(argv)
     data, count = load_save(args.source)
     data = apply_edits(data, count, args.step, args.hunter_level, args.energy,
-                       args.quest, args.flag)
+                       args.quest, args.flag, args.material)
     dest = args.dest
     if dest.exists():
         raise ValueError("destination already exists; choose a new directory")

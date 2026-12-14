@@ -25,6 +25,7 @@ class SweepSaveTests(unittest.TestCase):
         struct.pack_into("<II", data, sweep_save.QUEST_OFFSET, 10020, 4)
         struct.pack_into("<I", data, sweep_save.HUNTER_LEVEL_OFFSET, 12)
         data[sweep_save.FLAGS_OFFSET] = 0x80
+        struct.pack_into("<HH", data, sweep_save.STORAGE_META_OFFSET, 2000, 0)
         (self.source / "savedata0.bin").write_bytes(data)
         for name in sweep_save.FILES[1:]:
             (self.source / name).write_bytes((name + " synthetic").encode())
@@ -36,6 +37,7 @@ class SweepSaveTests(unittest.TestCase):
             str(self.source), str(dest), "--step", "9090090", "--hunter-level", "150",
             "--energy", "12345", "--quest", "10020", "--quest", "20010:3",
             "--flag", "1", "--flag", "1343",
+            "--material", "0x1234:17",
         ]), 0)
         data = (dest / "savedata0.bin").read_bytes()
         self.assertEqual(len(data), sweep_save.SAVE_SIZE)
@@ -48,6 +50,11 @@ class SweepSaveTests(unittest.TestCase):
         self.assertEqual(struct.unpack_from("<II", data, sweep_save.QUEST_OFFSET + 8), (20010, 3))
         self.assertTrue(data[sweep_save.FLAGS_OFFSET] & 2)
         self.assertTrue(data[sweep_save.FLAGS_OFFSET + 167] & 0x80)
+        material = sweep_save.STORAGE_OFFSET
+        self.assertEqual(struct.unpack_from("<IHHIHH", data, material),
+                         (10001, 3, 3, 0x1234 << 16, 0, 17))
+        self.assertEqual(struct.unpack_from("<HH", data, sweep_save.STORAGE_META_OFFSET),
+                         (2000, 1))
         for name in sweep_save.FILES:
             self.assertEqual((self.source / name).read_bytes(), self.original[name])
             self.assertTrue((dest / name).is_file())
@@ -98,6 +105,50 @@ class SweepSaveTests(unittest.TestCase):
         self.assertEqual(sweep_save.parse_quest("42"), (42, None, "normal"))
         with self.assertRaises(argparse.ArgumentTypeError):
             sweep_save.parse_quest("42:4:unknown")
+
+    def test_material_grant_uses_fresh_uid_and_free_sparse_storage(self):
+        data, _ = sweep_save.load_save(self.source)
+        inv = sweep_save.INVENTORY_OFFSET
+        occupied = sweep_save.STORAGE_OFFSET + 7 * sweep_save.RECORD_SIZE
+        struct.pack_into("<I", data, inv, 15000)
+        struct.pack_into("<IHHIHH", data, occupied, 16000, 3, 3, 0x222 << 16, 0, 9)
+        struct.pack_into("<HH", data, sweep_save.STORAGE_META_OFFSET, 2000, 1)
+        prior = bytes(data[occupied:occupied + sweep_save.RECORD_SIZE])
+        sweep_save.apply_edits(data, 1, materials=[(0x1234, 17)])
+        granted = sweep_save.STORAGE_OFFSET
+        self.assertEqual(bytes(data[occupied:occupied + sweep_save.RECORD_SIZE]), prior)
+        self.assertEqual(struct.unpack_from("<IHHIHH", data, granted),
+                         (16001, 3, 3, 0x1234 << 16, 0, 17))
+        self.assertEqual(struct.unpack_from("<HH", data, sweep_save.STORAGE_META_OFFSET),
+                         (2000, 2))
+
+    def test_material_grant_refuses_bad_requests_and_metadata(self):
+        data, _ = sweep_save.load_save(self.source)
+        for materials, reason in [
+            ([(4, 1), (4, 2)], "duplicate requested"),
+            ([(0, 1)], "positive u16"),
+            ([(4, 100)], "1 through 99"),
+        ]:
+            with self.subTest(reason=reason), self.assertRaisesRegex(ValueError, reason):
+                sweep_save.apply_edits(bytearray(data), 1, materials=materials)
+        struct.pack_into("<HH", data, sweep_save.STORAGE_META_OFFSET, 2000, 1)
+        with self.assertRaisesRegex(ValueError, "occupied metadata"):
+            sweep_save.apply_edits(data, 1, materials=[(4, 1)])
+        struct.pack_into("<HH", data, sweep_save.STORAGE_META_OFFSET, 5001, 0)
+        with self.assertRaisesRegex(ValueError, "capacity/occupied"):
+            sweep_save.apply_edits(data, 1, materials=[(4, 1)])
+
+    def test_material_grant_refuses_existing_index_and_full_storage(self):
+        data, _ = sweep_save.load_save(self.source)
+        slot = sweep_save.STORAGE_OFFSET + 5 * sweep_save.RECORD_SIZE
+        struct.pack_into("<IHHIHH", data, slot, 10001, 3, 3, 77 << 16, 0, 1)
+        struct.pack_into("<HH", data, sweep_save.STORAGE_META_OFFSET, 6, 1)
+        with self.assertRaisesRegex(ValueError, "already exists"):
+            sweep_save.apply_edits(data, 1, materials=[(77, 2)])
+        data = bytearray((self.source / "savedata0.bin").read_bytes())
+        struct.pack_into("<HH", data, sweep_save.STORAGE_META_OFFSET, 1, 0)
+        with self.assertRaisesRegex(ValueError, "no free record"):
+            sweep_save.apply_edits(data, 1, materials=[(77, 2), (78, 1)])
 
     def test_story_bits_match_observed_thaw_and_research_offsets(self):
         data, count = sweep_save.load_save(self.source)
