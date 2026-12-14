@@ -873,6 +873,9 @@ neither that its unlock works nor that the quest can be completed.
   [Level 60 Hunter under RDP](02-baseline.md#public-alpha-sweep-under-windows-rdp)
   reached Nova Interior combat and Gran Water Rig 2. The level 150
   [final quest replay](sweep.md) reached the Gigantes fight with Lutina.
+  [Halo Training](sweep.md#class-and-weapon-checks-december-15) exercised
+  all four classes and eleven weapon categories. The two-hour test also
+  covered Flame Highlands 2 on Hard. Individual Force hits remain open.
 * ☑ Exercise crafting, upgrades, facilities, crew and customization.
   [Grand Act I and postgame](sweep.md#grand-act-i) covered the four
   section leaders, lab research, facility development and placement,
@@ -890,7 +893,8 @@ neither that its unlock works nor that the quest can be completed.
   Verified the extended and stored Swords after restart and the recreated
   character on Japanese reload. [Crew assignment](sweep.md#crew-assignment-and-recreation)
   persisted across restart without recreation. An empty slot after
-  recreation still needs comparison on a natural save and Vita3K.
+  recreation still needs comparison. [Upstream 4626](sweep.md#upstream-crew-comparison-december-15)
+  exited loading both edited and natural control saves.
 * ☑ [Midgame and late-game multiplayer](sweep.md#windows-and-android-lan)
   between Windows and Android through field entry and combat.
 * ☑ [Two hours of active 60 FPS field play](sweep.md#two-hour-field-test-december-1415-2026)
