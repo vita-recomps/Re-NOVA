@@ -79,9 +79,83 @@ placement. Developed a level 1 Class Counter and Search Team HQ for
 500 Gran Energy each. Placed and moved the Class Counter on the middle
 level (5/100 cost). The HQ remained in storage. At the counter the
 Hunter switched to Ranger, Force and Buster. Equipped the Pile in slot
-one and saved with 209 HP and 4,999,000 Gran Energy. Crew assignment
-and equipment crafting still need separate checks. Both the Grand Act I
+one and saved with 209 HP and 4,999,000 Gran Energy. Both the Grand Act I
 and ending runs logged zero escapes and zero native-to-JIT calls.
+
+### Weapon Shop
+
+Starting from that Buster save, use the following two copies. Save in
+game after placing the shop and use that resave as the second input.
+
+```powershell
+python -I tools/sweep-save.py build/input/buster build/fixtures/lab --flag 320 --flag 342 --flag 405 --flag 406 --flag 408 --flag 409 --flag 1151 --flag 1152 --flag 1153 --flag 1154 --flag 1155 --flag 1156 --flag 1157 --flag 1158 --flag 730 --flag 731 --flag 732 --flag 733 --flag 734 --flag 735 --flag 736
+python -I tools/sweep-save.py build/input/shop build/fixtures/extension --flag 1910 --flag 1883 --flag 1919 --flag 1907 --flag 1877 --flag 1913 --flag 328 --flag 2702
+```
+
+Sort the lab development list by rank. A level 4 Weapon Shop cost
+5,000 Gran Energy. On the middle level an apparently empty area
+highlighted an existing facility when selected. Put it away before
+placing the shop. The placement cost rose from 5 to 11 out of 100.
+Crew Assignment was still disabled. After restarting on the second
+copy, Yomi and the shop were present. The terminal showed the weapon
+extension tutorial and the Sword recipe correctly blocked creation
+with missing materials. Both sessions logged zero escapes and zero
+native-to-JIT calls.
+
+### Crafting and extension
+
+The live test added 696 different material stacks of 20 to storage
+on the extension copy. To reproduce just the three stacks consumed,
+use the following smaller fixture. It assumes two Darker Cores in the
+pack and a Sword available as the base. The smaller fixture has been
+generated separately. The live results below used the larger one.
+
+```powershell
+python -I tools/sweep-save.py build/fixtures/extension build/fixtures/sword --material 101:2 --material 205:2 --material 214:2
+```
+
+Each `--material INDEX:COUNT` adds a new stack in storage. Use a known
+type 3, category 3 index from the matching game version. The tool checks
+the field range and refuses existing storage stacks, but cannot check
+the game's item list. Counts range from 1 to 99.
+
+1. Choose Create Weapons (Storage), Sword and the Tech I core. Create
+   another Sword in the pack with the remaining core.
+2. Extend the original Sword with the second crafted Sword. The game
+   quoted two White Tickets. The donor disappeared and the base showed
+   one star. Displayed attack remained 110.
+3. Save, close the game and restart without further edits. Send to
+   Storage showed the extended Sword in the pack (20/200). Withdraw
+   From Storage showed the Tech I Sword (698/2000). Comparing records
+   by UID confirmed that both cores were gone and stacks 101, 205 and
+   214 had each fallen from 20 to 18.
+
+### Crew assignment and recreation
+
+From the ship doorway select Cold Sleep Chamber. Interact with the
+counter itself. Defrosting one Generalist for 100 Gran Energy yielded
+Yodiz, a level 152 Ranger, in this run. Crew Assignment became usable.
+Assigned Yodiz to the first Class Counter slot and verified the facility
+name in the crew details. No trait bonus was established.
+
+At the same counter, Recreate Character changed the Buster into a male
+Newman Hunter. Changed the preset costume, retained the name and
+confirmed the save. Reopening and cancelling the editor left the new
+outfit visible at level 150 with 2,793 HP. The save retained step
+9090090, 18 quest records and 4,993,900 Gran Energy. The crafting and
+crew sessions both closed with zero escapes and zero native-to-JIT calls.
+The Japanese restart on this unchanged save showed the new appearance
+and 2,793 HP. Yodiz remained in the roster but **the Class Counter
+slot was empty**. The first run combined assignment, recreation and
+a language switch. It does not isolate a cause.
+
+On that Japanese reload, reassigned Yodiz, left the counter and saved
+manually without opening the editor. Reopening the counter in the same
+session showed Yodiz assigned. The manual save contained crew ID 54529
+at `0x3D52E`, where the post-recreation save had zero. The earlier
+save instead had that ID at `0x3E208`. These offsets describe this
+layout only. Check the manual save after restart and repeat recreation
+with a natural save and Vita3K before classifying the difference.
 
 ### Japanese reload and DLC
 
