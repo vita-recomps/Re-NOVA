@@ -893,11 +893,11 @@ neither that its unlock works nor that the quest can be completed.
   recreation still needs comparison on a natural save and Vita3K.
 * ☑ [Midgame and late-game multiplayer](sweep.md#windows-and-android-lan)
   between Windows and Android through field entry and combat.
-* ☐ Run **two hours
-  of active 60 FPS field play**. Track hitches and FPS
-  over time. Check audio sync and dropouts with a working output device.
-  The Phase 5 aged save list and short samples do not meet this target.
-  Keep 30 FPS as the default.
+* ☑ [Two hours of active 60 FPS field play](sweep.md#two-hour-field-test-december-1415-2026)
+  in Flame Highlands 2 on Hard averaged 59.68 FPS. No logged hitch
+  over 100 ms during the loop. Keep 30 FPS as the default.
+* ◐ The game audio meter showed no sustained silence during its sample.
+  Listen for distortion, brief dropouts and dialogue sync during scenes.
 * ☐ Each finding sorted by the triage rule: port bug, Vita3K bug, or patch
   bug (patch bugs go to the owner to report to Arks-Layer).
 
