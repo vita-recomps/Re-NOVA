@@ -873,10 +873,13 @@ neither that its unlock works nor that the quest can be completed.
   [Level 60 Hunter under RDP](02-baseline.md#public-alpha-sweep-under-windows-rdp)
   reached Nova Interior combat and Gran Water Rig 2. The level 150
   [final quest replay](sweep.md) reached the Gigantes fight with Lutina.
-* ◐ Exercise crafting, upgrades, facilities, crew and customization.
+* ☑ Exercise crafting, upgrades, facilities, crew and customization.
   [Grand Act I and postgame](sweep.md#grand-act-i) covered the four
   section leaders, lab research, facility development and placement,
-  all four class selections and equipment changes.
+  all four class selections and equipment changes. The [Weapon Shop
+  run](sweep.md#weapon-shop) covered crafting two Swords, extending
+  one with a donor, assigning a Generalist to the Class Counter and
+  recreating the character as a Newman Hunter.
 * ☑ [Japanese DLC field entry](sweep.md#japanese-reload-and-dlc) with
   Ranger in Ancient City Time Attack and Force in Steel Wasteland Point
   Attack. Paid episode launches remain unverified.
@@ -884,6 +887,10 @@ neither that its unlock works nor that the quest can be completed.
   and character state. Repeat suspected blockers with a natural save
   and compare with Vita3K before assigning a cause. Step `9090090`
   passed a save and reload after incapacitation and return to base.
+  Verified the extended and stored Swords after restart and the recreated
+  character on Japanese reload. [Crew assignment](sweep.md#crew-assignment-and-recreation)
+  was empty after recreation and reload. Check persistence without
+  recreation and compare on a natural save and Vita3K.
 * ☑ [Midgame and late-game multiplayer](sweep.md#windows-and-android-lan)
   between Windows and Android through field entry and combat.
 * ☐ Owner's overnight run, deferred from the short sweep. Run **two hours
