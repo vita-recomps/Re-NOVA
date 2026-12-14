@@ -7,12 +7,18 @@ same way as its siblings [ss-delta](https://github.com/vita-recomps/ss-delta)
 of time to native code and runs inside a fork of the Vita3K emulator, in a
 single-game executable on Windows or a standalone app on Android.
 
-**Status:** Phase 4 rendering verification is complete. Phase 5 PC
-features and Phase 6 ad hoc multiplayer are in progress. Update 1.05 runs
-on NativeCPU, including the first
-story quest from start to finish. The six-area rendering sweep and Cast
-creator passed at 1× and 2×. See [the roadmap](docs/03-plan.md) and
-[baseline results](docs/02-baseline.md).
+**Status** — Preparing the first public alpha. A Windows host and an
+Android debug client cleared an early quest over LAN. The Windows
+[compatibility sweep](docs/sweep.md) used edited saves to sample later
+areas, bosses and the ending. A continuous campaign remains unverified.
+See the [roadmap](docs/03-plan.md) and [baseline results](docs/02-baseline.md).
+
+**Before playing** — Back up your saves before upgrading. Keep 30 FPS
+for normal play. Experimental 60 FPS passed a two-hour Windows field
+test, but some scene transitions differ and audio sync needs further
+testing. After recreating a character, check crew assignments. One
+edited save had an empty Class Counter slot after recreation and a
+language change. A manual reassignment survived restart.
 
 The [Android arm64 build](docs/android.md) compiles your copy of update
 1.05 on the device. The first build took about 25 minutes on a Thor.

@@ -159,6 +159,17 @@ showed Yodiz at level 152 in Class Counter slot one. Normal assignment
 therefore persisted on this fixture. Repeat recreation with a natural
 save and Vita3K before attributing the earlier difference to the port.
 
+### Upstream crew comparison, December 15
+
+Used an isolated Vita3K installation with the same manual save,
+PCSG00351 1.05 and Arks-Layer v1.0.1. Upstream 4152 stopped during
+boot as in the [original baseline](02-baseline.md). Upstream 4626
+(`a674ce602`) reached Continue, then exited with a read violation at
+`0x468000000` during loading. This happened with Vulkan and again with
+OpenGL, high accuracy and the add-ons present. A natural level 5 save
+also hit the same failure on 4626 Vulkan. The reference never reached
+the counter. This does not establish a cause for the unassigned slot.
+
 ### Japanese reload and DLC
 
 Restart with `--set game.repatch=false` on a copy of the Buster save.
@@ -194,6 +205,32 @@ process averaged more than 0.1 core individually. The session ended with
 zero escapes and zero native-to-JIT calls. The previously observed
 slowdown did not recur. Both background load and presentation mode
 changed, so the cause remains unconfirmed.
+
+### Class and weapon checks, December 15
+
+Start with the in-game save after manually reassigning Yodiz. Make
+one copy per class, replacing `hunter` in both arguments with
+`ranger`, `force` or `buster` for the other three runs.
+
+```powershell
+python -I tools/sweep-save.py build/input/assigned build/fixtures/hunter --training-kit hunter
+```
+
+The option sets the active class and all four levels to 150, leaves
+EXP alone and adds missing basic weapons to the pack. Equip them in
+game. From the Base tab select Halo Training on Normal. Enter solo
+and use the equipment menu and quick palette to switch weapons.
+
+| Class | Observation against the training Agrios |
+| --- | --- |
+| Hunter | Sword, Partizan and Knuckle showed damage. Double Saber showed a chain. Deployed a Halo platform and attacked at height. |
+| Ranger | Rifle fire registered a three-hit chain and twin machineguns reached seven hits. |
+| Force | Equipped Rod, Talis and Wand and exercised their attacks. Hits were inconclusive. |
+| Buster | Pile attacks registered damage and a two-hit chain. |
+
+These are action checks. No training clear or natural equipment unlock
+is credited. All four Windows runs logged zero NativeCPU escapes and
+zero native-to-JIT calls.
 
 ### Two-hour field test, December 14–15, 2026
 
