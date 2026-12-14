@@ -889,11 +889,11 @@ neither that its unlock works nor that the quest can be completed.
   passed a save and reload after incapacitation and return to base.
   Verified the extended and stored Swords after restart and the recreated
   character on Japanese reload. [Crew assignment](sweep.md#crew-assignment-and-recreation)
-  was empty after recreation and reload. Check persistence without
-  recreation and compare on a natural save and Vita3K.
+  persisted across restart without recreation. An empty slot after
+  recreation still needs comparison on a natural save and Vita3K.
 * ☑ [Midgame and late-game multiplayer](sweep.md#windows-and-android-lan)
   between Windows and Android through field entry and combat.
-* ☐ Owner's overnight run, deferred from the short sweep. Run **two hours
+* ☐ Run **two hours
   of active 60 FPS field play**. Track hitches and FPS
   over time. Check audio sync and dropouts with a working output device.
   The Phase 5 aged save list and short samples do not meet this target.

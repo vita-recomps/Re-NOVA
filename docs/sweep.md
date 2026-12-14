@@ -154,8 +154,10 @@ manually without opening the editor. Reopening the counter in the same
 session showed Yodiz assigned. The manual save contained crew ID 54529
 at `0x3D52E`, where the post-recreation save had zero. The earlier
 save instead had that ID at `0x3E208`. These offsets describe this
-layout only. Check the manual save after restart and repeat recreation
-with a natural save and Vita3K before classifying the difference.
+layout only. After a full restart in Japanese, the manual save still
+showed Yodiz at level 152 in Class Counter slot one. Normal assignment
+therefore persisted on this fixture. Repeat recreation with a natural
+save and Vita3K before attributing the earlier difference to the port.
 
 ### Japanese reload and DLC
 
@@ -177,9 +179,21 @@ entries missing in the earlier [add-on checks](02-baseline.md).
 * The Japanese session logged zero escapes and zero native-to-JIT calls.
   Force encounter samples dropped to 19–40 FPS with hitches over 100 ms.
   During the return to base, four concurrent .NET processes accounted
-  for about nine cores. Immediate presentation was still active. Repeat
-  on an idle host before attributing the slowdown to the port. No
-  stability result is inferred from this run.
+  for about nine cores. Immediate presentation was still active.
+
+### Force retest
+
+Repeated Steel Wasteland Point Attack from the same Buster checkpoint
+with the Japanese level 150 Force preset. On the Radeon 760M the runtime
+reported FifoRelaxed presentation with VSync on. Five short input sequences
+covered the approach, level 120 enemies, rod attacks, incapacitation and
+revival. Of 54 irregular window-title readings, 38 were 60 FPS and 16
+were 59 FPS. No hitch over 100 ms was logged during the encounter.
+Re:NOVA averaged 0.71–0.83 CPU cores per sequence. No other measured
+process averaged more than 0.1 core individually. The session ended with
+zero escapes and zero native-to-JIT calls. The previously observed
+slowdown did not recur. Both background load and presentation mode
+changed, so the cause remains unconfirmed.
 
 ## Windows and Android LAN
 
