@@ -879,7 +879,8 @@ neither that its unlock works nor that the quest can be completed.
   and character state. Repeat suspected blockers with a natural save
   and compare with Vita3K before assigning a cause. Step `9090090`
   passed a save and reload after incapacitation and return to base.
-* ☐ Check midgame and late-game multiplayer between Windows and Android.
+* ☑ [Midgame and late-game multiplayer](sweep.md#windows-and-android-lan)
+  between Windows and Android through field entry and combat.
 * ☐ Owner's overnight run, deferred from the short sweep. Run **two hours
   of active 60 FPS field play**. Track hitches and FPS
   over time. Check audio sync and dropouts with a working output device.
