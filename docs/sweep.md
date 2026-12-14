@@ -42,3 +42,25 @@ Arks-Layer v1.1.0, muted. All runs used the isolated Windows setup.
 | Post | Loaded the level 150 Hunter with 5,000,000 Gran Energy. Entered the Bridge. | A populated base and all postgame quests remain unverified. |
 
 These three sessions reported zero NativeCPU escapes and zero native-to-JIT calls.
+
+## Windows and Android LAN
+
+Use the field resave for the host and a separate named guest save from
+the earlier LAN clear. Both must have unlocked the Multiplayer Room.
+Match the following edits on the two copies. For the guest also add
+`--quest 20010:4 --quest 20510 --quest 20520` if missing.
+
+| Test | Options | Result at 30 FPS |
+| --- | --- | --- |
+| Middle | `--step 3200010 --quest 35010 --quest 40010 --flag 524 --flag 404 --flag 687 --energy 5000000` | Both level 60 characters entered Vindication of New Weapons on Normal, saw the Ring Field tutorial and moved and attacked in Steel Wastelands. |
+| Late | `--step 9090090 --flag 524 --flag 523 --flag 501 --hunter-level 150 --quest 90030:3:vh --quest 90040:3:vh` | Both level 150 characters entered Large Spire Reaching the Heavens on Hard. Both targeted the same level 55 enemy and the guest saw the host's attack. |
+
+The Windows host used Arks-Layer v1.1.0 and the Android debug guest
+used v1.0.1. Both players entered the Quest Gate, the host chose Start
+Quest and the guest confirmed Depart. Stop at field combat for these
+checks. The [earlier LAN test](02-baseline.md#windows-and-android-lan-2026-12-13)
+covered a quest clear.
+Neither Windows run reported escapes or native-to-JIT calls. All four
+guest save files matched the original backup after restoration.
+Gran Energy Rush was unavailable to this group. Only the host had
+add-ons installed. This did not test a party with matching DLC.
