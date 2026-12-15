@@ -27,6 +27,8 @@ later quests, bosses, the ending, all four classes, crafting, upgrades,
 facilities and crew assignments. Windows and Android completed an early
 quest together over LAN and reached combat in two later quests.
 The multiplayer runs used an Android debug build.
+The signed Android upgrade kept a level 5 save playable in Japanese
+and English. The Windows upgrade retained the saves and settings.
 
 ## Known issues and gaps
 
@@ -36,6 +38,8 @@ The multiplayer runs used an Android debug build.
 * Check the Class Counter after recreating a character. A crew slot
   was empty in one edited save after recreation and a language change.
   A separate assignment survived a normal save and restart.
+* One Force encounter dropped to 19–40 FPS. Repeating the encounter
+  on an idle PC gave 59–60 FPS. The cause remains unclear.
 * Some update notices have English headings and Japanese body text.
 * We haven't finished a continuous campaign, checked every side quest
   or verified the paid story episodes. Four-player LAN across multiple
