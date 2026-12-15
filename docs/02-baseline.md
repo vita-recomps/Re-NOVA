@@ -1804,3 +1804,37 @@ and were non-debuggable. The release package is
   Energy. No rebuild was needed. Runtime `6ac76a0b2` logged NativeCPU
   and two rePatch files. The six hashes and nine module metadata records
   still matched on exit. The LAN tests used a debug APK.
+
+## Windows candidate and sibling regressions
+
+December 15, 2026. Rebuilt the Windows games-only frontends from
+Vita3K `6ac76a0b2` and packaged Re:NOVA with kit `028b62d`. The Windows
+ZIP passed the package check. Both the ZIP and signed APK passed CRC
+checks and reported the pinned runtime in the launch log.
+
+* **Windows upgrade.** Extracted the candidate over a disposable copy
+  of the earlier install, including its installed build record. Continue
+  loaded the Hunter at the base with 307 HP and Arks-Layer v1.1.0.
+  No recompilation. All four save files, the INI and nine module DLLs
+  retained their SHA-256 hashes through shutdown.
+* **Missing build record.** The first copy omitted `re-nova/build.json`.
+  Setup regenerated all nine modules from the installation and returned
+  to the game. Continue reached the base. Only the nine DLL hashes
+  changed among the same 14 files. Both runs reported NativeCPU, zero
+  escapes and zero native-to-JIT calls.
+* **Kit.** Regenerated ten SS Delta and seven utakata modules with the
+  projects' load bases and overrides. All 17 code hashes matched the
+  existing generated reports. The Dynarmic comparisons for the seven
+  non-firmware game modules reported zero failing instruction or function
+  tests (25,534 instruction tests and 943 function tests). The runner
+  skipped 10,223 of 60,352 function iterations. Treat those as untested.
+* **SS Delta US.** Reached the 1.30 title menu, then used Stage Select
+  on the copied configuration to enter First Quest. The default INI
+  matched the reference byte for byte. The field run logged 9,474
+  escapes at the same two addresses as the prior release run, with zero
+  JIT instructions.
+* **Utakata US.** The EU fixture lacked its executable. On the US
+  installation, loaded the day-one hub and entered the first mission
+  through the board. Zero escapes. Both sibling field runs used isolated
+  file systems and copied saves, with NativeCPU, no critical errors and
+  no native-to-JIT calls.

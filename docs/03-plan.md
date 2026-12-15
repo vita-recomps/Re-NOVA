@@ -902,8 +902,11 @@ neither that its unlock works nor that the quest can be completed.
   over 100 ms during the loop. Keep 30 FPS as the default.
 * ◐ The game audio meter showed no sustained silence during its sample.
   Listen for distortion, brief dropouts and dialogue sync during scenes.
-* ☐ Each finding sorted by the triage rule: port bug, Vita3K bug, or patch
-  bug (patch bugs go to the owner to report to Arks-Layer).
+* ◐ [Alpha findings](alpha.md#known-issues-and-gaps). The ZIP64 failures
+  occurred in setup. The original Force slowdown did not recur on the
+  idle host. The crew difference after recreation remains unattributed
+  because the reference failed on both saves. Route translation findings
+  to the owner for Arks-Layer.
 
 **Alpha exit:** representative coverage above on NativeCPU, stable Windows
 and Android builds, working cross-platform play, no known reproducible
@@ -916,6 +919,9 @@ continue with post-release playtesting.
 
 The first public release targets **Windows and Android arm64**.
 
+* ☑ [Local candidate and shared dependency checks](02-baseline.md#windows-candidate-and-sibling-regressions).
+  Before publishing, make both pinned revisions available from the
+  public submodule URLs and verify a recursive checkout.
 * ☑ [Windows setup](windows.md) with the kit's `make-setup.py`, offline
   firmware, on-PC compilation, add-on import, language selection (D7),
   upgrade and reinstall checks. Keep `make-dist.py` for private tests.
