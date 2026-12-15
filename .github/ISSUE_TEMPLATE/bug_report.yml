@@ -1,0 +1,46 @@
+name: Bug report
+description: Report a crash, setup failure, gameplay bug or other problem.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        [Search existing issues](https://github.com/vita-recomps/Re-NOVA/issues?q=is%3Aissue) before opening a new one. Use the [security policy](https://github.com/vita-recomps/Re-NOVA/security/policy) for vulnerabilities.
+  - type: input
+    id: version
+    attributes:
+      label: Re:NOVA version
+      description: Give the release version or commit. If this started after an update, include the last version that worked.
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: System and settings
+      description: Include your Windows or Android version, device, and GPU or driver if relevant.
+      placeholder: |
+        OS and hardware:
+        Japanese or English and Arks-Layer patch version:
+        FPS setting and whether it happens at 30 FPS:
+        Solo or LAN, mods, cheats or save edits:
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      description: Name the setup step, quest or scene. Tell us what you did and how often the problem occurs.
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: What happened and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs and screenshots
+      description: |
+        Share only relevant, redacted excerpts. Remove private paths, IP addresses, room codes and credentials.
+        Leave out game files, firmware, licences, translation files and saves.
