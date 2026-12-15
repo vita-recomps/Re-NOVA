@@ -1,6 +1,6 @@
 <div align="center">
 
-# Re:NOVA
+<img src="docs/assets/banner.svg" alt="Re:NOVA: Phantasy Star Nova, recompiled to native code" width="100%">
 
 **A native port of Phantasy Star Nova (PS Vita) to Windows and Android, by static recompilation.**
 

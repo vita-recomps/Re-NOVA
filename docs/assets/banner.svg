@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="320" viewBox="0 0 1280 320" font-family="Segoe UI,Arial,sans-serif" fill="#f5fbff">
+  <defs>
+    <radialGradient id="sky" cx="16%" cy="50%" r="94%">
+      <stop stop-color="#103c59" />
+      <stop offset=".55" stop-color="#08182b" />
+      <stop offset="1" stop-color="#050916" />
+    </radialGradient>
+  </defs>
+  <rect width="1280" height="320" fill="url(#sky)" />
+  <g transform="translate(221 178) scale(.8)">
+    <path fill="#50dcf3" d="M-171 128L-99 -128H-41L-114 128ZM7 128L64 -71H121L64 128Z" />
+    <path fill="#f3fbff" d="M-99 -128H-35L64 128H0Z" />
+    <g transform="translate(113 -135)">
+      <path d="M0 -60Q2 -2 60 0Q2 2 0 60Q-2 2 -60 0Q-2 -2 0 -60" fill="white" />
+    </g>
+  </g>
+  <text x="410" y="146" font-size="70" font-family="Georgia,serif">Phantasy Star Nova</text>
+  <text x="413" y="198" font-size="27" fill="#bbd4e4" textLength="755" lengthAdjust="spacingAndGlyphs">A native port by static recompilation, built from your own dump</text>
+  <text x="414" y="252" font-size="22" fill="#50dcf3" letter-spacing="4" font-family="Consolas,monospace">WINDOWS · ANDROID</text>
+</svg>
