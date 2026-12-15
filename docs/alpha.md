@@ -1,4 +1,4 @@
-# Re:NOVA 0.1.0-alpha.1
+# Re:NOVA 0.1.0
 
 Thank you to [Arks-Layer](https://arks-layer.com/nova.html) for the
 English translation and the tools that made it possible, to the Vita3K

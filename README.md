@@ -41,7 +41,7 @@ single-game executable on Windows or a standalone app on Android.
 
 ## Status
 
-Preparing the first public alpha (`0.1.0-alpha.1`) for **Windows x64** and
+The first public alpha (`0.1.0`) targets **Windows x64** and
 **Android arm64**, both running on native code without a JIT:
 
 * **Windows** 10 or 11, x64 (Vulkan). The opening campaign through level 5
@@ -127,7 +127,7 @@ To build from source, see **[BUILDING](docs/BUILDING.md)**.
 |---|---|
 | [INSTALLING](docs/INSTALLING.md) | for players: requirements, Windows and Android setup, English patch, controls, saves, Ad Hoc multiplayer, updating |
 | [BUILDING](docs/BUILDING.md) | for developers: building from source, installing into a dev build, packaging, CI releases, tests and tools |
-| [alpha](docs/alpha.md) | `0.1.0-alpha.1` release notes, tested features, known issues and bug-reporting instructions |
+| [alpha](docs/alpha.md) | `0.1.0` release notes, tested features, known issues and bug-reporting instructions |
 | [sweep](docs/sweep.md) | compatibility sweep across story steps, biomes, bosses, classes, crafting, DLC and 60 FPS stability |
 | [windows](docs/windows.md) | Windows packaging wrapper, payload checks and CLI installer automation |
 | [android](docs/android.md) | Android arm64 on-device setup and developer, split and signed APK builds |
