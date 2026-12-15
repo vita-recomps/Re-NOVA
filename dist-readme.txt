@@ -5,6 +5,14 @@ https://arks-layer.com/nova.html and the translation sources are at
 https://github.com/Arks-Layer/PSNovaTranslations. This folder ships none
 of their files.
 
+Save transfers
+--------------
+Close the game. Run re-nova.exe --export-save backup to copy your saves
+to an empty folder. Use re-nova.exe --import-save backup to import a
+decrypted save folder or ZIP. The previous saves go to a dated folder
+under re-nova/save-backups. Add --slot 0 to transfer only the first slot
+without system data. Use --player 2 through 4 for another local player.
+
 First start
 -----------
 Extract the full release to a writable folder and run re-nova.exe.
