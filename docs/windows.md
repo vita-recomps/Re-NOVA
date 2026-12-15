@@ -5,11 +5,14 @@ Start with a recursive checkout and the build prerequisites in
 frontend and then package it with the kit's pinned desktop setup tools.
 
 ```powershell
-python -I third_party/recomp/tools/build-vita3k.py --project . --target re-nova
-python -I tools/build-windows.py release --bin build/vita3k/bin/RelWithDebInfo --out build/windows/re-nova --zip
+python -I third_party/recomp/tools/build-vita3k.py --project . --games-only --reconfigure --target re-nova
+python -I tools/build-windows.py release --bin build/vita3k-games/bin/RelWithDebInfo --out build/windows/re-nova --zip
 python -I tools/build-windows.py check build/windows/re-nova
 ```
 
+Reconfigure after updating the runtime pin. CMake records the Git
+revision and remote at configure time. Use a public checkout for
+distribution and check the reported revision against the submodule.
 Use a new output directory each time. The wrapper checks the required
 payload and rejects game archives, saves, generated modules and logs
 before creating the ZIP. Leave the staging directory untouched. Test

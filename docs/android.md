@@ -6,6 +6,23 @@ player's own PCSG00351 1.05 installation on the device. It contains no
 game, firmware, native game modules or translation. The optional English
 patch and movie archive are available from [Arks-Layer](https://arks-layer.com/nova.html).
 
+## First launch
+
+1. Copy your game and update to the device. A combined ZIP with
+   `app/PCSG00351/` and `patch/PCSG00351/` at the root worked on Thor.
+   If setup reports an invalid header, try repacking the same files
+   as a classic ZIP without ZIP64, provided they fit. Two ZIP64 copies
+   failed in testing. Keep your original dump.
+2. Install the APK, open Re:NOVA and choose the ZIP in the system file
+   picker. With an internet connection, setup can fetch the missing
+   firmware from Sony. The system GPU driver worked on Thor.
+3. Keep the device charging while setup builds nine native modules.
+   The build runs locally. Leave the installed files on the device.
+
+Back up your saves before upgrading. Install the new signed APK over
+the current release. Uninstalling first can erase the game's data.
+The debug and release apps have separate data folders.
+
 ## Developer build
 
 Use a recursive checkout with the pinned Vita3K and vita-recomp-kit
