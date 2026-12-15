@@ -685,3 +685,24 @@ display held a separate copy of the maximum at +0x714.
 The GP pair at +0x1b8 was followed by values in hundredths. The loaded
 save at `*0x82493eac` matched the file header, quest count and Gran Energy
 at +0x4442c (337). These are update-specific observations.
+
+### Local player and inventory checks (1.05)
+
+* The player and companions use type 0x8241768c. The player occupies the
+  manager slot at +0x3278. Additional slots have a 12-byte stride and
+  reference objects of type 0x824170c0 with the actor pointer at +0x3c.
+  G-Krahda used 0x82417448 and training Agrios used 0x823de1c4. The
+  one-hit setting accepts these two types only. It tracks original health
+  by slot, actor, slot identifier and maximum HP for live deactivation.
+* The stat setter at 0x81375318 receives the actor in r0, the clamped
+  value in r2 and the destination in r3 at 0x8137531e. Both the absolute
+  and additive HP paths pass actor +0x1b4. The player protection override
+  compares that destination and actor with the local profile's validated
+  address in the upper 30 bits of the context word. Bit 1 enables the
+  check and bit 0 retains the confirm layout. Forcing individual observed
+  dodge flags did not stop incoming damage.
+* Item pack records start at +0x30, stride 44. Capacity and used count
+  are at +0x2290. The item menu on a disposable save identified type 3,
+  category 1, IDs 1–6 as Monomate, Dimate, Trimate, Sol, Moon and Star
+  Atomizer in that order. Monomate use reduced the u16 at record +14
+  from seven to six. Item pack and storage are separate.
