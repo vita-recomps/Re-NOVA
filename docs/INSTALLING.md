@@ -112,7 +112,14 @@ or edit `re-nova.ini` next to the executable.
   Settings → Game → Confirm button, or set `[game] confirm_button = cross`
   in `re-nova.ini`, then restart Re:NOVA to apply it to both the game and
   Vita dialogs. The Cross layout swaps Circle and Cross actions during
-  gameplay too; in-game prompts still show the original icons.
+  gameplay too. The common and field button icons follow this setting.
+  Illustrations in tutorial screenshots may still show the original icons.
+* **Button labels** in Game lets you choose PlayStation, Xbox, Nintendo,
+  keyboard or automatic prompts. Android also offers Handheld. Auto follows
+  the last input device. Choose Handheld manually for built-in controls.
+* **Menu language** changes the settings overlay independently of the
+  English game patch. Auto uses the setup locale when supplied, then the
+  system locale, with English as the fallback.
 * **Mouse camera (Windows):** press **Tab** or middle-click to capture the
   cursor and aim with the mouse; press either again or **Esc** to release it.
   Adjust sensitivity, invert vertical input, or disable mouse camera in
@@ -130,6 +137,27 @@ or edit `re-nova.ini` next to the executable.
   sync still needs testing ([alpha notes](alpha.md#known-issues-and-gaps)).
 
 ## Saves
+
+Close the game first. Run these commands from the Windows install folder.
+Use a new or empty folder outside the game's `fs` for exports.
+
+```powershell
+.\re-nova.exe --export-save .\backup
+.\re-nova.exe --import-save .\backup
+.\re-nova.exe --player 2 --import-save .\backup.zip --slot 0
+```
+
+Import accepts one decrypted PCSG00351 save folder or a ZIP containing
+it. Encrypted CMA backups need decryption elsewhere first. A full transfer
+includes system data if present. `--slot N` selects the same zero-based
+slot on both sides and leaves system data alone. Other slots are retained.
+The first character is slot 0. Use `--player 1` through `--player 4` to
+choose a Vita user. Add `--quiet` to suppress the result dialog.
+
+Before replacing saves, import copies the current folder to a timestamped
+directory under `re-nova/save-backups` (or `re-nova/player2/save-backups`
+for player 2). On Android, long-press the app icon and choose **Import a
+Vita save** after the game is built.
 
 * On Windows, saves live inside the `fs/` folder next to `re-nova.exe`. Back
   up `fs/` and `re-nova.ini` before upgrading or testing experimental
