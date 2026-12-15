@@ -921,8 +921,9 @@ The first public release targets **Windows and Android arm64**.
   upgrade and reinstall checks. Keep `make-dist.py` for private tests.
 * ☑ [Android debug APK](android.md). Verified on-device compilation of
   PCSG00351 1.05, English gameplay and save reload after an in-place upgrade.
-* ☐ Test a signed Android release from a clean install through the file
-  picker, with and without the optional patch, and verify a signed upgrade.
+* ☑ [Signed Android install and upgrade](02-baseline.md#signed-android-install-and-upgrade).
+  Thor loaded the same Hunter in Japanese and English across an in-place
+  upgrade. Classic ZIP worked after two ZIP64 failures.
 * ☐ Linux (Steam Deck), macOS (note the write-protect fault in #224)
   and iOS, following ss-delta's platform work.
 
