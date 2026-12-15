@@ -1,0 +1,16 @@
+{
+  "$schema": "https://recomp.fyi/schema/v1.json",
+  "game": "Phantasy Star Nova",
+  "wikidata": "Q18155255",
+  "system": "PS Vita",
+  "type": "recomp",
+  "project": "Re:NOVA",
+  "status": "playable",
+  "targets": ["Windows", "Android"],
+  "toolchain": "vita-recomp-kit",
+  "approach": "Static recompilation to native C++, running inside a fork of Vita3K without a JIT",
+  "original": [
+    { "region": "Japan", "revision": "1.05", "serial": "PCSG00351" }
+  ],
+  "maintainers": [{ "name": "Master-Yoba", "link": "https://github.com/Master-Yoba" }]
+}

@@ -1,5 +1,8 @@
 # Windows packaging
 
+For player setup instructions, see [INSTALLING](INSTALLING.md#windows). For
+general source builds and CI releases, see [BUILDING](BUILDING.md).
+
 Start with a recursive checkout and the build prerequisites in
 `third_party/recomp`. From a Windows x64 developer shell, build the
 frontend and then package it with the kit's pinned desktop setup tools.

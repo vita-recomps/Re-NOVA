@@ -1,5 +1,8 @@
 # Android arm64
 
+See [INSTALLING](INSTALLING.md#android) for the player quick-start and
+[BUILDING](BUILDING.md) for the overall build and release process.
+
 Re:NOVA targets Android 9 or later on 64-bit ARM with Vulkan 1.1.
 The standalone APK includes the frontend and the tools to compile the
 player's own PCSG00351 1.05 installation on the device. It contains no

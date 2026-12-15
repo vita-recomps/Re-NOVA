@@ -50,8 +50,9 @@ __pycache__/
 # NID database, fetched at a pinned commit
 /third_party/vita-headers/
 
-# Machine-specific notes for Claude Code (they import the private notes repo)
+# Machine-specific notes for coding agents (they import the private notes repo)
 CLAUDE.local.md
+AGENTS.local.md
 
 # Update pkgs fetched by fetch-update.py
 downloads/

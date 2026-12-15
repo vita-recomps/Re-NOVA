@@ -1,0 +1,191 @@
+# Installing Re:NOVA
+
+Re:NOVA runs **Phantasy Star Nova** (`PCSG00351`, update 1.05) natively on
+Windows x64 and Android arm64. The downloads contain no game files, no
+firmware, no Arks-Layer translation files and no code derived from the game:
+the first launch builds the game on your computer or device from **your own
+dump** of it.
+
+## Contents
+
+* [What you need](#what-you-need)
+* [Windows](#windows)
+* [Android](#android)
+* [English translation (Arks-Layer)](#english-translation-arks-layer)
+* [Controls and settings](#controls-and-settings)
+* [Saves](#saves)
+* [Ad Hoc multiplayer](#ad-hoc-multiplayer)
+* [Updating](#updating)
+* [Reporting a problem](#reporting-a-problem)
+
+## What you need
+
+| | |
+|---|---|
+| Windows | Windows 10 or 11, x64, a GPU with Vulkan |
+| Android | Android 9 or newer, 64-bit ARM, Vulkan 1.1 |
+| Game | Your own dump of Phantasy Star Nova (**PCSG00351**) with **update 1.05** (and any optional add-ons) |
+| English patch (optional) | [Arks-Layer's English translation](https://arks-layer.com/nova.html) (patch ZIP/CPK and optional hard-subbed cutscene CPK) |
+| Firmware | PS Vita firmware (`PSVUPDAT.PUP` and `PSP2UPDAT.PUP`), downloaded from Sony during setup unless supplied offline |
+
+Supported dump layouts:
+
+* A combined `.zip` or folder containing `app/PCSG00351/` and
+  `patch/PCSG00351/` (NoNpDrm dumps also need their licence files).
+* Separate folders or archives for the base game, update 1.05 and optional
+  add-ons.
+
+## Windows
+
+1. Extract the complete `re-nova-<version>-windows.zip` archive into a
+   writable folder and run `re-nova.exe`.
+2. Select your `PCSG00351` game dump and update 1.05 (as a combined ZIP or
+   separate folders). Add any optional add-ons before starting the build.
+3. Choose the language:
+   * **English (download):** select **Download patch + movies** to fetch the
+     current patch and cutscene archive directly from
+     [Arks-Layer](https://arks-layer.com/nova.html).
+   * **English (local):** select **Local files** and point to a patch ZIP or
+     `NOVA_FileList_Vita_patch.cpk`, plus an optional
+     `NOVA_FileList_Vita_movie.cpk`.
+   * **Japanese:** the initial default disables all rePatch overrides while
+     keeping any existing mod files on disk.
+4. Setup installs the firmware and compiles the nine native modules locally.
+   Keep the installed folder private — everything inside it is derived from
+   your own dump.
+
+### Offline Windows setup
+
+Put both firmware files (`PSVUPDAT.PUP` and `PSP2UPDAT.PUP`) into an
+`offline` folder next to `re-nova.exe`. Choose **Japanese** or supply
+**Local files** for the English patch so setup does not need network access.
+The bundled compiler works offline.
+
+### Reopening setup and command line
+
+* Run `re-nova.exe --install` to change the language, update the English
+  patch or add add-ons later.
+* Run `re-nova.exe --dump <path>` to hand a game archive straight to the
+  importer.
+* For automated CLI setup using the bundled Python, see
+  [docs/windows.md](windows.md#testing-the-installer).
+
+## Android
+
+1. Copy your `PCSG00351` base game and update 1.05 to the device as a
+   combined `.zip` with `app/PCSG00351/` and `patch/PCSG00351/` at the root.
+   If setup reports an invalid header, repack the files as a **classic ZIP**
+   (without ZIP64), provided they fit — ZIP64 archives failed in testing.
+2. Install `re-nova-<version>-android.apk`, open **Re:NOVA**, and choose the
+   ZIP in the system file picker. With an internet connection, setup
+   downloads the missing firmware from Sony.
+3. Keep the device charging while setup builds the nine native modules
+   on-device (about 25 minutes on an AYN Thor). Leave the installed files on
+   the device.
+
+For more Android details (including developer builds), see
+[docs/android.md](android.md).
+
+## English translation (Arks-Layer)
+
+Re:NOVA plays Phantasy Star Nova in English through
+[Arks-Layer](https://github.com/Arks-Layer/PSNovaTranslations)'s rePatch
+translation ([arks-layer.com/nova.html](https://arks-layer.com/nova.html)).
+The patch is data-only, so switching between Japanese and English or updating
+to a newer patch build does not require recompiling the native modules.
+
+* **Windows:** select **Download patch + movies** or **Local files** in
+  setup (or re-run `re-nova.exe --install`). Toggle overrides in Settings →
+  Game → Mods (rePatch), which also reports the build and archive source
+  selected at launch.
+* **Android:** place the patch CPK (and optional movie CPK) under
+  `rePatch/PCSG00351/` in a `.zip`. Long-press the **Re:NOVA** launcher icon,
+  choose **Add an add-on**, pick that ZIP, and select **Play** when
+  installation finishes.
+
+## Controls and settings
+
+Open the in-game settings menu with **F1** (or hold **Select** on a gamepad),
+or edit `re-nova.ini` next to the executable.
+
+* **Confirm button:** Circle confirms and Cross cancels by default. Open
+  Settings → Game → Confirm button, or set `[game] confirm_button = cross`
+  in `re-nova.ini`, then restart Re:NOVA to apply it to both the game and
+  Vita dialogs. The Cross layout swaps Circle and Cross actions during
+  gameplay too; in-game prompts still show the original icons.
+* **Mouse camera (Windows):** press **Tab** or middle-click to capture the
+  cursor and aim with the mouse; press either again or **Esc** to release it.
+  Adjust sensitivity, invert vertical input, or disable mouse camera in
+  Settings → Mouse.
+* **Touch and PS TV mode:** with `[controls] pstv_mode = false` (the
+  default), front touch regions open the main menu, toggle shoulder aim, use
+  a healing item and cycle the minimap. With `[controls] pstv_mode = true`,
+  **F** (L3) cycles the area map and **H** (R3) toggles free aim (rebindable
+  in Settings → Controls or `[keyboard]` in `re-nova.ini`). **Right Shift**
+  is Select.
+* **Cutscenes:** Start skips the opening movie and Select skips the New Game
+  story movie.
+* **Frame rate:** keep **30 FPS** for normal play. Experimental 60 FPS is
+  available in Settings → Display, but some transitions differ and dialogue
+  sync still needs testing ([alpha notes](alpha.md#known-issues-and-gaps)).
+
+## Saves
+
+* On Windows, saves live inside the `fs/` folder next to `re-nova.exe`. Back
+  up `fs/` and `re-nova.ini` before upgrading or testing experimental
+  settings.
+* On Android, back up your saves before upgrading, and install the new signed
+  APK over the existing app — uninstalling first can erase the game's data.
+  Debug (`io.github.vitarecomps.renova.debug`) and release
+  (`io.github.vitarecomps.renova`) packages have separate data folders.
+* After recreating a character, check crew assignments at the Class Counter
+  ([alpha notes](alpha.md#known-issues-and-gaps)).
+
+## Ad Hoc multiplayer
+
+After Fildia's first briefing on the Bridge, finish the following tutorials
+to unlock the **Multiplayer Room** at the ship entrance. Use the Multiplayer
+Counter to form or join a party (the joining player presses **Start** to
+refresh the list). Once the party forms, everyone enters the **Quest Gate**:
+the host chooses the quest and presses **Start Quest**, and each guest
+confirms **Depart** when the quest details appear. The host sees "Other
+players are not ready yet" while guests are confirming.
+
+Use **30 FPS** on all devices during multiplayer.
+
+* **Same PC (Windows):** set `[multiplayer] network = local` in `re-nova.ini`
+  (the Windows default). Start `re-nova.exe` for player 1, then run
+  `re-nova.exe --player 2`, `--player 3` or `--player 4` for additional
+  players. Each copy uses its own Vita user, save and log, and needs its own
+  save that can reach the Multiplayer Room. Use `re-nova-player<N>.ini` to
+  override settings per player, including `[multiplayer] gamepad = 1`
+  through `4`.
+* **LAN:** set `[multiplayer] network = lan` on Windows and run player 1 on
+  each device. Android uses LAN by default. The default `adapter` is `auto`;
+  set `adapter` to pick a specific interface, or `peers` to specify host
+  addresses on networks without broadcasts. A Windows host and an Android
+  guest completed *Searching for Comrades* together; two Windows PCs remain
+  untested.
+
+## Updating
+
+1. Close Re:NOVA and back up your saves (`fs/` and `re-nova.ini` on Windows).
+2. **Windows:** extract the new release ZIP over your existing folder and run
+   `re-nova.exe`. If the native build manifest changed, setup rebuilds the
+   native modules automatically while keeping your saves and settings.
+3. **Android:** install the new signed APK over the existing release app
+   without uninstalling first.
+
+## Reporting a problem
+
+Check the [alpha notes](alpha.md#known-issues-and-gaps) first, then open an
+issue on [GitHub](https://github.com/vita-recomps/Re-NOVA/issues) with:
+
+* platform, hardware and Re:NOVA release version;
+* language and Arks-Layer patch version (if used);
+* FPS setting (and whether the issue persists at 30 FPS);
+* quest or scene, steps to reproduce, and whether the save was edited.
+
+Keep game files, firmware, translation files and private saves out of public
+issues. Report translation-only issues to the project owner rather than
+opening automated issues on Arks-Layer's repositories.
