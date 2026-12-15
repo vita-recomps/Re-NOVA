@@ -1,6 +1,6 @@
 {
-  "_comment": "PCSG00351 1.05 eboot overrides for 60 FPS timing and the Circle/Cross layout.",
-  "features": ["camera_vblank_step", "sword_combo_release", "confirm_button"],
+  "_comment": "PCSG00351 1.05 eboot overrides for 60 FPS timing, the Circle/Cross layout and local player protection.",
+  "features": ["camera_vblank_step", "sword_combo_release", "confirm_button", "player_protection"],
   "prelude": [
     "namespace armrecomp {",
     "inline bool nova_cross_confirms(const GuestContext *ctx) {",
@@ -30,6 +30,22 @@
     "}"
   ],
   "overrides": [
+    {
+      "address": "8137531e",
+      "insn": "str r2, [r3]",
+      "code": [
+        "{",
+        "    // Nova packs the validated local actor address above the two session bits.",
+        "    const uint32_t player = ctx->reserved & ~3u;",
+        "    const uint32_t dst = ctx->r[3];",
+        "    const uint32_t value = ctx->r[2];",
+        "    if (!(ctx->reserved & 2u) || !player || ctx->r[0] != player || dst != player + 0x1b4u",
+        "        || rd32(player) != 0x8241768cu || static_cast<int32_t>(value) >= static_cast<int32_t>(rd32(dst)))",
+        "        wr32(dst, value);",
+        "}"
+      ],
+      "why": "Suppress HP loss only for the current player in the shared stat setter, leaving other stats and actors alone."
+    },
     {
       "address": "811152cc",
       "insn": "vmov.f32 s2, #2.000000e+00",
