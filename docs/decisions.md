@@ -43,8 +43,8 @@ as `Nova EN Patch v1.0.1.zip` (CPK SHA-1
 `af1f1669bc8471ce80669baa6cc2f7c67d637d08`).
 Without the patch the game runs in Japanese, as a by-product.
 
-**Hypothesis to confirm in Phase 2:** the patch is data only (no code), so
-a newer patch never needs a rebuild of the recompiled modules.
+**Confirmed in Phase 2:** the patch is data only (no code), so a newer
+patch never needs a rebuild of the recompiled modules.
 
 ## D4 — Names (accepted, 2026-11-24)
 
