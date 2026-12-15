@@ -1,0 +1,16 @@
+// Resolve Android plugins at Google before contacting the plugin portal.
+// Prefer Google's Central mirror when shared runners are rate limited.
+settingsEvaluated { settings ->
+    def plugins = settings.pluginManagement.repositories
+    plugins.clear()
+    plugins.google()
+    plugins.maven { url = 'https://maven-central.storage-download.googleapis.com/maven2/' }
+    plugins.mavenCentral()
+    plugins.gradlePluginPortal()
+
+    def deps = settings.dependencyResolutionManagement.repositories
+    deps.clear()
+    deps.google()
+    deps.maven { url = 'https://maven-central.storage-download.googleapis.com/maven2/' }
+    deps.mavenCentral()
+}
