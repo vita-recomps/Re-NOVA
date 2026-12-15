@@ -42,11 +42,27 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+          cache: gradle
+          cache-dependency-path: |
+            third_party/vita3k/android/gradle/wrapper/gradle-wrapper.properties
+            third_party/vita3k/vita3k/game-frontend/android/*.gradle
       - name: Install Android tools
         run: |
           sudo apt-get update -q
           sudo apt-get install -y ninja-build
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;29.0.14206865" "platforms;android-35" "build-tools;35.0.0"
+      - name: Resolve Android plugin before native compilation
+        timeout-minutes: 8
+        run: |
+          for delay in 0 15 45; do
+            sleep "$delay"
+            if bash third_party/vita3k/android/gradlew \
+                -p third_party/vita3k/vita3k/game-frontend/android \
+                -Pgame=re-nova help --info; then
+              exit 0
+            fi
+          done
+          exit 1
       - name: Build and verify debug APK
         run: python -I tools/build-android.py --ndk "$ANDROID_HOME/ndk/29.0.14206865" --jobs 3
       - uses: actions/upload-artifact@v6
