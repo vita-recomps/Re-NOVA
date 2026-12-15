@@ -2,11 +2,47 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+import json
+from string import Formatter
 from unittest.mock import patch
 import zipfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
 import nova_translation as nova
+
+
+class LocalizationTest(unittest.TestCase):
+    def test_catalog_matches_shared_languages_and_placeholders(self):
+        root = Path(__file__).resolve().parents[1]
+        path = root / 'third_party/recomp/tools/setup_strings.json'
+        catalog = nova.catalog()
+        self.assertEqual(set(catalog), set('en fr es de it pt-BR zh-Hant zh-Hans ko ru ja'.split()))
+        if path.is_file():
+            self.assertEqual(set(catalog), set(json.loads(path.read_text(encoding='utf-8'))['languages']))
+
+        def fields(text):
+            return {field for _, field, _, _ in Formatter().parse(text) if field is not None}
+
+        english = catalog['en']
+        for language, strings in catalog.items():
+            with self.subTest(language=language):
+                self.assertEqual(set(strings), set(english))
+                for key, value in strings.items():
+                    with self.subTest(key=key):
+                        self.assertTrue(value.strip())
+                        self.assertEqual(fields(value), fields(english[key]))
+                        values = {field: 'sample' for field in fields(value)}
+                        self.assertTrue(nova.tr(key, language, **values))
+
+    def test_explicit_language_and_fallback(self):
+        self.assertEqual(nova.tr('saved', 'ja'), nova.catalog()['ja']['saved'])
+        self.assertEqual(nova.tr('saved', 'unknown'), nova.catalog()['en']['saved'])
+
+    def test_process_language_from_setup(self):
+        nova.default_language.cache_clear()
+        self.addCleanup(nova.default_language.cache_clear)
+        with patch.dict(nova.os.environ, {'VITA_RECOMP_SETUP_LANGUAGE': 'ru'}):
+            self.assertEqual(nova.tr('saved'), nova.catalog()['ru']['saved'])
 
 
 class TranslationTest(unittest.TestCase):
