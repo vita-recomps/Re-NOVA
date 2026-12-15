@@ -120,6 +120,13 @@ or edit `re-nova.ini` next to the executable.
 * **Menu language** changes the settings overlay independently of the
   English game patch. Auto uses the setup locale when supplied, then the
   system locale, with English as the fallback.
+* **Cheats (experimental)** require update 1.05 and local network mode.
+  Use a backup and play solo. The three live switches under `[cheats]`
+  default to false. `infinite_hp` refills HP while alive, so lethal hits
+  and stagger still apply. `infinite_gp` refills GP after spending it.
+  `max_gran_energy` sets the balance to 100,000,000. **Turning it off
+  does not restore the old balance.** Saving preserves the new amount.
+  LAN mode disables all three. Android defaults to LAN.
 * **Mouse camera (Windows):** press **Tab** or middle-click to capture the
   cursor and aim with the mouse; press either again or **Esc** to release it.
   Adjust sensitivity, invert vertical input, or disable mouse camera in

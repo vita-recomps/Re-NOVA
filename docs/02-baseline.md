@@ -1838,3 +1838,23 @@ checks and reported the pinned runtime in the launch log.
   through the board. Zero escapes. Both sibling field runs used isolated
   file systems and copied saves, with NativeCPU, no critical errors and
   no native-to-JIT calls.
+
+## Feature parity checks (1.05, 30 FPS)
+
+* With English v1.1.0, Xbox prompts redrew 24 common and 12 field
+  symbols. Cross loaded a save and the Nintendo layout changed the HUD
+  live. With rePatch off, Circle loaded a save and the keyboard layout
+  redrew 24 common symbols. Tutorial artwork and the full combination
+  of languages, devices and confirm mappings remain unverified.
+* The settings overlay displayed Japanese, Simplified Chinese, Russian
+  and Brazilian Portuguese. The desktop setup language switch covered
+  eleven languages. Some profile-specific labels still use English.
+* On an isolated Hunter copy, Gran Energy changed from 337 to 100,000,000
+  at base. In Steel Wastelands, disabling the HP refill let damage accumulate.
+  Re-enabling it restored 307 HP in player state. The HUD could show 306
+  after a hit. In Agrios training, an action took GP from 100 to 74, stayed
+  at 100 with refill enabled, then cost 26 again when disabled.
+  These were separate checks. Save/reload after the switches, full boss
+  coverage and an active LAN negative test remain open.
+* An isolated Android debug package showed the Nova icon on the device
+  launcher and App info page. This was an icon check only.

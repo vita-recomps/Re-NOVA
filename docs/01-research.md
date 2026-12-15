@@ -662,3 +662,26 @@ enables up to 16× anisotropic filtering (clamped to device limits). Setting
 `[display] mipmaps = false` restores Vita-like behaviour.
 
 
+
+## Nova prompt textures and live state (1.05)
+
+Both prompt pages are swizzled BC2 (GXM UBC2, 0x86000000), with top-left
+coordinates and no vertical flip. FNV-1a hashes cover level zero only.
+
+| Page | Size | Base | 1.05 | English v1.1.0 |
+|---|---|---|---|---|
+| Common | 1024 × 1024 | 79ad628316155c54 | 3952dbcdde2eb1a0 | 0fafbbe6919f5a93 |
+| Field | 1024 × 512 | 844e325816d752f7 | 75db464c8b40f770 | 75db464c8b40f770 |
+
+Run `tools/button-atlases.py --help` for local regeneration. Only coordinates,
+hashes and format metadata belong in the generated include. Unmatched pages
+retain the original art.
+
+On the copied Hunter save, follow the pointer at `0x82493fbc`, then
+dereference +0x3278 and +0x3c to reach the player. The apparent copy
+through `0x82493dcc` was empty after a fresh launch. Player offsets +0x1b0
+and +0x1b4 held maximum and current HP (307/307, then 307/243). The status
+display held a separate copy of the maximum at +0x714.
+The GP pair at +0x1b8 was followed by values in hundredths. The loaded
+save at `*0x82493eac` matched the file header, quest count and Gran Energy
+at +0x4442c (337). These are update-specific observations.
