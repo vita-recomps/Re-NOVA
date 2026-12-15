@@ -1776,3 +1776,31 @@ and applied the 60 FPS patch. The release default remains 30 FPS.
   59.47). Loading is excluded from both samples. This run logged
   2,341,527,583 native instructions, zero escapes and zero native-to-JIT
   calls. The original level 5 campaign slot still matched its backup.
+
+## Signed Android install and upgrade
+
+On December 15, 2026, Thor had the debug app but no release install.
+Both local arm64 APKs passed signature verification with the same signer
+and were non-debuggable. The release package is
+`io.github.vitarecomps.renova`. The debug installation stayed separate.
+
+* Installed version code 1, selected the Japanese game and update 1.05
+  through the system picker, downloaded firmware in setup and used the
+  system Vulkan driver. Two ZIP64 variants failed with an invalid header.
+  A classic ZIP with the same game and update worked. This isolates a
+  workaround without establishing the underlying cause.
+* The on-device build took 25.3 minutes (377.9 seconds generating code,
+  1,138.4 compiling and 0.1 installing). The title showed 1.05 with no
+  rePatch folder. Copied a natural level 5 Hunter into the empty save
+  directory over USB. Continue reached the base with Japanese menus.
+* Installed code 2 (`0.1.0-alpha.1`) over code 1. All four save hashes,
+  the INI and build record hashes stayed unchanged. The nine native
+  modules retained their inode numbers, sizes and modification times.
+  Android denied direct reads of the module contents.
+* Invoked the launcher's add-on action and selected a local English ZIP
+  in the picker. The runtime identified the first set as August 2024.
+  Repeated with Arks-Layer v1.1.0 and cold-started the app. Both loaded
+  the same Hunter at the base with English menus, 307 HP and 337 Gran
+  Energy. No rebuild was needed. Runtime `6ac76a0b2` logged NativeCPU
+  and two rePatch files. The six hashes and nine module metadata records
+  still matched on exit. The LAN tests used a debug APK.

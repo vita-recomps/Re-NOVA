@@ -22,6 +22,9 @@ language change. A manual reassignment survived restart.
 
 The [Android arm64 build](docs/android.md) compiles your copy of update
 1.05 on the device. The first build took about 25 minutes on a Thor.
+The signed upgrade retained the level 5 test save. If the picker rejects
+a ZIP64 archive, try a classic ZIP. See the [alpha notes](docs/alpha.md)
+for tested features and reporting instructions.
 
 ## Windows setup
 

@@ -19,6 +19,11 @@ patch and movie archive are available from [Arks-Layer](https://arks-layer.com/n
 3. Keep the device charging while setup builds nine native modules.
    The build runs locally. Leave the installed files on the device.
 
+For English, put the patch and optional movie CPKs under
+`rePatch/PCSG00351/` in a ZIP. Long-press the Re:NOVA icon, choose
+**Add an add-on** and pick that ZIP. Select **Play** when installation
+finishes. Changing these files does not require another native build.
+
 Back up your saves before upgrading. Install the new signed APK over
 the current release. Uninstalling first can erase the game's data.
 The debug and release apps have separate data folders.
