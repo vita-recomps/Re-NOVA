@@ -1841,20 +1841,62 @@ checks and reported the pinned runtime in the launch log.
 
 ## Feature parity checks (1.05, 30 FPS)
 
-* With English v1.1.0, Xbox prompts redrew 24 common and 12 field
-  symbols. Cross loaded a save and the Nintendo layout changed the HUD
-  live. With rePatch off, Circle loaded a save and the keyboard layout
-  redrew 24 common symbols. Tutorial artwork and the full combination
-  of languages, devices and confirm mappings remain unverified.
-* The settings overlay displayed Japanese, Simplified Chinese, Russian
-  and Brazilian Portuguese. The desktop setup language switch covered
-  eleven languages. Some profile-specific labels still use English.
-* On an isolated Hunter copy, Gran Energy changed from 337 to 100,000,000
-  at base. In Steel Wastelands, disabling the HP refill let damage accumulate.
-  Re-enabling it restored 307 HP in player state. The HUD could show 306
-  after a hit. In Agrios training, an action took GP from 100 to 74, stayed
-  at 100 with refill enabled, then cost 26 again when disabled.
-  These were separate checks. Save/reload after the switches, full boss
-  coverage and an active LAN negative test remain open.
-* An isolated Android debug package showed the Nova icon on the device
-  launcher and App info page. This was an icon check only.
+### Prompts and languages
+
+Twenty Windows launches covered Japanese and English v1.1.0, Circle and
+Cross confirm, and PlayStation, Xbox, Nintendo, Keyboard and Auto labels.
+Each run loaded the same post-quest save, opened the base menu, dismissed
+the Extra Hard tutorial, entered the Quest Gate and reached the field.
+The title, menu, tutorial, gate and field captures were reviewed for each
+combination. All runs logged zero native-to-JIT calls and zero escapes.
+
+| Confirm setting | Gate cancel, PlayStation | Xbox | Nintendo | Keyboard |
+|---|---|---|---|---|
+| Circle | Cross | A | B | X |
+| Cross | Circle | B | A | C |
+
+Auto used keyboard labels in the sweep and switched to controller prompts
+with virtual gamepad input in a separate run. The Ring Field tutorial
+also changed prompts live. Illustrations outside the matched atlases can
+still contain baked-in symbols. On an Android test install, the launcher
+and App info showed the Nova icon. Handheld mode with English v1.0.1
+loaded a copied save and redrew 24 common and 12 field symbols at 1×.
+The handheld test preceded the final Windows protection change.
+
+The settings overlay displayed Japanese, Simplified Chinese, Russian
+and Brazilian Portuguese. The desktop setup language switch covered
+eleven languages. The cheat settings have localized titles and help.
+
+### Local settings and saves
+
+* In Steel Wastelands, the Hunter stayed at 307 HP under repeated attacks
+  with player protection. Disabling it let damage accumulate immediately.
+  Hit reactions remain. The separate HP refill restored player health
+  after damage, though the HUD could still show the last hit.
+* Three G-Krahda changed from 211 HP to one and back to 211 on toggling
+  one-hit kills. A separate encounter awarded loot. Training Agrios went
+  from 106,425 HP to one, and Halo Training completed with an S rank.
+  Other boss types, scripted phases and separate parts are unverified.
+* An action in training took GP from 100 to 74, stayed at 100 with refill
+  enabled and cost 26 again when disabled. Six existing healing stacks
+  reached ten. After Monomate use the inventory held ten even when the
+  palette still showed nine.
+* Gran Energy changed from 337 to 100,000,000 at base on a Hunter copy.
+  A second character saved after training and reloaded with cheats off.
+  The new balance persisted, GP spending resumed and Agrios had 106,425 HP.
+  A ZIP of that save round-tripped all four files through the Windows CLI,
+  and the automatic backup matched the prior Hunter save byte for byte.
+* A LAN launch with all six options requested logged the guard. HP fell,
+  the enemies kept 211 HP and the original seven Monomates and 337 Gran
+  Energy remained. No other player connected during this negative test.
+
+### Shared runtime regressions
+
+Rebuilt both Windows sibling frontends after the live flag refresh.
+SS Delta US reached the 1.30 title menu and, via Stage Select, First Quest.
+The default INI matched the previous binary byte for byte. The field run
+logged 8,478 escapes at the two known addresses and zero JIT instructions.
+Shinobido 2 US loaded the day-one hub and first mission, with zero escapes.
+Earlier starts stalled before rendering. An SDL dummy audio run and a
+subsequent final run with the normal backend reached gameplay. Neither
+sibling made native-to-JIT calls. No shared recompiler kit changes.
