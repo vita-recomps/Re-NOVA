@@ -5,6 +5,7 @@
 **A native port of Phantasy Star Nova (PS Vita) to Windows and Android, by static recompilation.**
 
 [![Release](https://img.shields.io/github/v/release/vita-recomps/Re-NOVA?include_prereleases&style=flat-square&label=release)](https://github.com/vita-recomps/Re-NOVA/releases)
+[![Downloads](https://img.shields.io/github/downloads/vita-recomps/Re-NOVA/total?style=flat-square)](https://github.com/vita-recomps/Re-NOVA/releases)
 [![Licence](https://img.shields.io/badge/licence-MIT%20%C2%B7%20Vita3K%20fork%20GPL--2.0-blue?style=flat-square)](#licence)
 [![Issues](https://img.shields.io/github/issues/vita-recomps/Re-NOVA?style=flat-square)](https://github.com/vita-recomps/Re-NOVA/issues)
 
