@@ -6,7 +6,7 @@
 
 [![Release](https://img.shields.io/github/v/release/vita-recomps/Re-NOVA?include_prereleases&style=flat-square&label=release)](https://github.com/vita-recomps/Re-NOVA/releases)
 [![Downloads](https://img.shields.io/github/downloads/vita-recomps/Re-NOVA/total?style=flat-square)](https://github.com/vita-recomps/Re-NOVA/releases)
-[![Licence](https://img.shields.io/badge/licence-MIT%20%C2%B7%20Vita3K%20fork%20GPL--2.0-blue?style=flat-square)](#licence)
+[![Licence](https://img.shields.io/badge/licence-MITNC--1.0%20%C2%B7%20Vita3K%20fork%20GPL--2.0-blue?style=flat-square)](#licence)
 [![Issues](https://img.shields.io/github/issues/vita-recomps/Re-NOVA?style=flat-square)](https://github.com/vita-recomps/Re-NOVA/issues)
 
 ![Windows x64](https://img.shields.io/badge/Windows-x64-0078D6?style=flat-square&logo=windows&logoColor=white)
@@ -160,6 +160,6 @@ Re:NOVA shares its recompiler, tools and Vita3K fork with
 
 ## Licence
 
-MIT ([LICENSE](LICENSE)). This licence covers only this project's own files;
+[MITNC-1.0](https://github.com/the-shop/mitnc) ([LICENSE](LICENSE)). This licence covers only this project's own files;
 it does not cover Arks-Layer's translation or tools, the game (SEGA), or
 Sony's firmware. The Vita3K fork (`third_party/vita3k`) is GPL-2.0-or-later.
