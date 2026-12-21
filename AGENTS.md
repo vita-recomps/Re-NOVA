@@ -60,8 +60,28 @@ relying on an older note.
 - **Submodules:** `third_party/vita3k` (shared fork, branch `games`; Nova's
   profile lives at `third_party/vita3k/vita3k/games/re-nova/`) and
   `third_party/recomp` (`vita-recomp-kit`, branch `main`), using relative
-  URLs in `.gitmodules`. Commit and push inside a submodule first, then
-  update the parent gitlink.
+  URLs in `.gitmodules`. Shared `game-frontend::Profile` capabilities default
+  to **opt-out** (guarded by the `profile_parity` CTest) so sibling games
+  inherit them automatically on submodule update. Commit and push inside a
+  submodule first, then update the parent gitlink.
+- **Cross-project audit & sync (`fleet-audit.py`):**
+  * Run `python -I third_party/recomp/tools/fleet-audit.py status` (local
+    sibling checkouts) or `--github` (queries `vita-recomps` via `gh api`) to
+    see lagging/diverged shared commits across `ss-delta`, `utakata`, and
+    `re-nova` and inspect the `Profile` capability matrix.
+  * Before tagging `v*`, run `python -I third_party/recomp/tools/fleet-audit.py
+    pre-release --project . --fetch --fail-if-behind` (add `--markdown` to
+    draft shared release notes).
+  * Rolling sync PRs (`sync/vita3k`, `sync/recomp`) are opened automatically
+    when shared branches advance. Merge open sync PRs before releasing, and
+    close any redundant auto-opened sync PR on the active repo after pinning
+    the submodule directly on `main`.
+  * Prefix shared submodule commit subjects by layer (`game-frontend:`,
+    `Vulkan:`, `install:`, `setup:`, `tools:`) and game-specific commits by
+    game (`re-nova:`, `ss-delta:`, `utakata:`/`shinobido2:`) so
+    `fleet-audit.py` filters shared vs. game-specific changes accurately.
+  * Label cross-project issues `shared` for triage on the shared GitHub
+    Project board.
 - **Building Windows (`re-nova.exe`):**
   * Games-only (no Qt, used for releases):
     `python -I third_party/recomp/tools/build-vita3k.py --project . --games-only --target re-nova`
@@ -125,9 +145,12 @@ relying on an older note.
     NDK r29 + Gradle packaging with JDK 21 and SDK 35). Debug package
     `io.github.vitarecomps.renova.debug` and release package
     `io.github.vitarecomps.renova` have separate data folders.
-  * CI: `.github/workflows/release.yml` builds Windows and Android packages,
-    runs native-module smoke tests, attests build provenance, and creates a
-    draft release on `v*` tags using `docs/alpha.md` as release notes.
+  * CI: `.github/workflows/release.yml` calls the shared reusable workflow
+    `vita-recomps/vita-recomp-kit/.github/workflows/release-reusable.yml@main`
+    (building Windows and Android packages, running runtime & parity CTests
+    plus native-module smoke tests, attesting provenance, and creating a draft
+    release on `v*` tags using `.github/release-notes/<tag>.md` or
+    `docs/alpha.md`).
 
 ## Shared test machine
 
