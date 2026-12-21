@@ -73,8 +73,15 @@ relying on an older note.
     pre-release --project . --fetch --fail-if-behind` (add `--markdown` to
     draft shared release notes).
   * Rolling sync PRs (`sync/vita3k`, `sync/recomp`) are opened automatically
-    when shared branches advance. Label cross-project issues `shared` for
-    triage on the shared GitHub Project board.
+    when shared branches advance. Merge open sync PRs before releasing, and
+    close any redundant auto-opened sync PR on the active repo after pinning
+    the submodule directly on `main`.
+  * Prefix shared submodule commit subjects by layer (`game-frontend:`,
+    `Vulkan:`, `install:`, `setup:`, `tools:`) and game-specific commits by
+    game (`re-nova:`, `ss-delta:`, `utakata:`/`shinobido2:`) so
+    `fleet-audit.py` filters shared vs. game-specific changes accurately.
+  * Label cross-project issues `shared` for triage on the shared GitHub
+    Project board.
 - **Building Windows (`re-nova.exe`):**
   * Games-only (no Qt, used for releases):
     `python -I third_party/recomp/tools/build-vita3k.py --project . --games-only --target re-nova`
