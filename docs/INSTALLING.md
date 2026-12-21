@@ -108,6 +108,15 @@ to a newer patch build does not require recompiling the native modules.
 Open the in-game settings menu with **F1** (or hold **Select** on a gamepad),
 or edit `re-nova.ini` next to the executable.
 
+* **Quick exit.** Press F4 or hold both stick buttons (L3 + R3) on one
+  controller for a second. In the exit prompt, Cross or Enter quits and
+  discards unsaved progress. Circle or Esc resumes the game. To keep both
+  stick clicks available together for PS TV controls, set
+  `quick_exit_combo = none` under `[controls]` in `re-nova.ini`.
+  The defaults are `quick_exit_key = F4` and
+  `quick_exit_combo = leftstick+rightstick`. You can remap either shortcut
+  or set it to `none`. Restart after editing.
+
 * **Confirm button:** Circle confirms and Cross cancels by default. Open
   Settings → Game → Confirm button, or set `[game] confirm_button = cross`
   in `re-nova.ini`, then restart Re:NOVA to apply it to both the game and
