@@ -108,6 +108,11 @@ to a newer patch build does not require recompiling the native modules.
 Open the in-game settings menu with **F1** (or hold **Select** on a gamepad),
 or edit `re-nova.ini` next to the executable.
 
+* **Trophies.** Open Settings → Trophies to view local progress. Use
+  Up/Down to browse, L1/R1 to jump a page and Left/Right to switch between
+  all, unlocked and locked trophies. Cross reveals a hidden trophy until
+  you move away. Circle closes the viewer.
+
 * **Quick exit.** Press F4 or hold both stick buttons (L3 + R3) on one
   controller for a second. In the exit prompt, Cross or Enter quits and
   discards unsaved progress. Circle or Esc resumes the game. To keep both

@@ -96,7 +96,7 @@ Compared with running the game in Vita3K:
   shoulder aim, uses a healing item and cycles the minimap; with
   `[controls] pstv_mode = true`, **F** (L3) cycles the area map and **H**
   (R3) toggles free aim.
-* **In-game settings menu** (F1, or Select held on a gamepad) and a commented
+* **In-game settings and local trophies** (F1, or hold Select on a gamepad) and a commented
   `re-nova.ini`, plus add-on support and experimental 60 FPS.
 * **Standalone setup** on Windows (`re-nova.exe`) and Android (the Re:NOVA
   APK), building the game locally from your own dump in its own folder.
@@ -128,6 +128,7 @@ To build from source, see **[BUILDING](docs/BUILDING.md)**.
 |---|---|
 | [INSTALLING](docs/INSTALLING.md) | for players: requirements, Windows and Android setup, English patch, controls, saves, Ad Hoc multiplayer, updating |
 | [BUILDING](docs/BUILDING.md) | for developers: building from source, installing into a dev build, packaging, CI releases, tests and tools |
+| [Changelog](CHANGELOG.md) | Changes since the first alpha |
 | [alpha](docs/alpha.md) | `0.1.0` release notes, tested features, known issues and bug-reporting instructions |
 | [sweep](docs/sweep.md) | compatibility sweep across story steps, biomes, bosses, classes, crafting, DLC and 60 FPS stability |
 | [windows](docs/windows.md) | Windows packaging wrapper, payload checks and CLI installer automation |

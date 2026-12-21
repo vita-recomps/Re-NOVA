@@ -1900,3 +1900,12 @@ Shinobido 2 US loaded the day-one hub and first mission, with zero escapes.
 Earlier starts stalled before rendering. An SDL dummy audio run and a
 subsequent final run with the normal backend reached gameplay. Neither
 sibling made native-to-JIT calls. No shared recompiler kit changes.
+
+### Windows trophy viewer
+
+On a copied PCSG00351 profile, the Windows Vulkan build opened Settings
+with F1. Two left shoulder presses reached Trophies. The viewer showed
+0 of 47 unlocked, grade counts, artwork, Japanese trophy text and concealed
+entries. Right switched to an empty unlocked list. The window capture
+showed only part of the overlay. Earned timestamps and Android remain
+untested.
