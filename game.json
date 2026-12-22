@@ -7,6 +7,7 @@
   "title_id": "PCSG00351",
   "update_versions": {"PCSG00351": "1.05"},
   "dist_readme": "dist-readme.txt",
+  "dist_readme_linux": "docs/dist-readme-linux.txt",
   "setup_extension": "nova_translation",
   "eboot_sha256": {
     "61310362411add2e32089218a4f5b72147d3a99752307de45cea623b9bcb09da": "1.05",

@@ -6,6 +6,9 @@ See the [installation guide](docs/INSTALLING.md) for setup and updates.
 
 ### Added
 
+* **Linux x86-64 and Steam Deck** get a native setup archive with a bundled
+  compiler. Follow the [Linux installation guide](docs/INSTALLING.md#linux-and-steam-deck).
+
 * **Settings → Trophies** shows the local player's progress by grade,
   trophy artwork, requirements and unlock times. Filter by unlock status
   with Left/Right. Press Cross to reveal a hidden trophy until you move

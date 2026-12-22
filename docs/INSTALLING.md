@@ -1,7 +1,7 @@
 # Installing Re:NOVA
 
 Re:NOVA runs **Phantasy Star Nova** (`PCSG00351`, update 1.05) natively on
-Windows x64 and Android arm64. The downloads contain no game files, no
+Windows x64, Linux x86-64 and Android arm64. The downloads contain no game files, no
 firmware, no Arks-Layer translation files and no code derived from the game:
 the first launch builds the game on your computer or device from **your own
 dump** of it.
@@ -10,6 +10,7 @@ dump** of it.
 
 * [What you need](#what-you-need)
 * [Windows](#windows)
+* [Linux and Steam Deck](#linux-and-steam-deck)
 * [Android](#android)
 * [English translation (Arks-Layer)](#english-translation-arks-layer)
 * [Controls and settings](#controls-and-settings)
@@ -23,6 +24,7 @@ dump** of it.
 | | |
 |---|---|
 | Windows | Windows 10 or 11, x64, a GPU with Vulkan |
+| Linux | x86-64, Vulkan, a writable installation folder (Steam Deck supported) |
 | Android | Android 9 or newer, 64-bit ARM, Vulkan 1.1 |
 | Game | Your own dump of Phantasy Star Nova (**PCSG00351**) with **update 1.05** (and any optional add-ons) |
 | English patch (optional) | [Arks-Layer's English translation](https://arks-layer.com/nova.html) (patch ZIP/CPK and optional hard-subbed cutscene CPK) |
@@ -70,6 +72,26 @@ The bundled compiler works offline.
 * For automated CLI setup using the bundled Python, see
   [docs/windows.md](windows.md#testing-the-installer).
 
+## Linux and Steam Deck
+
+Use the Linux archive from a release that includes it (after 0.1.0).
+You need Vulkan and a writable filesystem that supports executable files.
+
+1. On Steam Deck, switch to Desktop Mode. Extract the entire
+   `re-nova-<version>-linux.tar.gz` into your home folder with Ark or
+   `tar -xzf re-nova-<version>-linux.tar.gz` (substitute the actual filename).
+2. Open a terminal in the folder containing `setup` and run
+   `./re-nova.x86_64`. Keep the Deck connected to power during setup.
+3. Select your dump and update 1.05. Choose Japanese or supply the English
+   patch. Setup fetches missing firmware and compiles the game locally.
+   For offline use, put both firmware files in `offline/` beside the executable.
+4. To play in Gaming Mode, add `re-nova.x86_64` as a non-Steam game.
+   Leave Steam's compatibility tool disabled. Use a gamepad controller layout.
+
+Run `./re-nova.x86_64 --install` to reopen setup. Back up the entire
+installation before extracting an update over it. Keep the Linux compiler
+and libraries from the new archive even if you already installed on Windows.
+
 ## Android
 
 1. Copy your `PCSG00351` base game and update 1.05 to the device as a
@@ -94,7 +116,7 @@ translation ([arks-layer.com/nova.html](https://arks-layer.com/nova.html)).
 The patch is data-only, so switching between Japanese and English or updating
 to a newer patch build does not require recompiling the native modules.
 
-* **Windows:** select **Download patch + movies** or **Local files** in
+* **Windows and Linux:** select **Download patch + movies** or **Local files** in
   setup (or re-run `re-nova.exe --install`). Toggle overrides in Settings →
   Game → Mods (rePatch), which also reports the build and archive source
   selected at launch.

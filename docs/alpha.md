@@ -1,10 +1,11 @@
-# Re:NOVA 0.1.0
+# Re:NOVA alpha
 
 Thank you to [Arks-Layer](https://arks-layer.com/nova.html) for the English translation and the tools that made it possible, to the Vita3K team for the runtime, and to the SuperNova contributors for documenting the save format.
 
-This first public alpha is for players who want to test **Phantasy Star Nova** on Windows x64 or Android arm64. You need your own PCSG00351 dump with update 1.05. Neither package includes the game, firmware or translation. **Back up your saves before testing.**
+This alpha is for players who want to test **Phantasy Star Nova** on Windows x64, Linux x86-64 or Android arm64. You need your own PCSG00351 dump with update 1.05. No package includes the game, firmware or translation. **Back up your saves before testing.**
 
 * **Windows** — Extract the complete ZIP into a writable folder and run `re-nova.exe`. Setup offers Japanese, local English files or a direct download from Arks-Layer.
+* **Linux and Steam Deck** — Extract the complete Linux tar.gz into a writable folder and run `./re-nova.x86_64`. Use Desktop Mode for setup on Deck. Leave Proton disabled.
 * **Android** — Install the APK and select your game and update in the file picker. Use a classic ZIP if a ZIP64 archive fails to open. Keep the device charging during the first build.
 * **LAN** — Use 30 FPS on both devices. Unlock the Multiplayer Room on each save and join the same party. Each guest must confirm Depart after the host starts the quest.
 

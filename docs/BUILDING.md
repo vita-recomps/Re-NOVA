@@ -3,7 +3,7 @@
 For players, the [releases](https://github.com/vita-recomps/Re-NOVA/releases)
 need no building from source: see [INSTALLING](INSTALLING.md). This guide
 covers building the front end from source, installing a game into a
-development folder, running tests, and packaging Windows and Android
+development folder, running tests, and packaging Windows, Linux and Android
 releases.
 
 ## Contents
@@ -26,6 +26,9 @@ releases.
   with C++" (MSVC x64, Windows SDK, CMake, Ninja), the Vulkan SDK, and
   optionally Qt 6.11 for MSVC x64 if building Vita3K's own UI (`--games-only`
   builds `re-nova.exe` without Qt).
+* **Linux x86-64:** use the Steam Linux Runtime 3.0 (sniper) SDK from the
+  shared release workflow for portability, with GCC 14, Ninja, CMake and
+  Python 3.12 on PATH. Use a fresh Linux checkout with LF line endings.
 * **Android:** Linux host (or WSL) with CMake, Ninja, a host C++ compiler and
   Android NDK r29 (`29.0.14206865`), plus Python 3.12, JDK 21, Android SDK
   platform 35 and build-tools 35 for APK packaging ([docs/android.md](android.md#developer-build)).
@@ -87,14 +90,15 @@ toolchain — nothing derived from the game, firmware or Arks-Layer.
 
 * **Windows package:** see [docs/windows.md](windows.md) for
   `tools/build-windows.py` (`release` and `check`) and CLI installer testing.
+* **Linux archive:** see [Linux packaging](#linux-packaging) below.
 * **Android APK:** see [docs/android.md](android.md#developer-build) for
   `tools/build-android.py`, split Linux/Windows builds and signed release
   APKs.
 * **GitHub Actions:** `.github/workflows/tests.yml` runs the Python unit test
   suite on pushes and pull requests. `.github/workflows/release.yml` runs on
   `v*` tags (creating a draft release using `docs/alpha.md` as release notes)
-  and on manual `workflow_dispatch` (`platforms`: `all`, `windows`, or
-  `android`). Both jobs run synthetic native-module smoke tests and generate
+  and on manual `workflow_dispatch` (default `android,windows,linux`, or a
+  comma-separated subset). The jobs run native-module smoke tests and generate
   SHA-256 checksums and build provenance attestations.
 * **Android signing secrets:** repository secrets `ANDROID_KEYSTORE_BASE64`,
   `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` and `ANDROID_KEY_PASSWORD`
@@ -104,6 +108,31 @@ Before pushing changes to the shared `third_party/vita3k` or
 `third_party/recomp` submodules, follow the sibling regression rules in
 [docs/03-plan.md](03-plan.md) (Phase 1) and verify `ss-delta` and `utakata`
 without modifying their checkouts.
+
+### Linux packaging
+
+From the project root in the SDK, use the same targets as the release job.
+Keep this build tree separate from Windows builds.
+
+```sh
+kit=third_party/recomp
+python3 -I "$kit/tools/build-vita3k.py" --reconfigure --runtime-tests \
+  --target re-nova cooperative_pause_tests kernel_pause_tests audio_pause_tests \
+  frame_pacing_tests profile_parity_tests quick_exit_tests trophy_viewer_tests
+ctest --test-dir build/vita3k-games -C RelWithDebInfo --output-on-failure \
+  -R '^(cooperative_pause|kernel_pause|audio_pause|frame_pacing|profile_parity|quick_exit|trophy_viewer)$'
+out=build/release/re-nova
+python3 -I "$kit/tools/make-setup.py" build "$kit/tools/setup-linux.json" \
+  --project . --bin build/vita3k-games/bin/RelWithDebInfo --out "$out" \
+  --zip --archive "$out-local-linux"
+"$out/setup/python/bin/python3" -I "$kit/recomp/tests/smoke_module.py" "$out/setup/toolchain"
+(cd build/release && sha256sum re-nova-local-linux.tar.gz > re-nova-local-linux.tar.gz.sha256)
+```
+
+For a standalone build, dispatch the release workflow with `linux`.
+When Android is also selected the workflow bundles the APK in the Linux
+setup. Test a fresh extraction using the [Deck instructions](INSTALLING.md#linux-and-steam-deck).
+Distribute only the clean setup archive. Never repack an installed copy.
 
 ## Tools
 

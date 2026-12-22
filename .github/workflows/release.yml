@@ -1,6 +1,6 @@
 # The players' releases: delegates platform builds and draft release creation to the shared
 # reusable workflow in vita-recomp-kit.
-# A tag v* makes a draft release with the Windows archive and Android APK, their SHA-256 and build
+# A tag v* makes a draft release with Windows and Linux archives and the Android APK, their SHA-256 and build
 # attestations; a manual run only uploads them as workflow artifacts.
 name: Setup release
 
@@ -10,8 +10,8 @@ on:
   workflow_dispatch:
     inputs:
       platforms:
-        description: 'A manual run: android,windows (default), all, or any comma-separated subset'
-        default: 'android,windows'
+        description: 'Comma-separated platforms (android,windows,linux) or linux for a Deck build'
+        default: 'android,windows,linux'
 
 permissions:
   contents: write
@@ -29,7 +29,7 @@ jobs:
       android_app_name: Re:NOVA
       release_title_prefix: Re:NOVA
       macos_app_name: Re:NOVA
-      platforms: ${{ inputs.platforms || 'android,windows' }}
+      platforms: ${{ inputs.platforms || 'android,windows,linux' }}
       extra_test_targets: cooperative_pause_tests kernel_pause_tests audio_pause_tests frame_pacing_tests profile_parity_tests quick_exit_tests trophy_viewer_tests
       ctest_regex: '^(cooperative_pause|kernel_pause|audio_pause|frame_pacing|profile_parity|quick_exit|trophy_viewer)$'
       fallback_notes_file: docs/alpha.md
