@@ -42,8 +42,11 @@ single-game executable on Windows or Linux, or a standalone app on macOS or Andr
 
 ## Status
 
-The [0.2.0 alpha](CHANGELOG.md) targets four platforms. After setup,
+The [0.2.1 alpha](CHANGELOG.md) targets four platforms. After setup,
 the game runs on native code without a JIT.
+
+[RecompLauncher setup](docs/INSTALLING.md#recomplauncher) is available
+in the desktop archives. Android uses the signed APK and in-app setup.
 
 * **Windows** 10 or 11, x64 (Vulkan). The opening campaign through level 5
   was played natively; the [compatibility sweep](docs/sweep.md) used edited

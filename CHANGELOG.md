@@ -2,6 +2,15 @@
 
 See the [installation guide](docs/INSTALLING.md) for setup and updates.
 
+## [0.2.1](https://github.com/vita-recomps/Re-NOVA/compare/v0.2.0...v0.2.1)
+
+* Import the Windows, Linux or macOS game folder into
+  [RecompLauncher](docs/INSTALLING.md#recomplauncher). Easy Setup accepts
+  your game dump, a separate 1.05 update if needed, and optional English
+  patch and cutscene files from [Arks-Layer](https://arks-layer.com/nova.html).
+* Android players can upgrade with the signed arm64 APK. Game setup
+  stays in the app. Existing standalone installations still work.
+
 ## [0.2.0](https://github.com/vita-recomps/Re-NOVA/compare/v0.1.0...v0.2.0)
 
 This release adds native Linux and macOS builds and brings shared features

@@ -39,10 +39,13 @@ Supported dump layouts:
 * Separate folders or archives for the base game, update 1.05 and optional
   add-ons.
 
-## RecompLauncher (development builds after v0.2.0)
+## RecompLauncher
 
-Use a desktop package containing `recomplauncher.json` beside the game
-executable. The published v0.2.0 archives use standalone setup.
+Starting with v0.2.1, the Windows, Linux and macOS archives include
+`recomplauncher.json` at the top of the game folder. You can import the
+folder locally without a catalog listing. Standalone setup still works.
+On Android, RecompLauncher opens the installed APK. Follow the
+[Android instructions](#android) inside Re:NOVA.
 
 1. Extract the complete package to a writable folder. In RecompLauncher
    (0.95.0-beta.2), open **Library → Bring Your Recomps** and pick the
