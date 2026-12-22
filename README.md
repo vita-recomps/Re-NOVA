@@ -10,6 +10,8 @@
 [![Issues](https://img.shields.io/github/issues/vita-recomps/Re-NOVA?style=flat-square)](https://github.com/vita-recomps/Re-NOVA/issues)
 
 ![Windows x64](https://img.shields.io/badge/Windows-x64-0078D6?style=flat-square&logo=windows&logoColor=white)
+![Linux x86-64](https://img.shields.io/badge/Linux-x86--64-FCC624?style=flat-square&logo=linux&logoColor=black)
+![macOS Apple Silicon](https://img.shields.io/badge/macOS-Apple%20Silicon-000000?style=flat-square&logo=apple&logoColor=white)
 ![Android arm64](https://img.shields.io/badge/Android-arm64-3DDC84?style=flat-square&logo=android&logoColor=white)
 ![Vulkan](https://img.shields.io/badge/Vulkan-AC162C?style=flat-square&logo=vulkan&logoColor=white)
 [![Ad Hoc: 1–4 players](https://img.shields.io/badge/Ad%20Hoc-1%E2%80%934%20players-5865F2?style=flat-square)](docs/INSTALLING.md#ad-hoc-multiplayer)
