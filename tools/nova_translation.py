@@ -177,6 +177,21 @@ def apply(out, work, english):
 
 
 def run(argv, out, install):
+    # RecompLauncher passes optional files through prepare.env. Only consume
+    # them during a dump import, and let explicit installer options win.
+    if '--install' in argv and '--translation' not in argv and '--cutscenes' not in argv:
+        patch = os.environ.get('RENOVA_PATCH_ZIP', '')
+        movie = os.environ.get('RENOVA_MOVIE_CPK', '')
+        if patch == '{input:english}':
+            patch = ''
+        if movie == '{input:movies}':
+            movie = ''
+        if movie and not patch:
+            raise SystemExit(tr('local_required'))
+        if patch:
+            argv = [*argv, '--translation', patch]
+            if movie:
+                argv.extend(['--cutscenes', movie])
     # With no explicit choice, preserve setup's handling of bundled mods and updates.
     if '--translation' not in argv and '--cutscenes' not in argv:
         return install(argv)

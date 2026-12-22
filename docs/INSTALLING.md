@@ -39,6 +39,17 @@ Supported dump layouts:
 * Separate folders or archives for the base game, update 1.05 and optional
   add-ons.
 
+## RecompLauncher (development builds after v0.2.0)
+
+For desktop packages containing `recomplauncher.json`, choose your dump
+and add update 1.05 separately if needed. For English, select the patch
+ZIP from [Arks-Layer](https://arks-layer.com/nova.html) and optionally
+the cutscene CPK from the same page. Leave both blank to use the dump
+as supplied. For automatic English downloads, use standalone setup.
+
+The published v0.2.0 packages use standalone setup. Testing inside
+RecompLauncher is still pending.
+
 ## Windows
 
 1. Extract the complete `re-nova-<version>-windows.zip` archive into a

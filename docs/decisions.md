@@ -130,3 +130,10 @@ Re:NOVA's first public release. The first release uses the standalone
 setup planned in Phase 8. Phase 5 settings verification uses
 `re-nova.ini`.
 
+The desktop packager copies `assets/recomplauncher.json` to the release
+root. Keep the source under `assets/` because the shared workflow stamps
+root manifests with `prepare.version`, which the [launcher schema](https://recomplauncher.com/schema/recomplauncher.json)
+rejects. The frontend passes dump inputs to setup. Optional translation
+files travel through `prepare.env` because only the Python installer
+parses the translation flags.
+

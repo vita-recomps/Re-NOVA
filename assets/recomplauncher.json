@@ -1,0 +1,48 @@
+{
+  "$schema": "https://recomplauncher.com/schema/recomplauncher.json",
+  "format": 1,
+  "name": "Phantasy Star Nova (Re:NOVA)",
+  "repo": "vita-recomps/Re-NOVA",
+  "inputs": [
+    {
+      "id": "game",
+      "label": "Your Phantasy Star Nova dump (Japan, PCSG00351). Include update 1.05 here or add it separately below.",
+      "role": "game",
+      "formats": [{ "type": "folder" }, { "type": "file", "extensions": ["zip", "vpk", "pkg"] }]
+    },
+    {
+      "id": "update",
+      "label": "Update 1.05 if missing from your dump",
+      "role": "update",
+      "optional": true,
+      "formats": [{ "type": "folder" }, { "type": "file", "extensions": ["zip", "vpk", "pkg"] }]
+    },
+    {
+      "id": "english",
+      "label": "Optional English patch ZIP from Arks-Layer (https://arks-layer.com/nova.html). Leave empty to keep your dump’s language.",
+      "role": "other",
+      "optional": true,
+      "formats": [{ "type": "file", "extensions": ["zip"] }]
+    },
+    {
+      "id": "movies",
+      "label": "Optional English cutscene CPK from https://arks-layer.com/nova.html. Requires the English patch ZIP above.",
+      "role": "other",
+      "optional": true,
+      "formats": [{ "type": "file", "extensions": ["cpk"] }]
+    }
+  ],
+  "start": {
+    "program": ["re-nova.exe", "re-nova.x86_64", "Phantasy Star Nova.app/Contents/MacOS/re-nova"]
+  },
+  "prepare": {
+    "program": ["re-nova.exe", "re-nova.x86_64", "Phantasy Star Nova.app/Contents/MacOS/re-nova"],
+    "args": ["--dump", "{input:game}", "--dump={input:update}", "--build-only", "--progress"],
+    "env": {
+      "RENOVA_PATCH_ZIP": "{input:english}",
+      "RENOVA_MOVIE_CPK": "{input:movies}"
+    },
+    "label": "Downloading Vita firmware from Sony and compiling Phantasy Star Nova on this computer",
+    "done": ["{install}/re-nova/build.json"]
+  }
+}

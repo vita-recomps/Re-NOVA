@@ -936,10 +936,10 @@ The first public release targets **Windows and Android arm64**.
 
 ## After the first public release
 
-* ☐ **RecompLauncher integration** (D10). Add `recomplauncher.json` with
-  inputs for the player's dump, the strongly recommended English patch
-  zip, and the optional cutscene CPK. Point players to Arks-Layer's page
-  for the patch and cutscene files.
+* ☑ **RecompLauncher manifest** (D10). Desktop packages include setup
+  inputs for the dump, separate update, English patch ZIP and movie CPK.
+* ☐ Test Easy Setup and Play in RecompLauncher with a packaged build,
+  including an upgrade over an existing installation, before submission.
 
 ---
 

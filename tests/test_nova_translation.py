@@ -63,6 +63,30 @@ class TranslationTest(unittest.TestCase):
         (self.root / 're-nova').mkdir()
         (self.root / 're-nova/build.json').write_text('{}')
 
+    def test_launcher_import(self):
+        root = Path(__file__).resolve().parents[1]
+        game = json.loads((root / 'game.json').read_text(encoding='utf-8'))
+        manifest, = [root / f for f in game['release_files'] if Path(f).name == 'recomplauncher.json']
+        launcher = json.loads(manifest.read_text(encoding='utf-8'))
+        prepare = launcher['prepare']
+        self.assertEqual(prepare['program'], launcher['start']['program'])
+        self.assertEqual(prepare['done'], ['{install}/re-nova/build.json'])
+        files = {'{input:english}': str(self.source), '{input:movies}': str(self.movie)}
+        env = {k: files[v] for k, v in prepare['env'].items()}
+        args = ['--install', 'game dump', '--progress']
+        with patch.dict(nova.os.environ, env), patch.object(nova, 'fetch', side_effect=AssertionError):
+            nova.run(args, self.root, lambda rest: self.assertEqual(rest, args))
+        self.assertEqual((self.folder / nova.PATCH).read_bytes(), b'CPK text')
+        self.assertEqual((self.folder / nova.MOVIE).read_bytes(), b'CPK movie')
+
+    def test_launcher_optional_files(self):
+        args = ['--install', 'dump']
+        with patch.dict(nova.os.environ, {'RENOVA_PATCH_ZIP': '', 'RENOVA_MOVIE_CPK': '{input:movies}'}):
+            self.assertEqual(nova.run(args, self.root, lambda rest: rest), args)
+            nova.os.environ['RENOVA_MOVIE_CPK'] = str(self.movie)
+            with self.assertRaises(SystemExit):
+                nova.run(args, self.root, self.fail)
+
     def test_local_then_japanese(self):
         with patch.object(nova, 'fetch', side_effect=AssertionError):
             nova.run(['--translation', str(self.source), '--cutscenes', str(self.movie)], self.root, self.fail)

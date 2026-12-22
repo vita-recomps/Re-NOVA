@@ -11,6 +11,7 @@
   "dist_readme_macos": "docs/dist-readme-macos.txt",
   "macos_icon": "assets/re-nova-icon.png",
   "setup_extension": "nova_translation",
+  "release_files": ["assets/recomplauncher.json"],
   "eboot_sha256": {
     "61310362411add2e32089218a4f5b72147d3a99752307de45cea623b9bcb09da": "1.05",
     "3bfc7a17c01c0cd3fa0a0c5971725615f12118f451a820bb758b569a6b046a2a": "1.05 (decrypted by Vita3K)"
