@@ -2,7 +2,7 @@
 
 See the [installation guide](docs/INSTALLING.md) for setup and updates.
 
-## Unreleased
+## [0.2.2](https://github.com/vita-recomps/Re-NOVA/compare/v0.2.1...v0.2.2)
 
 * Android setup downloads and installs the English patch and optional
   subtitled cutscenes directly from [Arks-Layer](https://arks-layer.com/nova.html).
