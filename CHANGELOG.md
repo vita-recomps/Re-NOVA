@@ -2,6 +2,14 @@
 
 See the [installation guide](docs/INSTALLING.md) for setup and updates.
 
+## Unreleased
+
+* Android setup downloads and installs the English patch and optional
+  subtitled cutscenes directly from [Arks-Layer](https://arks-layer.com/nova.html).
+  Open **English translation** after setup or from **Add an add-on**.
+* Fixed Re:NOVA's Android launcher shortcuts on devices that reject
+  system-owned shortcut icons.
+
 ## [0.2.1](https://github.com/vita-recomps/Re-NOVA/compare/v0.2.0...v0.2.1)
 
 * Import the Windows, Linux or macOS game folder into

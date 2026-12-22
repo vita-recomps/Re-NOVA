@@ -1805,6 +1805,19 @@ and were non-debuggable. The release package is
   and two rePatch files. The six hashes and nine module metadata records
   still matched on exit. The LAN tests used a debug APK.
 
+## Android English downloads
+
+On an AYN Thor, a separate QA installation started with neither translation
+archive. Android registered both launcher shortcuts. In **English
+translation**, each option downloaded and installed its archive from
+Arks-Layer. The installed English patch v1.1.0 and movie archive matched
+the reference hashes in [hashes.md](hashes.md).
+
+**Play** reused the nine existing native modules. The runtime opened both
+archives from rePatch, played the opening movie and reached the English
+patch title screen for game update 1.05. The New Game story movie displayed
+English subtitles.
+
 ## Windows candidate and sibling regressions
 
 December 15, 2026. Rebuilt the Windows games-only frontends from

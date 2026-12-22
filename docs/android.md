@@ -25,9 +25,12 @@ patch and movie archive are available from [Arks-Layer](https://arks-layer.com/n
 To install DLC or mods during play, save first and open **Settings → Game →
 Manage add-ons**. Confirm to exit to setup or cancel to keep playing.
 
-For English, put the patch and optional movie CPKs under
-`rePatch/PCSG00351/` in a ZIP. Long-press the Re:NOVA icon, choose
-**Add an add-on** and pick that ZIP. Select **Play** when installation
+For English, select **English translation** in setup after the build.
+Choose **English patch** and, optionally, **Subtitled cutscenes** to install
+each download directly from Arks-Layer. Long-press the Re:NOVA icon and
+choose **Add an add-on** to reopen setup later. For a local install, put
+the patch and optional movie CPKs under `rePatch/PCSG00351/` in a ZIP and
+select it with **Add an add-on or mod…**. Select **Play** when installation
 finishes. Changing these files does not require another native build.
 
 Back up your saves before upgrading. Install the new signed APK over

@@ -92,7 +92,7 @@ Compared with running the game in Vita3K:
   current English patch and optional hard-subbed cutscenes directly from
   [Arks-Layer](https://arks-layer.com/nova.html) during install, use local
   patch files, or keep the default Japanese install ([D7](docs/decisions.md)).
-  On Android, add the patch ZIP via the launcher's **Add an add-on** shortcut.
+  Android setup offers both downloads under **English translation**.
 * **Ad Hoc multiplayer without a Vita.** Play 1–4 players on one Windows PC
   (`--player 2` through `--player 4`, each with its own Vita user, saves,
   log and gamepad) or over a LAN between Windows and Android.

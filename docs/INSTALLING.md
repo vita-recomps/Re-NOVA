@@ -169,10 +169,13 @@ to a newer patch build does not require recompiling the native modules.
   setup (or re-run `re-nova.exe --install`). Toggle overrides in Settings →
   Game → Mods (rePatch), which also reports the build and archive source
   selected at launch.
-* **Android:** place the patch CPK (and optional movie CPK) under
-  `rePatch/PCSG00351/` in a `.zip`. Long-press the **Re:NOVA** launcher icon,
-  choose **Add an add-on**, pick that ZIP, and select **Play** when
-  installation finishes.
+* **Android:** after the game is built, select **English translation** in
+  setup and choose **English patch**. Reopen the same menu to download
+  **Subtitled cutscenes (optional)**, then select **Play**. To return to
+  setup later, long-press the **Re:NOVA** launcher icon and choose
+  **Add an add-on**, or use **Settings → Game → Manage add-ons**.
+  To install local files, put the patch CPK and optional movie CPK under
+  `rePatch/PCSG00351/` in a ZIP and choose **Add an add-on or mod…** in setup.
 
 ## Controls and settings
 
