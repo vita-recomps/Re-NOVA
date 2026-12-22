@@ -42,14 +42,19 @@ single-game executable on Windows or Linux, or a standalone app on macOS or Andr
 
 ## Status
 
-The first public alpha (`0.1.0`) targets **Windows x64** and
-**Android arm64**, both running on native code without a JIT:
+The [0.2.0 alpha](CHANGELOG.md) targets four platforms. After setup,
+the game runs on native code without a JIT.
 
 * **Windows** 10 or 11, x64 (Vulkan). The opening campaign through level 5
   was played natively; the [compatibility sweep](docs/sweep.md) used edited
   saves to sample later story chapters, biomes, bosses, the ending, all four
   classes, crafting, upgrades, facilities, crew assignments and Japanese DLC
   quests.
+* **Linux x86-64** with Vulkan, including Steam Deck. Use Desktop Mode
+  for the first build. The [Deck test](docs/02-baseline.md#linux-on-steam-deck)
+  covered installation, the English patch, save loading and movement.
+* **macOS 13.3 or later** on Apple Silicon. The [M5 test](docs/02-baseline.md#macos-on-apple-silicon)
+  covered the app icon, English setup and a level 5 save.
 * **Android** 9 or newer on 64-bit ARM with Vulkan 1.1. The standalone APK
   compiles your copy of update 1.05 on the device itself (about 25 minutes on
   an AYN Thor; [android](docs/android.md)).
@@ -109,8 +114,8 @@ Download the package for your system from the
 | System | Download | Start |
 |---|---|---|
 | Windows 10/11, x64 | `re-nova-<version>-windows.zip` | `re-nova.exe` |
-| [Linux x86-64 and Steam Deck](docs/INSTALLING.md#linux-and-steam-deck) (next release) | `re-nova-<version>-linux.tar.gz` | `./re-nova.x86_64` |
-| [macOS 13.3+, Apple Silicon](docs/INSTALLING.md#macos) (next release) | `re-nova-<version>-macos.zip` | `Phantasy Star Nova.app` |
+| [Linux x86-64 and Steam Deck](docs/INSTALLING.md#linux-and-steam-deck) | `re-nova-<version>-linux.tar.gz` | `./re-nova.x86_64` |
+| [macOS 13.3+, Apple Silicon](docs/INSTALLING.md#macos) | `re-nova-<version>-macos.zip` | `Phantasy Star Nova.app` |
 | Android 9+, arm64 | `re-nova-<version>-android.apk` | **Re:NOVA** (install the APK) |
 
 You need your own `PCSG00351` dump with **update 1.05** (and any optional
@@ -131,7 +136,7 @@ To build from source, see **[BUILDING](docs/BUILDING.md)**.
 | [INSTALLING](docs/INSTALLING.md) | for players: requirements, desktop and Android setup, English patch, controls, saves, Ad Hoc multiplayer, updating |
 | [BUILDING](docs/BUILDING.md) | for developers: building from source, installing into a dev build, packaging, CI releases, tests and tools |
 | [Changelog](CHANGELOG.md) | Changes since the first alpha |
-| [alpha](docs/alpha.md) | `0.1.0` release notes, tested features, known issues and bug-reporting instructions |
+| [alpha](docs/alpha.md) | tested features, known issues and bug-reporting instructions |
 | [sweep](docs/sweep.md) | compatibility sweep across story steps, biomes, bosses, classes, crafting, DLC and 60 FPS stability |
 | [windows](docs/windows.md) | Windows packaging wrapper, payload checks and CLI installer automation |
 | [android](docs/android.md) | Android arm64 on-device setup and developer, split and signed APK builds |

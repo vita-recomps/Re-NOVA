@@ -2,18 +2,25 @@
 
 See the [installation guide](docs/INSTALLING.md) for setup and updates.
 
-## Unreleased
+## [0.2.0](https://github.com/vita-recomps/Re-NOVA/compare/v0.1.0...v0.2.0)
+
+This release adds native Linux and macOS builds and brings shared features
+from [SS Delta](https://github.com/vita-recomps/ss-delta) and
+[utakata](https://github.com/vita-recomps/utakata) to Re:NOVA.
 
 ### Added
 
 * **macOS on Apple Silicon** gets a native app with a Re:NOVA Dock icon,
   bundled MoltenVK and local setup. See [Mac installation](docs/INSTALLING.md#macos).
-
 * **Linux x86-64 and Steam Deck** get a native setup archive with a bundled
   compiler. Follow the [Linux installation guide](docs/INSTALLING.md#linux-and-steam-deck).
-
+* **Desktop translation setup** also works on the new platforms. Download
+  the English patch and movies from [Arks-Layer](https://arks-layer.com/nova.html)
+  or use local files. On an existing install, changing languages leaves
+  the compiled modules in place.
 * **Settings → Trophies** shows the local player's progress by grade,
-  trophy artwork, requirements and unlock times. Filter by unlock status
+  trophy artwork, requirements and unlock times. Use L1/R1 to page through
+  the list and filter by unlock status
   with Left/Right. Press Cross to reveal a hidden trophy until you move
   away. Browsing leaves your trophy data unchanged.
 * **Quick exit** opens a confirmation prompt with F4 or a one-second hold
@@ -25,16 +32,32 @@ See the [installation guide](docs/INSTALLING.md) for setup and updates.
 
 ### Fixed
 
-* Windows setup limits parallel compilation according to available memory,
+* Desktop setup limits parallel compilation according to available memory,
   budgeting about 2 GiB per job. It logs the job count and keeps an explicit
   `--jobs` setting through the update window. If the compiler exits silently,
   setup reports its exit code and suggests retrying with `--jobs 1`.
+* On macOS, setup exits the hidden capture run once all required modules
+  have finished writing. This avoids a crash during later movie playback
+  in that setup step. A failed capture now stops the build.
 * The installer detects an update unpacked over the base game and refuses
   the mixed dump. Supply the original game and update separately.
+* Trophy loading distinguishes missing progress from unreadable data.
+  The viewer can still show the trophy list without overwriting progress.
 * Crash and termination handlers wait for queued log messages to reach
   `vita3k.log`. Windows also has a fallback for writing the crash summary.
 
 ### Project
+
+* The four platforms use the shared release workflow. It tests the shipped
+  compilers, generates SHA-256 checksums and attests each package on GitHub.
+* Dependency sync now merges shared changes into each game's own branch,
+  checks the previous pin and game-specific files, and runs tests before
+  opening a pin update. The release audit distinguishes unfetched history
+  from diverging branches. A profile test checks that shared capabilities
+  such as the trophy viewer stay enabled.
+* Synced the shared runtime's Windows ARM64 CI and crash stack fixes,
+  explicit C++ headers for Apple builds and clang-format 22 cleanup.
+  The Windows game download remains x64.
 
 * Changed the project licence to [MITNC-1.0](LICENSE).
 * Added contribution and security reporting guidelines, a code of conduct,
