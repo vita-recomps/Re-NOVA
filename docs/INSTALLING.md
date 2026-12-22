@@ -24,7 +24,7 @@ dump** of it.
 | | |
 |---|---|
 | Windows | Windows 10 or 11, x64, a GPU with Vulkan |
-| Linux | x86-64, Vulkan, a writable installation folder (Steam Deck supported) |
+| Linux | x86-64, glibc 2.30 or newer, Vulkan and a writable installation folder |
 | Android | Android 9 or newer, 64-bit ARM, Vulkan 1.1 |
 | Game | Your own dump of Phantasy Star Nova (**PCSG00351**) with **update 1.05** (and any optional add-ons) |
 | English patch (optional) | [Arks-Layer's English translation](https://arks-layer.com/nova.html) (patch ZIP/CPK and optional hard-subbed cutscene CPK) |
@@ -85,7 +85,7 @@ You need Vulkan and a writable filesystem that supports executable files.
 3. Select your dump and update 1.05. Choose Japanese or supply the English
    patch. Setup fetches missing firmware and compiles the game locally.
    For offline use, put both firmware files in `offline/` beside the executable.
-4. To play in Gaming Mode, add `re-nova.x86_64` as a non-Steam game.
+4. If setup didn't add a Steam shortcut, add `re-nova.x86_64` as a non-Steam game.
    Leave Steam's compatibility tool disabled. Use a gamepad controller layout.
 
 Run `./re-nova.x86_64 --install` to reopen setup. Back up the entire
@@ -197,6 +197,10 @@ Use a new or empty folder outside the game's `fs` for exports.
 .\re-nova.exe --player 2 --import-save .\backup.zip --slot 0
 ```
 
+On Linux, use the same options with Linux paths, for example
+`./re-nova.x86_64 --export-save ../backup` and
+`./re-nova.x86_64 --import-save ../backup`.
+
 Import accepts one decrypted PCSG00351 save folder or a ZIP containing
 it. Encrypted CMA backups need decryption elsewhere first. A full transfer
 includes system data if present. `--slot N` selects the same zero-based
@@ -247,11 +251,13 @@ Use **30 FPS** on all devices during multiplayer.
 
 ## Updating
 
-1. Close Re:NOVA and back up your saves (`fs/` and `re-nova.ini` on Windows).
+1. Close Re:NOVA and back up your saves (`fs/` and `re-nova.ini` on Windows and Linux).
 2. **Windows:** extract the new release ZIP over your existing folder and run
    `re-nova.exe`. If the native build manifest changed, setup rebuilds the
    native modules automatically while keeping your saves and settings.
-3. **Android:** install the new signed APK over the existing release app
+3. **Linux:** extract the new tar.gz over the existing installation and run
+   `./re-nova.x86_64`. Keep the executable paths unchanged for Steam shortcuts.
+4. **Android:** install the new signed APK over the existing release app
    without uninstalling first.
 
 ## Reporting a problem

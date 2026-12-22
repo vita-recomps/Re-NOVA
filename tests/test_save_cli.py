@@ -8,10 +8,11 @@ import unittest
 import zipfile
 
 
-EXE = Path(os.environ.get('NOVA_TEST_EXE', 'build/vita3k-games/bin/RelWithDebInfo/re-nova.exe')).resolve()
+FRONTEND = 're-nova.exe' if os.name == 'nt' else 're-nova.x86_64'
+EXE = Path(os.environ.get('NOVA_TEST_EXE', f'build/vita3k-games/bin/RelWithDebInfo/{FRONTEND}')).resolve()
 
 
-@unittest.skipUnless(EXE.is_file(), 'build the Windows frontend to test save commands')
+@unittest.skipUnless(EXE.is_file(), 'build the desktop frontend to test save commands')
 class SaveCommands(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()

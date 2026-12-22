@@ -1,4 +1,4 @@
-"""Check the settings contract of a locally built Windows profile."""
+"""Check the settings contract of a locally built desktop profile."""
 import configparser
 import os
 from pathlib import Path
@@ -7,10 +7,11 @@ import tempfile
 import unittest
 
 
-EXE = Path(os.environ.get('NOVA_TEST_EXE', 'build/vita3k-games/bin/RelWithDebInfo/re-nova.exe')).resolve()
+FRONTEND = 're-nova.exe' if os.name == 'nt' else 're-nova.x86_64'
+EXE = Path(os.environ.get('NOVA_TEST_EXE', f'build/vita3k-games/bin/RelWithDebInfo/{FRONTEND}')).resolve()
 
 
-@unittest.skipUnless(EXE.is_file(), 'build the Windows profile to verify defaults')
+@unittest.skipUnless(EXE.is_file(), 'build the desktop profile to verify defaults')
 class ProfileDefaults(unittest.TestCase):
     def test_cheats_are_explicitly_opt_in(self):
         with tempfile.TemporaryDirectory() as folder:

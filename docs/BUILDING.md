@@ -75,6 +75,11 @@ Run the repository's Python unit tests:
 python -I -m unittest discover -s tests -v
 ```
 
+The settings and save tests look for `re-nova.exe` on Windows and
+`re-nova.x86_64` on Linux in the RelWithDebInfo output folder. To test
+the packaged executable, set `NOVA_TEST_EXE` to its path before running
+the suite. Save tests use temporary directories and synthetic data.
+
 To run the Vita3K runtime tests (as CI does on Windows):
 
 ```powershell
