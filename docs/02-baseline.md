@@ -1927,5 +1927,13 @@ the postgame base. Injected movement and camera input worked. A 900-frame
 sample there averaged 29.90 FPS (95th percentile 33.41 ms, worst 102.77 ms).
 Shutdown logged zero native-to-JIT calls and zero escapes.
 
-This short run did not test physical controls, Gaming Mode, audio, English
-patch installation, combat performance or an in-place Linux upgrade.
+With the original rePatch files moved aside, reopening setup with
+`./re-nova.x86_64 --install` and selecting **Download patch + movies**
+then **Build** fetched Arks-Layer v1.1.0 and the movie archive without
+selecting the dump again. Only `repatch` changed in the INI. All nine
+native libraries and the build manifest retained their SHA-256 hashes.
+The next launch read both replacement archives and displayed the English
+title and translated bonus dialog.
+
+These runs did not test physical controls, Gaming Mode, audio, combat
+performance or an in-place Linux upgrade.

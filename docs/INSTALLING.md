@@ -90,7 +90,10 @@ You need Vulkan and a writable filesystem that supports executable files.
 4. If setup didn't add a Steam shortcut, add `re-nova.x86_64` as a non-Steam game.
    Leave Steam's compatibility tool disabled. Use a gamepad controller layout.
 
-Run `./re-nova.x86_64 --install` to reopen setup. Back up the entire
+To switch an existing install to English, run `./re-nova.x86_64 --install`,
+leave the dump fields empty, choose **Download patch + movies** and click
+**Build**. This installs the translation without recompiling the game.
+Back up the entire
 installation before extracting an update over it. Keep the Linux compiler
 and libraries from the new archive even if you already installed on Windows.
 
