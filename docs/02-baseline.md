@@ -1937,3 +1937,26 @@ title and translated bonus dialog.
 
 These runs did not test physical controls, Gaming Mode, audio, combat
 performance or an in-place Linux upgrade.
+
+## macOS on Apple Silicon
+
+On a MacBook Air M5 with macOS 27.0.1, the extracted Apple Silicon ZIP
+passed strict signature verification, the compiler smoke test and 100
+project tests. All seven release CTests and 39 kit tests passed. The app
+included MoltenVK and ten icon representations. macOS reported the Re:NOVA
+icon for the running app.
+
+The original 45-second JIT capture crashed during movie playback after
+writing every required module. Nova now opts into a normal SDL quit after
+all requested files have stayed stable for one second on macOS. A fresh
+install exited capture normally after 8.8 seconds and built all nine
+native libraries. Command-line setup with a combined ZIP, offline firmware,
+English patch and movie download and seven jobs took 7 min 51 s.
+
+Launching the app via macOS used NativeCPU and Arks-Layer v1.1.0. The
+opening ran and a copied level 5 Hunter save loaded. A windowed, muted
+movement and camera test at the base averaged 29.89 FPS over 900 frames
+(95th percentile 33.34 ms, worst 134.21 ms). Shutdown logged zero
+native-to-JIT calls and zero escapes. No unhandled access was logged in
+the revised capture or gameplay run. Audio, combat, physical controllers,
+upgrades and older macOS versions remain untested.

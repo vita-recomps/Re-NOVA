@@ -3,7 +3,7 @@
 For players, the [releases](https://github.com/vita-recomps/Re-NOVA/releases)
 need no building from source: see [INSTALLING](INSTALLING.md). This guide
 covers building the front end from source, installing a game into a
-development folder, running tests, and packaging Windows, Linux and Android
+development folder, running tests, and packaging Windows, Linux, macOS and Android
 releases.
 
 ## Contents
@@ -29,6 +29,8 @@ releases.
 * **Linux x86-64:** use the Steam Linux Runtime 3.0 (sniper) SDK from the
   shared release workflow for portability, with GCC 14, Ninja, CMake and
   Python 3.12 on PATH. Use a fresh Linux checkout with LF line endings.
+* **macOS:** Apple Silicon, Command Line Tools for Xcode, CMake, Ninja and
+  Python 3.12. The build downloads MoltenVK and builds Boost and OpenSSL.
 * **Android:** Linux host (or WSL) with CMake, Ninja, a host C++ compiler and
   Android NDK r29 (`29.0.14206865`), plus Python 3.12, JDK 21, Android SDK
   platform 35 and build-tools 35 for APK packaging ([docs/android.md](android.md#developer-build)).
@@ -75,8 +77,8 @@ Run the repository's Python unit tests:
 python -I -m unittest discover -s tests -v
 ```
 
-The settings and save tests look for `re-nova.exe` on Windows and
-`re-nova.x86_64` on Linux in the RelWithDebInfo output folder. To test
+The settings and save tests look for `re-nova.exe` on Windows,
+`re-nova.arm64` on macOS and `re-nova.x86_64` on Linux in the RelWithDebInfo output folder. To test
 the packaged executable, set `NOVA_TEST_EXE` to its path before running
 the suite. Save tests use temporary directories and synthetic data.
 
@@ -96,13 +98,14 @@ toolchain — nothing derived from the game, firmware or Arks-Layer.
 * **Windows package:** see [docs/windows.md](windows.md) for
   `tools/build-windows.py` (`release` and `check`) and CLI installer testing.
 * **Linux archive:** see [Linux packaging](#linux-packaging) below.
+* **Mac app:** see [macOS packaging](#macos-packaging) below.
 * **Android APK:** see [docs/android.md](android.md#developer-build) for
   `tools/build-android.py`, split Linux/Windows builds and signed release
   APKs.
 * **GitHub Actions:** `.github/workflows/tests.yml` runs the Python unit test
   suite on pushes and pull requests. `.github/workflows/release.yml` runs on
   `v*` tags (creating a draft release using `docs/alpha.md` as release notes)
-  and on manual `workflow_dispatch` (default `android,windows,linux`, or a
+  and on manual `workflow_dispatch` (default `android,windows,linux,macos`, or a
   comma-separated subset). The jobs run native-module smoke tests and generate
   SHA-256 checksums and build provenance attestations.
 * **Android signing secrets:** repository secrets `ANDROID_KEYSTORE_BASE64`,
@@ -138,6 +141,30 @@ For a standalone build, dispatch the release workflow with `linux`.
 When Android is also selected the workflow bundles the APK in the Linux
 setup. Test a fresh extraction using the [Deck instructions](INSTALLING.md#linux-and-steam-deck).
 Distribute only the clean setup archive. Never repack an installed copy.
+
+### macOS packaging
+
+On an Apple Silicon Mac, run the same build and CTest commands as Linux
+above, then use the macOS lock and preserve symlinks in the ZIP.
+
+```sh
+kit=third_party/recomp
+python3 -I "$kit/tools/make-setup.py" build "$kit/tools/setup-macos.json" \
+  --project . --bin build/vita3k-games/bin/RelWithDebInfo --out build/release/re-nova
+(cd build/release && zip -qry re-nova-local-macos.zip re-nova && \
+  shasum -a 256 re-nova-local-macos.zip > re-nova-local-macos.zip.sha256)
+check=$(mktemp -d)
+unzip -q build/release/re-nova-local-macos.zip -d "$check"
+app="$check/re-nova/Phantasy Star Nova.app"
+codesign --verify --deep --strict "$app"
+test -s "$app/Contents/Resources/re-nova.icns"
+"$check/re-nova/setup/python/bin/python3" -I "$kit/recomp/tests/smoke_module.py" "$check/re-nova/setup/toolchain"
+NOVA_TEST_EXE="$app/Contents/MacOS/re-nova" python3 -I -m unittest discover -s tests -v
+```
+
+The kit converts `assets/re-nova-icon.png` to an icon set before ad hoc
+signing. The workflow input `macos_app_name` must match the app name
+derived from `game.json`. Use `platforms=macos` for an artifact-only test.
 
 ## Tools
 

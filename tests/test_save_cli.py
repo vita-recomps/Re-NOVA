@@ -3,12 +3,13 @@ import os
 from pathlib import Path
 import struct
 import subprocess
+import sys
 import tempfile
 import unittest
 import zipfile
 
 
-FRONTEND = 're-nova.exe' if os.name == 'nt' else 're-nova.x86_64'
+FRONTEND = {'win32': 're-nova.exe', 'darwin': 're-nova.arm64'}.get(sys.platform, 're-nova.x86_64')
 EXE = Path(os.environ.get('NOVA_TEST_EXE', f'build/vita3k-games/bin/RelWithDebInfo/{FRONTEND}')).resolve()
 
 

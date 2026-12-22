@@ -1,7 +1,7 @@
 # Installing Re:NOVA
 
 Re:NOVA runs **Phantasy Star Nova** (`PCSG00351`, update 1.05) natively on
-Windows x64, Linux x86-64 and Android arm64. The downloads contain no game files, no
+Windows x64, Linux x86-64, macOS on Apple Silicon and Android arm64. The downloads contain no game files, no
 firmware, no Arks-Layer translation files and no code derived from the game:
 the first launch builds the game on your computer or device from **your own
 dump** of it.
@@ -11,6 +11,7 @@ dump** of it.
 * [What you need](#what-you-need)
 * [Windows](#windows)
 * [Linux and Steam Deck](#linux-and-steam-deck)
+* [macOS](#macos)
 * [Android](#android)
 * [English translation (Arks-Layer)](#english-translation-arks-layer)
 * [Controls and settings](#controls-and-settings)
@@ -25,6 +26,7 @@ dump** of it.
 |---|---|
 | Windows | Windows 10 or 11, x64, a GPU with Vulkan |
 | Linux | x86-64, glibc 2.30 or newer, Vulkan and a writable installation folder |
+| macOS | Apple Silicon, macOS 13.3 or newer |
 | Android | Android 9 or newer, 64-bit ARM, Vulkan 1.1 |
 | Game | Your own dump of Phantasy Star Nova (**PCSG00351**) with **update 1.05** (and any optional add-ons) |
 | English patch (optional) | [Arks-Layer's English translation](https://arks-layer.com/nova.html) (patch ZIP/CPK and optional hard-subbed cutscene CPK) |
@@ -97,6 +99,22 @@ Back up the entire
 installation before extracting an update over it. Keep the Linux compiler
 and libraries from the new archive even if you already installed on Windows.
 
+## macOS
+
+1. Extract the complete `re-nova-<version>-macos.zip` to a writable folder.
+   Keep **Phantasy Star Nova.app** beside `setup/` and the other files.
+2. Double-click the app. It is ad hoc signed and isn't notarized. If macOS
+   blocks it, verify the release source and checksum before choosing
+   **Open Anyway** under **System Settings → Privacy & Security**.
+3. Select your dump with update 1.05. Choose Japanese, **Download patch + movies**
+   or **Local files**. Click **Build**, then **Play** when compilation finishes.
+   For offline setup, put both firmware files in `offline/` alongside the app
+   and use Japanese or your local translation files.
+4. Drag the app to the Dock for quick access. To change languages later,
+   quit the game, then run `open "Phantasy Star Nova.app" --args --install`
+   from the extracted folder in Terminal. Leave the dump fields empty and
+   select a language option before clicking **Build**.
+
 ## Android
 
 1. Copy your `PCSG00351` base game and update 1.05 to the device as a
@@ -121,7 +139,7 @@ translation ([arks-layer.com/nova.html](https://arks-layer.com/nova.html)).
 The patch is data-only, so switching between Japanese and English or updating
 to a newer patch build does not require recompiling the native modules.
 
-* **Windows and Linux:** select **Download patch + movies** or **Local files** in
+* **Desktop:** select **Download patch + movies** or **Local files** in
   setup (or re-run `re-nova.exe --install`). Toggle overrides in Settings →
   Game → Mods (rePatch), which also reports the build and archive source
   selected at launch.
@@ -256,13 +274,16 @@ Use **30 FPS** on all devices during multiplayer.
 
 ## Updating
 
-1. Close Re:NOVA and back up your saves (`fs/` and `re-nova.ini` on Windows and Linux).
+1. Close Re:NOVA and back up your saves (`fs/` and `re-nova.ini` on desktop).
 2. **Windows:** extract the new release ZIP over your existing folder and run
    `re-nova.exe`. If the native build manifest changed, setup rebuilds the
    native modules automatically while keeping your saves and settings.
 3. **Linux:** extract the new tar.gz over the existing installation and run
    `./re-nova.x86_64`. Keep the executable paths unchanged for Steam shortcuts.
-4. **Android:** install the new signed APK over the existing release app
+4. **macOS:** back up the entire installation. Merge the new files into the
+   existing folder, replacing the app and bundled tools. Keep `fs/`, settings
+   and saves. Launch the updated app from that folder.
+5. **Android:** install the new signed APK over the existing release app
    without uninstalling first.
 
 ## Reporting a problem

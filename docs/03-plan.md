@@ -931,8 +931,8 @@ The first public release targets **Windows and Android arm64**.
   Thor loaded the same Hunter in Japanese and English across an in-place
   upgrade. Classic ZIP worked after two ZIP64 failures.
 * ☑ [Linux x86-64 setup and Steam Deck smoke test](02-baseline.md#linux-on-steam-deck).
-* ☐ macOS (note the write-protect fault in #224)
-  and iOS, following ss-delta's platform work.
+* ☑ [macOS Apple Silicon ZIP and M5 smoke test](02-baseline.md#macos-on-apple-silicon).
+* ☐ iOS, following ss-delta's platform work.
 
 ## After the first public release
 

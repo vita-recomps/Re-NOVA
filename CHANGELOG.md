@@ -6,6 +6,9 @@ See the [installation guide](docs/INSTALLING.md) for setup and updates.
 
 ### Added
 
+* **macOS on Apple Silicon** gets a native app with a Re:NOVA Dock icon,
+  bundled MoltenVK and local setup. See [Mac installation](docs/INSTALLING.md#macos).
+
 * **Linux x86-64 and Steam Deck** get a native setup archive with a bundled
   compiler. Follow the [Linux installation guide](docs/INSTALLING.md#linux-and-steam-deck).
 

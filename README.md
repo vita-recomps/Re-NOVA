@@ -2,7 +2,7 @@
 
 <img src="docs/assets/banner.svg" alt="Re:NOVA: Phantasy Star Nova, recompiled to native code" width="100%">
 
-**A native port of Phantasy Star Nova (PS Vita) to Windows, Linux and Android, by static recompilation.**
+**A native port of Phantasy Star Nova (PS Vita) to Windows, Linux, macOS and Android, by static recompilation.**
 
 [![Release](https://img.shields.io/github/v/release/vita-recomps/Re-NOVA?include_prereleases&style=flat-square&label=release)](https://github.com/vita-recomps/Re-NOVA/releases)
 [![Downloads](https://img.shields.io/github/downloads/vita-recomps/Re-NOVA/total?style=flat-square)](https://github.com/vita-recomps/Re-NOVA/releases)
@@ -33,7 +33,7 @@ same way as its siblings
 and [utakata](https://github.com/vita-recomps/utakata) (Shinobido 2: Revenge
 of Zen), the game's code and the firmware modules it loads are recompiled
 ahead of time to C++ and run natively inside a fork of Vita3K, in a
-single-game executable on Windows or Linux, or a standalone app on Android.
+single-game executable on Windows or Linux, or a standalone app on macOS or Android.
 
 > This repository and its releases contain *no* game data, *no* firmware,
 > *no* Arks-Layer translation files and *no* code derived from the game. You
@@ -98,7 +98,7 @@ Compared with running the game in Vita3K:
   (R3) toggles free aim.
 * **In-game settings and local trophies** (F1, or hold Select on a gamepad) and a commented
   `re-nova.ini`, plus add-on support and experimental 60 FPS.
-* **Standalone setup** on Windows (`re-nova.exe`), Linux (`re-nova.x86_64`) and Android (the Re:NOVA
+* **Standalone setup** on Windows (`re-nova.exe`), Linux (`re-nova.x86_64`), macOS (`Phantasy Star Nova.app`) and Android (the Re:NOVA
   APK), building the game locally from your own dump in its own folder.
 
 ## Download and play
@@ -110,16 +110,17 @@ Download the package for your system from the
 |---|---|---|
 | Windows 10/11, x64 | `re-nova-<version>-windows.zip` | `re-nova.exe` |
 | [Linux x86-64 and Steam Deck](docs/INSTALLING.md#linux-and-steam-deck) (next release) | `re-nova-<version>-linux.tar.gz` | `./re-nova.x86_64` |
+| [macOS 13.3+, Apple Silicon](docs/INSTALLING.md#macos) (next release) | `re-nova-<version>-macos.zip` | `Phantasy Star Nova.app` |
 | Android 9+, arm64 | `re-nova-<version>-android.apk` | **Re:NOVA** (install the APK) |
 
 You need your own `PCSG00351` dump with **update 1.05** (and any optional
 add-ons). On first launch, setup installs the PS Vita firmware (downloaded
-from Sony, or read from a local `offline` folder on Windows and Linux), lets you choose
+from Sony, or read from a local `offline` folder on desktop), lets you choose
 Japanese or Arks-Layer's English patch, and compiles the native modules on
 your machine or device. On Android, if the file picker rejects a ZIP64
 archive, repack the dump as a classic ZIP.
 
-The **[installation guide](docs/INSTALLING.md)** covers setup on Windows, Linux and
+The **[installation guide](docs/INSTALLING.md)** covers setup on Windows, Linux, macOS and
 Android, offline installs, controls, saves, Ad Hoc multiplayer and updating.
 To build from source, see **[BUILDING](docs/BUILDING.md)**.
 
@@ -127,7 +128,7 @@ To build from source, see **[BUILDING](docs/BUILDING.md)**.
 
 | Doc | Contents |
 |---|---|
-| [INSTALLING](docs/INSTALLING.md) | for players: requirements, Windows, Linux and Android setup, English patch, controls, saves, Ad Hoc multiplayer, updating |
+| [INSTALLING](docs/INSTALLING.md) | for players: requirements, desktop and Android setup, English patch, controls, saves, Ad Hoc multiplayer, updating |
 | [BUILDING](docs/BUILDING.md) | for developers: building from source, installing into a dev build, packaging, CI releases, tests and tools |
 | [Changelog](CHANGELOG.md) | Changes since the first alpha |
 | [alpha](docs/alpha.md) | `0.1.0` release notes, tested features, known issues and bug-reporting instructions |
