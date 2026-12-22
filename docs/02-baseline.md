@@ -1960,3 +1960,18 @@ movement and camera test at the base averaged 29.89 FPS over 900 frames
 native-to-JIT calls and zero escapes. No unhandled access was logged in
 the revised capture or gameplay run. Audio, combat, physical controllers,
 upgrades and older macOS versions remain untested.
+
+## RecompLauncher desktop check (2026-12-22)
+
+RecompLauncher 0.95.0-beta.2 imported local, untracked Windows x64 and
+Linux x86-64 builds through **Bring Your Recomps**. The test used the
+v0.2.0 desktop archives with the new manifest and installer extension
+from `6c8f938` staged in each extracted package.
+
+On Windows and Steam Deck Desktop Mode, Easy Setup compiled a clean
+1.05 dump and installed the separately selected Arks-Layer v1.0.1 ZIP.
+The installed patch CPK matched the archive member by SHA-256 on both
+systems. **Play** opened the native game and showed the English bonus
+dialog at roughly 30 FPS. Both games closed cleanly. A second Windows
+launch skipped setup. Catalog downloads, upgrades, a separate movie
+CPK and Steam Gaming Mode remain untested.

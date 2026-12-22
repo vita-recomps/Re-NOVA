@@ -938,8 +938,9 @@ The first public release targets **Windows and Android arm64**.
 
 * ☑ **RecompLauncher manifest** (D10). Desktop packages include setup
   inputs for the dump, separate update, English patch ZIP and movie CPK.
-* ☐ Test Easy Setup and Play in RecompLauncher with a packaged build,
-  including an upgrade over an existing installation, before submission.
+* ☑ Test Easy Setup and Play in RecompLauncher on Windows and Steam Deck
+  with a clean game dump and a separate English patch ZIP.
+* ☐ Test an upgrade over an existing installation before submission.
 
 ---
 
