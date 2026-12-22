@@ -11,6 +11,10 @@ This alpha is for players who want to test **Phantasy Star Nova** on Windows x64
 
 ## What we tested
 
+On Steam Deck in Desktop Mode, a fresh Japanese install took about 33 minutes.
+A copied, edited save loaded and reached the postgame base. A short movement
+test averaged 29.9 FPS there. Gaming Mode and physical controls still need testing.
+
 We played the opening on Windows, then used edited saves to sample later quests, bosses, the ending, all four classes, crafting, upgrades, facilities and crew assignments. Windows and Android completed an early quest together over LAN and reached combat in two later quests. The multiplayer runs used an Android debug build. The signed Android upgrade kept a level 5 save playable in Japanese and English. The Windows upgrade retained the saves and settings.
 
 ## Known issues and gaps

@@ -84,6 +84,8 @@ You need Vulkan and a writable filesystem that supports executable files.
    `./re-nova.x86_64`. Keep the Deck connected to power during setup.
 3. Select your dump and update 1.05. Choose Japanese or supply the English
    patch. Setup fetches missing firmware and compiles the game locally.
+   One [Deck test](02-baseline.md#linux-on-steam-deck) took about 33 minutes.
+   Allow extra space during compilation beyond the 5 GiB installed folder.
    For offline use, put both firmware files in `offline/` beside the executable.
 4. If setup didn't add a Steam shortcut, add `re-nova.x86_64` as a non-Steam game.
    Leave Steam's compatibility tool disabled. Use a gamepad controller layout.

@@ -1909,3 +1909,23 @@ with F1. Two left shoulder presses reached Trophies. The viewer showed
 entries. Right switched to an empty unlocked list. The window capture
 showed only part of the overlay. Earned timestamps and Android remain
 untested.
+
+## Linux on Steam Deck
+
+The local Linux-only archive from the Steam Runtime sniper SDK passed
+the seven release CTests, the bundled compiler smoke test and the 100
+project tests with the extracted executable. The Deck verified its SHA-256.
+The packaged setup window displayed the translation options with Japanese
+selected. A fresh command-line install with a combined NoNpDrm ZIP, update
+1.05, offline firmware and six compiler jobs took 32 min 39 s. It built all
+nine native libraries. The installed folder occupied about 5 GiB.
+
+In Desktop Mode, the windowed Vulkan build ran on RADV VANGOGH with
+NativeCPU, Japanese, muted audio and the default 30 FPS cap. A copied,
+edited save loaded through Continue, played an ending movie and reached
+the postgame base. Injected movement and camera input worked. A 900-frame
+sample there averaged 29.90 FPS (95th percentile 33.41 ms, worst 102.77 ms).
+Shutdown logged zero native-to-JIT calls and zero escapes.
+
+This short run did not test physical controls, Gaming Mode, audio, English
+patch installation, combat performance or an in-place Linux upgrade.
