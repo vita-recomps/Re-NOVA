@@ -41,14 +41,26 @@ Supported dump layouts:
 
 ## RecompLauncher (development builds after v0.2.0)
 
-For desktop packages containing `recomplauncher.json`, choose your dump
-and add update 1.05 separately if needed. For English, select the patch
-ZIP from [Arks-Layer](https://arks-layer.com/nova.html) and optionally
-the cutscene CPK from the same page. Leave both blank to use the dump
-as supplied. For automatic English downloads, use standalone setup.
+Use a desktop package containing `recomplauncher.json` beside the game
+executable. The published v0.2.0 archives use standalone setup.
 
-The published v0.2.0 packages use standalone setup. Testing inside
-RecompLauncher is still pending.
+1. Extract the complete package to a writable folder. In RecompLauncher
+   (0.95.0-beta.2), open **Library → Bring Your Recomps** and pick the
+   folder containing the manifest. For a local build, choose **Choose
+   Project → Keep untracked → Save**, then add the game. This leaves
+   updates under your control.
+2. Select **Phantasy Star Nova (Re:NOVA) → Play** to open Easy Setup.
+   On Steam Deck in Desktop Mode, press Ctrl+- twice if the input rows
+   are hard to see. Ctrl+0 restores the default zoom.
+3. Choose your dump and press **Next**. The launcher can unpack a ZIP
+   beside the original, so allow space for another copy. Under **Add-ons**,
+   select update 1.05 if your dump doesn't include it.
+4. For English, select the patch ZIP from
+   [Arks-Layer](https://arks-layer.com/nova.html) and optionally the
+   cutscene CPK from the same page. Leave both blank to use the dump as
+   supplied. For automatic English downloads, use standalone setup.
+5. Select **Set Up** and wait for compilation to finish. Keep the game
+   folder in place so the launcher can find the compiled modules.
 
 ## Windows
 
