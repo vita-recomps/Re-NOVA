@@ -65,6 +65,18 @@ On Android, RecompLauncher opens the installed APK. Follow the
 5. Select **Set Up** and wait for compilation to finish. Keep the game
    folder in place so the launcher can find the compiled modules.
 
+## Installing several add-ons on desktop
+
+In standalone desktop setup, choose **Folder** on the **Add an add-on or
+mod…** row. Put the add-on `.pkg` files and their `.rif` licences directly
+in one folder. Setup matches each package to one licence by content ID,
+so filenames can differ. Keep the game, update and extracted dumps separate.
+If setup reports a missing or duplicate match, check the named package
+and its licence before trying again.
+
+You can also add files individually and scroll through the add-on list.
+The Build button stays below the list.
+
 ## Windows
 
 1. Extract the complete `re-nova-<version>-windows.zip` archive into a
