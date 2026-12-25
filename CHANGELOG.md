@@ -2,6 +2,15 @@
 
 See the [installation guide](docs/INSTALLING.md) for setup and updates.
 
+## Unreleased
+
+* In standalone desktop setup, choose **Folder** on the add-on row to
+  [install several add-ons at once](docs/INSTALLING.md#installing-several-add-ons-on-desktop).
+  Setup pairs each `.pkg` with its `.rif` by content ID and flags missing
+  or duplicate matches.
+* The desktop add-on list now scrolls so **Build** stays visible when
+  you add many files ([#10](https://github.com/vita-recomps/Re-NOVA/issues/10)).
+
 ## [0.2.2](https://github.com/vita-recomps/Re-NOVA/compare/v0.2.1...v0.2.2)
 
 * Android setup downloads and installs the English patch and optional
