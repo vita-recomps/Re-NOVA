@@ -4,6 +4,10 @@ See the [installation guide](docs/INSTALLING.md) for setup and updates.
 
 ## Unreleased
 
+* Added a hold-to-speed-up button (**F3** by default, configurable key or
+  gamepad button/chord in `re-nova.ini`, and live **2x / 3x / 4x**
+  **Speed-up factor** in **Controls** settings). Automatically disengages
+  during menus and system dialogs.
 * In standalone desktop setup, choose **Folder** on the add-on row to
   [install several add-ons at once](docs/INSTALLING.md#installing-several-add-ons-on-desktop).
   Setup pairs each `.pkg` with its `.rif` by content ID and flags missing
