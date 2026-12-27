@@ -4,6 +4,14 @@
 Vita, PCSG00351). Project id and repo name `re-nova`; executable
 `re-nova.exe` (D4).
 
+## Release status
+
+[v0.2.3](../CHANGELOG.md) shipped on 2026-12-27 for Windows, Linux,
+macOS and Android. It includes cutscene rendering fixes, hold-to-speed-up
+and desktop add-on folder installation. See [alpha coverage](alpha.md)
+for test limits and [building](BUILDING.md) for the current toolchain.
+The dated milestones below describe the scope at each stage.
+
 Same rules as ss-delta and utakata (Shinobido 2). A phase is done when its
 **exit criterion** is met, not when its tasks are ticked.
 

@@ -1,8 +1,8 @@
 # AGENTS.md
 
 Re:NOVA (`re-nova`): a static-recompilation port of **Phantasy Star Nova**
-(PS Vita, `PCSG00351`, update 1.05) for **Windows x64** and **Android
-arm64**, played in Japanese or in English through Arks-Layer's fan
+(PS Vita, `PCSG00351`, update 1.05) for **Windows x64**, **Linux x86-64** (including Steam Deck),
+**macOS on Apple Silicon** and **Android arm64**, played in Japanese or in English through Arks-Layer's fan
 translation.
 
 Start with `README.md`, `docs/alpha.md`, and `docs/03-plan.md` for the
@@ -141,13 +141,15 @@ relying on an older note.
 - **Packaging & releases (`docs/BUILDING.md`, `docs/windows.md`, `docs/android.md`):**
   * Windows: `tools/build-windows.py release` and `tools/build-windows.py
     check`. Never distribute an installed folder or `make-dist.py` output.
+  * Linux and macOS: follow the [packaging guide](docs/BUILDING.md#packaging-and-releases).
+    Linux ships as a tar.gz and macOS as a ZIP preserving symlinks.
   * Android arm64: `tools/build-android.py` (Linux/WSL native build with
     NDK r29 + Gradle packaging with JDK 21 and SDK 35). Debug package
     `io.github.vitarecomps.renova.debug` and release package
     `io.github.vitarecomps.renova` have separate data folders.
   * CI: `.github/workflows/release.yml` calls the shared reusable workflow
     `vita-recomps/vita-recomp-kit/.github/workflows/release-reusable.yml@main`
-    (building Windows and Android packages, running runtime & parity CTests
+    (building all four platforms by default, running runtime & parity CTests
     plus native-module smoke tests, attesting provenance, and creating a draft
     release on `v*` tags using `.github/release-notes/<tag>.md` or
     `docs/alpha.md`).
