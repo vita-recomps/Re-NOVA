@@ -2,8 +2,17 @@
 
 See the [installation guide](docs/INSTALLING.md) for setup and updates.
 
-## Unreleased
+## [0.2.3](https://github.com/vita-recomps/Re-NOVA/compare/v0.2.2...v0.2.3)
 
+* Fixed missing and occluded character models in cutscenes and on cold shader
+  caches:
+  * Enabled Vulkan near/far plane depth clipping so close-up bridge camera
+    angles clip foreground console/chair geometry instead of drawing it over
+    actors (verified against real PS Vita footage on `MP00_010_040`).
+  * Fixed async pipeline compilation skipping draws for the remainder of a
+    render pass or dropping one-shot offscreen renders, and raised Re:NOVA's
+    cold-cache pipeline wait budget from 250 ms to 2000 ms so cutscene bursts
+    finish compiling instead of hiding models on slower CPUs/GPUs.
 * Added a hold-to-speed-up button (**F3** by default, configurable key or
   gamepad button/chord in `re-nova.ini`, and live **2x / 3x / 4x**
   **Speed-up factor** in **Controls** settings). Automatically disengages
