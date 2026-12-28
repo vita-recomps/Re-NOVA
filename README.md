@@ -16,6 +16,8 @@
 ![Vulkan](https://img.shields.io/badge/Vulkan-AC162C?style=flat-square&logo=vulkan&logoColor=white)
 [![Ad Hoc: 1–4 players](https://img.shields.io/badge/Ad%20Hoc-1%E2%80%934%20players-5865F2?style=flat-square)](docs/INSTALLING.md#ad-hoc-multiplayer)
 
+<a href="https://recomplauncher.com/game/re-nova"><picture><source media="(prefers-color-scheme: dark)" srcset="https://recomplauncher.com/assets/press/launcher/badge-light.svg"><img alt="Get it on RecompLauncher" src="https://recomplauncher.com/assets/press/launcher/badge-dark.svg" height="48"></picture></a>
+
 **[Download the latest release](https://github.com/vita-recomps/Re-NOVA/releases)** ·
 [Installation guide](docs/INSTALLING.md) ·
 [Build from source](docs/BUILDING.md) ·
